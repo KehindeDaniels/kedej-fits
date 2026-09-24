@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { Search, Menu } from "lucide-react";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 
 const NAV_LINKS = [
@@ -10,23 +10,19 @@ const NAV_LINKS = [
   { label: "Contact", href: "/contact" },
 ];
 
-/**
- * Auto-contrasting nav: every element renders white with
- * mix-blend-mode: difference, so it self-inverts per-pixel against
- * whatever's directly behind it. Necessary (not optional) on the homepage
- * hero specifically — the light/dark boundary in that photo is a diagonal
- * that cuts through the middle of the nav links themselves, so a simple
- * two-zone light/dark split can't keep every link legible; per-pixel
- * inversion is the only approach that handles a boundary running through
- * a single row of text. Works identically on solid-background pages too
- * (differences cleanly to white on dark, ink on light), so one component,
- * no per-page theme prop.
- */
 export function Navigation() {
   return (
     <header className="absolute inset-x-0 top-0 z-30 mix-blend-difference">
-      <nav className="flex items-center justify-between px-4 py-4 text-white sm:px-6 sm:py-5 md:px-10 md:py-6">
-        <Link href="/" className="flex shrink-0 flex-col leading-none">
+      {/* 
+    Using a 3-column grid forces the center links to sit perfectly centered
+    regardless of how wide the left or right content is.
+  */}
+      <nav className="grid grid-cols-3 items-center px-6 py-6 text-white sm:px-8 sm:py-8 md:px-[76px] md:py-10">
+        {/* Left: Logo */}
+        <Link
+          href="/"
+          className="flex shrink-0 flex-col leading-none justify-self-start"
+        >
           <span className="font-display text-xl tracking-[0.14em] sm:text-2xl sm:tracking-[0.18em] md:text-3xl">
             KEDEJ FITS
           </span>
@@ -35,7 +31,8 @@ export function Navigation() {
           </span>
         </Link>
 
-        <ul className="hidden items-center gap-10 font-display text-[15px] lg:flex">
+        {/* Center: Nav Links */}
+        <ul className="hidden items-center justify-center gap-10 font-display text-[15px] lg:flex">
           {NAV_LINKS.map((link) => (
             <li key={link.href}>
               <Link
@@ -48,7 +45,8 @@ export function Navigation() {
           ))}
         </ul>
 
-        <div className="flex items-center gap-5">
+        {/* Right: Actions */}
+        <div className="flex items-center gap-5 justify-self-end">
           <button
             type="button"
             aria-label="Search"
@@ -62,6 +60,9 @@ export function Navigation() {
           >
             BOOK A FITTING
           </Link>
+          <div className="hidden lg:block">
+            <Menu className="size-6" strokeWidth={1.5} />
+          </div>
           <MobileMenu links={NAV_LINKS} />
         </div>
       </nav>
