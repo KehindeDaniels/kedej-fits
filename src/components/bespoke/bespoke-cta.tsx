@@ -1,0 +1,38 @@
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+
+/**
+ * Deliberately no photography here yet — the comp shows a close-up craft/
+ * hands shot we don't have (only the one hero plate, already reused for the
+ * hero and collection cards). A solid field keeps this honest instead of
+ * repeating that photo a third time; swap in real craft photography once
+ * available and this becomes a two-column image + copy layout.
+ */
+export function BespokeCTA() {
+  return (
+    <section className="bg-brown px-6 py-24 text-ivory sm:py-32 md:px-10">
+      <div className="mx-auto flex max-w-7xl flex-col gap-10 md:flex-row md:items-end md:justify-between">
+        <div className="max-w-lg">
+          <p className="mb-4 text-xs tracking-[0.3em] text-ivory/60">
+            BESPOKE
+          </p>
+          <h2 className="font-display text-4xl leading-tight sm:text-5xl">
+            A Personal Approach.
+          </h2>
+          <p className="mt-5 text-sm text-ivory/70">
+            Your style. Your fit. Your story. Book a fitting or speak with
+            our team to create something exceptional.
+          </p>
+        </div>
+
+        <Link
+          href="/bespoke"
+          className="flex w-fit items-center gap-3 border border-ivory/60 px-7 py-4 text-xs tracking-[0.2em] transition-colors hover:border-ivory hover:bg-ivory hover:text-brown"
+        >
+          BOOK A FITTING
+          <ArrowRight className="size-4" strokeWidth={1.5} />
+        </Link>
+      </div>
+    </section>
+  );
+}
