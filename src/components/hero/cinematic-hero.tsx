@@ -7,7 +7,18 @@ const CATEGORIES = ["NATIVE", "SUITS", "SENATOR"];
 
 export function CinematicHero() {
   return (
-    <section className="relative h-svh min-h-[760px] w-full overflow-hidden bg-ink">
+    <section
+      className="
+        relative
+        isolate
+        h-dvh
+        max-h-dvh
+        min-h-0
+        w-full
+        overflow-hidden
+        bg-ink
+      "
+    >
       {/* =========================================================
           BACKGROUND
          ========================================================= */}
@@ -27,8 +38,7 @@ export function CinematicHero() {
       />
 
       {/* =========================================================
-          SEATED MODEL
-          Larger + further left to reproduce reference density
+          SEATED AG BADA MODEL
          ========================================================= */}
       <div
         className="
@@ -37,7 +47,7 @@ export function CinematicHero() {
           left-[18%]
           z-10
           aspect-[1331/1182]
-          h-[78vh]
+          h-[72vh]
           sm:left-[18%]
           md:left-[18.5%]
           lg:left-[19%]
@@ -54,7 +64,7 @@ export function CinematicHero() {
       </div>
 
       {/* =========================================================
-          BLACK SUIT
+          BLACK SUIT MODEL
          ========================================================= */}
       <div
         className="
@@ -63,7 +73,7 @@ export function CinematicHero() {
           left-[44%]
           z-[9]
           aspect-[1024/1536]
-          h-[82vh]
+          h-[76vh]
           sm:left-[44%]
           md:left-[44.5%]
           lg:left-[45%]
@@ -80,7 +90,7 @@ export function CinematicHero() {
       </div>
 
       {/* =========================================================
-          WHITE SENATOR
+          WHITE SENATOR MODEL
          ========================================================= */}
       <div
         className="
@@ -90,7 +100,7 @@ export function CinematicHero() {
           z-[8]
           hidden
           aspect-[1024/1536]
-          h-[80vh]
+          h-[75vh]
           sm:block
           md:right-[7.5%]
           lg:right-[8%]
@@ -107,7 +117,7 @@ export function CinematicHero() {
       </div>
 
       {/* =========================================================
-          NAVIGATION
+          HEADER NAVIGATION
          ========================================================= */}
       <Navigation />
 
@@ -123,12 +133,19 @@ export function CinematicHero() {
           hidden
           flex-col
           justify-between
-          py-[17.5vh]
+          py-[15vh]
           text-ivory
           md:flex
         "
       >
-        <span className="text-right text-[10px] leading-[2.15] tracking-[0.32em]">
+        <span
+          className="
+            text-right
+            text-[10px]
+            leading-[2.15]
+            tracking-[0.32em]
+          "
+        >
           TRADITION
           <br />
           TAILORED
@@ -136,7 +153,19 @@ export function CinematicHero() {
           FOR TODAY
         </span>
 
-        <ol className="flex flex-col items-end gap-4 border-t border-ivory/30 pt-6 text-[11px] tracking-[0.2em]">
+        <ol
+          className="
+            flex
+            flex-col
+            items-end
+            gap-4
+            border-t
+            border-ivory/30
+            pt-6
+            text-[11px]
+            tracking-[0.2em]
+          "
+        >
           {CATEGORIES.map((category, i) => (
             <li
               key={category}
@@ -148,7 +177,17 @@ export function CinematicHero() {
           ))}
         </ol>
 
-        <span className="border-t border-ivory/30 pt-6 text-right text-[10px] leading-[2.15] tracking-[0.32em]">
+        <span
+          className="
+            border-t
+            border-ivory/30
+            pt-6
+            text-right
+            text-[10px]
+            leading-[2.15]
+            tracking-[0.32em]
+          "
+        >
           MORE THAN
           <br />
           CLOTHES
@@ -162,7 +201,7 @@ export function CinematicHero() {
         className="
           absolute
           left-[5vw]
-          top-[18vh]
+          top-[15vh]
           z-30
           text-ink
         "
@@ -170,7 +209,7 @@ export function CinematicHero() {
         {/* Slide counter */}
         <p
           className="
-            mb-[3vh]
+            mb-[2.5vh]
             flex
             items-center
             gap-3
@@ -188,13 +227,13 @@ export function CinematicHero() {
         </p>
 
         {/* =======================================================
-            LARGE EDITORIAL HEADLINE
+            HEADLINE
            ======================================================= */}
         <h1
           className="
             font-display
-            text-[clamp(4.5rem,5.1vw,6rem)]
-            leading-[0.91]
+            text-[clamp(4.25rem,5.1vw,6rem)]
+            leading-[0.9]
             tracking-[-0.035em]
           "
         >
@@ -210,9 +249,9 @@ export function CinematicHero() {
         {/* Categories */}
         <p
           className="
-            mt-[4vh]
-            text-[11px]
-            tracking-[0.32em]
+            mt-[3vh]
+            text-[10px]
+            tracking-[0.3em]
             text-ink/80
             sm:text-xs
             md:text-sm
@@ -221,25 +260,35 @@ export function CinematicHero() {
           {CATEGORIES.join(" / ")}
         </p>
 
-        <span className="mt-[1.8vh] block h-px w-[70px] bg-ink/30" />
+        {/* Divider */}
+        <span
+          className="
+            mt-[1.5vh]
+            block
+            h-px
+            w-[70px]
+            bg-ink/30
+          "
+        />
 
         {/* CTA */}
         <Link
           href="/collections"
           className="
-            mt-[3vh]
+            mt-[2.5vh]
             inline-flex
             items-center
             gap-4
             bg-ink
             px-7
-            py-[18px]
+            py-4
             text-[10px]
             tracking-[0.23em]
             text-ivory
             transition-opacity
             hover:opacity-85
             sm:px-8
+            sm:py-[17px]
             sm:text-xs
           "
         >
@@ -247,13 +296,39 @@ export function CinematicHero() {
           <ArrowRight className="size-4 shrink-0" strokeWidth={1.5} />
         </Link>
 
-        {/* Scroll */}
-        <div className="mt-[3vh] flex flex-col items-start gap-3">
-          <span className="text-[9px] tracking-[0.32em] text-ink/60 sm:text-[10px]">
+        {/* Scroll cue */}
+        <div
+          className="
+            mt-[2.5vh]
+            flex
+            flex-col
+            items-start
+            gap-2.5
+          "
+        >
+          <span
+            className="
+              text-[9px]
+              tracking-[0.3em]
+              text-ink/60
+              sm:text-[10px]
+            "
+          >
             SCROLL TO EXPLORE
           </span>
 
-          <span className="flex size-10 items-center justify-center rounded-full border border-ink/30">
+          <span
+            className="
+              flex
+              size-9
+              items-center
+              justify-center
+              rounded-full
+              border
+              border-ink/30
+              sm:size-10
+            "
+          >
             <ArrowDown
               className="
                 size-4
@@ -267,12 +342,12 @@ export function CinematicHero() {
       </div>
 
       {/* =========================================================
-          LOCATION
+          LOCATION / BRAND METADATA
          ========================================================= */}
       <div
         className="
           absolute
-          bottom-[5.5vh]
+          bottom-[4vh]
           left-[5vw]
           z-30
           text-[9px]
@@ -281,7 +356,16 @@ export function CinematicHero() {
           sm:text-[10px]
         "
       >
-        <span className="mb-3 block h-px w-9 bg-ink/30 sm:w-12" />
+        <span
+          className="
+            mb-2.5
+            block
+            h-px
+            w-9
+            bg-ink/30
+            sm:w-12
+          "
+        />
         LAGOS, NIGERIA
         <br />
         EST. 2020
