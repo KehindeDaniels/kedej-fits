@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { ShineSweep } from "@/components/ui/shine-sweep";
 
 /**
  * Deliberately no photography here yet — the comp shows a close-up craft/
@@ -27,10 +28,13 @@ export function BespokeCTA() {
 
         <Link
           href="/bespoke"
-          className="flex w-fit items-center gap-3 border border-ivory/60 px-7 py-4 text-xs tracking-[0.2em] transition-colors hover:border-ivory hover:bg-ivory hover:text-brown"
+          className="group relative flex w-fit items-center gap-3 overflow-hidden border border-ivory/60 px-7 py-4 text-xs tracking-[0.2em] transition-colors hover:border-ivory hover:bg-ivory hover:text-brown"
         >
-          BOOK A FITTING
-          <ArrowRight className="size-4" strokeWidth={1.5} />
+          <ShineSweep />
+          <span className="relative z-10 flex items-center gap-3">
+            BOOK A FITTING
+            <ArrowRight className="size-4" strokeWidth={1.5} />
+          </span>
         </Link>
       </div>
     </section>

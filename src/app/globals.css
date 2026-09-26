@@ -131,16 +131,49 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
-@keyframes scroll-cue {
+@keyframes scroll-bounce {
   0%,
+  20%,
   100% {
     transform: translateY(0);
-    opacity: 0.5;
+  }
+  10% {
+    transform: translateY(6px);
+  }
+}
+
+/* CTA sheen — a light sweep that crosses the button, then rests for most of
+   the cycle. Percent gaps (18%–38%) are the "interval": most of each loop the
+   sheen sits fully hidden off one edge, not continuously animating. */
+@keyframes cta-sheen {
+  0%,
+  18% {
+    transform: translateX(-300%) skewX(-20deg);
+  }
+  38%,
+  100% {
+    transform: translateX(400%) skewX(-20deg);
+  }
+}
+
+/* Hero atmosphere — ambient light motes drifting behind the models, tied to
+   the background photo's own sunlit stairwell rather than generic sparkle. */
+@keyframes hero-mote {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0) scale(0.85);
   }
   50% {
-    transform: translateY(5px);
-    opacity: 1;
+    opacity: 0.95;
+    transform: translateY(-14px) scale(1.2);
   }
+}
+
+.hero-mote {
+  animation-name: hero-mote;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
 }
 
 @layer base {

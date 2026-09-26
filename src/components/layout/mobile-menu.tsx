@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
+import { ShineSweep } from "@/components/ui/shine-sweep";
 
 interface MobileMenuProps {
   links: { label: string; href: string }[];
@@ -14,6 +15,19 @@ interface MobileMenuProps {
   iconStrokeWidth?: number;
 }
 
+const noopSubscribe = () => () => {};
+
+/** True once hydrated on the client — never on the server, so the portal
+ * (which needs a real `document.body`) waits for a real browser paint
+ * rather than being forced there via setState-in-effect. */
+function useMounted() {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
+}
+
 export function MobileMenu({
   links,
   triggerClassName = "lg:hidden",
@@ -21,9 +35,7 @@ export function MobileMenu({
   iconStrokeWidth = 1.5,
 }: MobileMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
+  const mounted = useMounted();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -106,9 +118,10 @@ export function MobileMenu({
               <Link
                 href="/bespoke"
                 onClick={() => setIsOpen(false)}
-                className="mt-auto flex items-center justify-center border border-ink px-5 py-3.5 text-xs tracking-[0.2em] transition-colors hover:bg-ink hover:text-ivory"
+                className="group relative mt-auto flex items-center justify-center overflow-hidden border border-ink px-5 py-3.5 text-xs tracking-[0.2em] transition-colors hover:bg-ink hover:text-ivory"
               >
-                BOOK A FITTING
+                <ShineSweep tone="ink" />
+                <span className="relative z-10">BOOK A FITTING</span>
               </Link>
             </div>
           </div>,

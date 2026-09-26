@@ -1,7 +1,11 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, Search } from "lucide-react";
 import { MobileMenu } from "@/components/layout/mobile-menu";
+import { useHeroEntrance } from "@/hooks/use-hero-entrance";
+import { HeroAtmosphere } from "@/components/hero/hero-atmosphere";
 
 const CATEGORIES = ["NATIVE", "SUITS", "SENATOR"];
 
@@ -14,8 +18,11 @@ const NAV_LINKS = [
 ];
 
 export function MobileHero() {
+  const heroRef = useHeroEntrance<HTMLElement>();
+
   return (
     <section
+      ref={heroRef}
       className="
         relative
         isolate
@@ -44,6 +51,8 @@ export function MobileHero() {
           object-[57%_64%]
         "
       />
+
+      <HeroAtmosphere variant="mobile" />
 
       {/* =========================================================
           CINEMATIC OVERLAYS
@@ -112,6 +121,8 @@ export function MobileHero() {
          ========================================================= */}
 
       <div
+        data-hero="model"
+        data-hero-from="right"
         className="
           pointer-events-none
           absolute
@@ -142,10 +153,12 @@ export function MobileHero() {
          ========================================================= */}
 
       <div
+        data-hero="model"
+        data-hero-from="left"
         className="
           pointer-events-none
           absolute
-          
+
           bottom-[-8vh]
           left-[-23%]
           z-[10]
@@ -172,6 +185,7 @@ export function MobileHero() {
          ========================================================= */}
 
       <header
+        data-hero="nav"
         className="
           absolute
           inset-x-0
@@ -272,6 +286,7 @@ export function MobileHero() {
            ======================================================= */}
 
         <div
+          data-hero="reveal"
           className="
             mb-[2.5vh]
             flex
@@ -300,13 +315,14 @@ export function MobileHero() {
            ======================================================= */}
 
         <h1
+          data-hero="headline"
           className="
             max-w-[95vw]
             font-display
             text-[clamp(3.2rem,14.5vw,4.9rem)]
             leading-[0.98]
             tracking-[-0.005em]
-            transform scale-y-95 
+            transform scale-y-95
           "
         >
           <span className="block">African</span>
@@ -323,6 +339,7 @@ export function MobileHero() {
            ======================================================= */}
 
         <p
+          data-hero="reveal"
           className="
             mt-[2.5vh]
             text-[9px]
@@ -339,12 +356,16 @@ export function MobileHero() {
 
         <Link
           href="/collections"
+          data-hero="reveal"
           className="
+            group
+            relative
             mt-[2.2vh]
             inline-flex
             h-[50px]
             items-center
             gap-4
+            overflow-hidden
             border
             border-ivory/75
             bg-black/20
@@ -358,9 +379,27 @@ export function MobileHero() {
             hover:text-ink
           "
         >
-          <span>EXPLORE THE COLLECTION</span>
+          <span
+            aria-hidden="true"
+            className="
+              pointer-events-none
+              absolute
+              inset-y-0
+              left-0
+              w-1/3
+              bg-gradient-to-r
+              from-transparent
+              via-ivory/35
+              to-transparent
+              motion-reduce:hidden
+              animate-[cta-sheen_5s_ease-in-out_infinite]
+              group-hover:hidden
+            "
+          />
 
-          <ArrowRight className="size-[15px]" strokeWidth={1.25} />
+          <span className="relative z-10">EXPLORE THE COLLECTION</span>
+
+          <ArrowRight className="relative z-10 size-[15px]" strokeWidth={1.25} />
         </Link>
       </div>
 
@@ -386,6 +425,7 @@ export function MobileHero() {
            ======================================================= */}
 
         <div
+          data-hero="reveal"
           className="
             w-[30%]
             text-[8px]
@@ -414,6 +454,7 @@ export function MobileHero() {
            ======================================================= */}
 
         <div
+          data-hero="reveal"
           className="
             flex
             w-[30%]
@@ -448,7 +489,7 @@ export function MobileHero() {
             <ArrowDown
               className="
                 size-4
-                animate-[scroll-cue_2.4s_ease-in-out_infinite]
+                animate-[scroll-bounce_1.8s_ease-in-out_infinite]
                 motion-reduce:animate-none
               "
               strokeWidth={1.25}
@@ -461,6 +502,7 @@ export function MobileHero() {
            ======================================================= */}
 
         <div
+          data-hero="reveal"
           className="
             w-[30%]
             text-right

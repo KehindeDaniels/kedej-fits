@@ -1,7 +1,10 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight } from "lucide-react";
-import { Navigation } from "@/components/layout/navigation";
+import { useHeroEntrance } from "@/hooks/use-hero-entrance";
+import { HeroAtmosphere } from "@/components/hero/hero-atmosphere";
 
 const CATEGORIES = ["NATIVE", "SUITS", "SENATOR"];
 
@@ -12,8 +15,11 @@ const CATEGORIES = ["NATIVE", "SUITS", "SENATOR"];
  * a scaled-down version of this one.
  */
 export function DesktopHero() {
+  const heroRef = useHeroEntrance<HTMLElement>();
+
   return (
     <section
+      ref={heroRef}
       className="
         relative
         isolate
@@ -45,10 +51,14 @@ export function DesktopHero() {
         "
       />
 
+      <HeroAtmosphere variant="desktop" />
+
       {/* =========================================================
           SEATED AG BADA MODEL
          ========================================================= */}
       <div
+        data-hero="model"
+        data-hero-from="left"
         className="
           absolute
           bottom-0
@@ -75,6 +85,7 @@ export function DesktopHero() {
           BLACK SUIT MODEL
          ========================================================= */}
       <div
+        data-hero="model"
         className="
           absolute
           bottom-0
@@ -101,6 +112,8 @@ export function DesktopHero() {
           WHITE SENATOR MODEL
          ========================================================= */}
       <div
+        data-hero="model"
+        data-hero-from="right"
         className="
           absolute
           bottom-0
@@ -124,15 +137,14 @@ export function DesktopHero() {
         />
       </div>
 
-      {/* =========================================================
-          HEADER NAVIGATION
-         ========================================================= */}
-      <Navigation />
+      {/* Nav itself is rendered by CinematicHero, outside this section's
+          `isolate` — see that file's comment for why. */}
 
       {/* =========================================================
           RIGHT STORY NAVIGATION
          ========================================================= */}
       <div
+        data-hero="reveal"
         className="
           absolute
           inset-y-0
@@ -216,6 +228,7 @@ export function DesktopHero() {
       >
         {/* Slide counter */}
         <p
+          data-hero="reveal"
           className="
             mb-[2.5vh]
             flex
@@ -238,6 +251,7 @@ export function DesktopHero() {
             HEADLINE
            ======================================================= */}
         <h1
+          data-hero="headline"
           className="
             font-display
             text-[clamp(4.25rem,5.1vw,6rem)]
@@ -245,17 +259,15 @@ export function DesktopHero() {
             tracking-[-0.035em]
           "
         >
-          African
-          <br />
-          Heritage.
-          <br />
-          Modern
-          <br />
-          <span className="italic text-gold">Expression.</span>
+          <span className="block">African</span>
+          <span className="block">Heritage.</span>
+          <span className="block">Modern</span>
+          <span className="block italic text-gold">Expression.</span>
         </h1>
 
         {/* Categories */}
         <p
+          data-hero="reveal"
           className="
             mt-[3vh]
             text-[10px]
@@ -270,6 +282,7 @@ export function DesktopHero() {
 
         {/* Divider */}
         <span
+          data-hero="reveal"
           className="
             mt-[1.5vh]
             block
@@ -282,11 +295,14 @@ export function DesktopHero() {
         {/* CTA */}
         <Link
           href="/collections"
+          data-hero="reveal"
           className="
+            relative
             mt-[2.5vh]
             inline-flex
             items-center
             gap-4
+            overflow-hidden
             bg-ink
             px-7
             py-4
@@ -300,12 +316,31 @@ export function DesktopHero() {
             sm:text-xs
           "
         >
-          EXPLORE THE COLLECTION
-          <ArrowRight className="size-4 shrink-0" strokeWidth={1.5} />
+          <span
+            aria-hidden="true"
+            className="
+              pointer-events-none
+              absolute
+              inset-y-0
+              left-0
+              w-1/3
+              bg-gradient-to-r
+              from-transparent
+              via-ivory/35
+              to-transparent
+              motion-reduce:hidden
+              animate-[cta-sheen_5s_ease-in-out_infinite]
+            "
+          />
+          <span className="relative z-10 inline-flex items-center gap-4">
+            EXPLORE THE COLLECTION
+            <ArrowRight className="size-4 shrink-0" strokeWidth={1.5} />
+          </span>
         </Link>
 
         {/* Scroll cue */}
         <div
+          data-hero="reveal"
           className="
             mt-[2.5vh]
             flex
@@ -340,7 +375,7 @@ export function DesktopHero() {
             <ArrowDown
               className="
                 size-4
-                animate-[scroll-cue_2.4s_ease-in-out_infinite]
+                animate-[scroll-bounce_1.8s_ease-in-out_infinite]
                 motion-reduce:animate-none
               "
               strokeWidth={1.5}
@@ -353,6 +388,7 @@ export function DesktopHero() {
           LOCATION / BRAND METADATA
          ========================================================= */}
       <div
+        data-hero="reveal"
         className="
           absolute
           bottom-[4vh]

@@ -39,7 +39,7 @@ export default async function StyleDetailPage({
   return (
     <div className="flex flex-1 flex-col bg-ivory text-ink">
       <div className="relative">
-        <Navigation />
+        <Navigation overPhoto />
         <div className="grid grid-cols-1 lg:grid-cols-2">
           <div className="relative aspect-4/5 lg:aspect-auto">
             <Image

@@ -13,7 +13,7 @@ export default function AboutPage() {
   return (
     <div className="flex flex-1 flex-col bg-ivory text-ink">
       <div className="relative">
-        <Navigation />
+        <Navigation overPhoto />
         <div className="relative flex h-[70vh] min-h-125 w-full items-end overflow-hidden bg-ink">
           <Image
             src="/images/hero/hero-scene.png"
