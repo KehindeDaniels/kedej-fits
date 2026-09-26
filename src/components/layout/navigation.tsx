@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Search, Menu } from "lucide-react";
+import { Search } from "lucide-react";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 
 const NAV_LINKS = [
@@ -60,9 +60,6 @@ export function Navigation() {
           >
             BOOK A FITTING
           </Link>
-          <div className="hidden lg:block">
-            <Menu className="size-6" strokeWidth={1.5} />
-          </div>
           <MobileMenu links={NAV_LINKS} />
         </div>
       </nav>

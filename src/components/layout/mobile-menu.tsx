@@ -7,9 +7,19 @@ import { Menu, X } from "lucide-react";
 
 interface MobileMenuProps {
   links: { label: string; href: string }[];
+  /** Override the trigger button's own classes (default hides it at `lg`). */
+  triggerClassName?: string;
+  /** Override the trigger icon's size/color classes (default "size-6"). */
+  iconClassName?: string;
+  iconStrokeWidth?: number;
 }
 
-export function MobileMenu({ links }: MobileMenuProps) {
+export function MobileMenu({
+  links,
+  triggerClassName = "lg:hidden",
+  iconClassName = "size-6",
+  iconStrokeWidth = 1.5,
+}: MobileMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -40,9 +50,9 @@ export function MobileMenu({ links }: MobileMenuProps) {
         aria-expanded={isOpen}
         aria-controls="mobile-menu"
         onClick={() => setIsOpen(true)}
-        className="lg:hidden"
+        className={triggerClassName}
       >
-        <Menu className="size-6" strokeWidth={1.5} />
+        <Menu className={iconClassName} strokeWidth={iconStrokeWidth} />
       </button>
 
       {/*
