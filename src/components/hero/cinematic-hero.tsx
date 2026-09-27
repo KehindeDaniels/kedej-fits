@@ -8,16 +8,8 @@ import { Navigation } from "@/components/layout/navigation";
  * ever visible via each variant's own `hidden`/`block` classes, so there's
  * no client-side breakpoint check or layout flash on load.
  *
- * The shared (desktop) Navigation is rendered here, as a plain sibling, not
- * inside DesktopHero. DesktopHero's `<section>` uses `isolate` so its own
- * models/copy z-index correctly, but that also traps any descendant into
- * one paint unit — harmless for content that stays inside the hero's box,
- * but Navigation is `position: fixed` and persists past it. Trapped inside
- * `isolate`, it would lose to every later page section (which paint above
- * the hero's whole untagged stacking level) the moment you scrolled past
- * the hero, i.e. exactly the "images render over the nav bar" bug. Mobile
- * doesn't need this: mobile-hero.tsx has its own non-fixed header that's
- * deliberately scoped to just the mobile hero.
+ * The shared (desktop) Navigation overlays the top of the page from here;
+ * mobile-hero.tsx has its own header scoped to the mobile hero.
  */
 export function CinematicHero() {
   return (
