@@ -1,45 +1,66 @@
 import type { Metadata } from "next";
-import { MessageCircle, AtSign, Mail, MapPin } from "lucide-react";
+import { AtSign, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Navigation } from "@/components/layout/navigation";
 import { Footer } from "@/components/layout/footer";
-import { WHATSAPP_NUMBER, buildWhatsAppUrl } from "@/lib/whatsapp";
+import { getSiteSettings } from "@/lib/data/site-settings";
+import { formatWhatsAppNumber, instagramUrl, tiktokUrl } from "@/lib/site-settings";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
   title: "Contact — KEDEJ FITS",
   description: "Get in touch with KEDEJ FITS — Lagos, Nigeria.",
 };
 
-const CONTACT_ROWS = [
-  {
-    icon: MessageCircle,
-    label: "WhatsApp",
-    value: "Chat with our team",
-    href: buildWhatsAppUrl(
-      "Hello, I'd like to know more about KEDEJ FITS.",
-      WHATSAPP_NUMBER,
-    ),
-  },
-  {
-    icon: Mail,
-    label: "Email",
-    value: "hello@kedejfits.com",
-    href: "mailto:hello@kedejfits.com",
-  },
-  {
-    icon: AtSign,
-    label: "Instagram",
-    value: "@kedejfits",
-    href: "#",
-  },
-  {
-    icon: MapPin,
-    label: "Studio",
-    value: "Lagos, Nigeria — by appointment",
-    href: undefined,
-  },
-];
+/** Every row comes from /admin/settings; empty ones are left out. */
+export default async function ContactPage() {
+  const settings = await getSiteSettings();
+  const rows = [
+    {
+      icon: MessageCircle,
+      label: "WhatsApp",
+      value: formatWhatsAppNumber(settings.whatsappNumber),
+      href: buildWhatsAppUrl(
+        "Hello, I'd like to know more about KEDEJ FITS.",
+        settings.whatsappNumber,
+      ),
+    },
+    settings.phone && {
+      icon: Phone,
+      label: "Phone",
+      value: settings.phone,
+      href: `tel:${settings.phone.replace(/[^\d+]/g, "")}`,
+    },
+    settings.email && {
+      icon: Mail,
+      label: "Email",
+      value: settings.email,
+      href: `mailto:${settings.email}`,
+    },
+    settings.instagram && {
+      icon: AtSign,
+      label: "Instagram",
+      value: `@${settings.instagram.replace(/^@/, "")}`,
+      href: instagramUrl(settings.instagram),
+    },
+    settings.tiktok && {
+      icon: AtSign,
+      label: "TikTok",
+      value: `@${settings.tiktok.replace(/^@/, "")}`,
+      href: tiktokUrl(settings.tiktok),
+    },
+    settings.studioAddress && {
+      icon: MapPin,
+      label: "Studio",
+      value: settings.studioAddress,
+      href: undefined,
+    },
+  ].filter((row) => Boolean(row)) as {
+    icon: typeof Mail;
+    label: string;
+    value: string;
+    href?: string;
+  }[];
 
-export default function ContactPage() {
   return (
     <div className="flex flex-1 flex-col bg-ivory text-ink">
       <div className="relative bg-ink">
@@ -56,7 +77,7 @@ export default function ContactPage() {
 
       <div className="mx-auto w-full max-w-2xl px-6 py-16 sm:py-20 md:px-10">
         <dl className="divide-y divide-ink/10 border-y border-ink/10">
-          {CONTACT_ROWS.map((row) => {
+          {rows.map((row) => {
             const Icon = row.icon;
             const content = (
               <span className="flex items-center gap-4 py-6">

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Instrument_Serif, Inter } from "next/font/google";
+import { SiteSettingsProvider } from "@/components/site-settings-provider";
+import { getSiteSettings } from "@/lib/data/site-settings";
 import "./globals.css";
 
 const instrumentSerif = Instrument_Serif({
@@ -20,14 +22,16 @@ export const metadata: Metadata = {
     "African heritage, modern expression. Premium bespoke Nigerian menswear — Native, Suits, and Senator, tailored and ordered through WhatsApp.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const settings = await getSiteSettings();
+
   return (
     <html
       lang="en"
       className={`${instrumentSerif.variable} ${inter.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-ivory text-ink font-sans">
-        {children}
+        <SiteSettingsProvider settings={settings}>{children}</SiteSettingsProvider>
       </body>
     </html>
   );

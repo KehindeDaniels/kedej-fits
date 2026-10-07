@@ -13,6 +13,12 @@ export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_PUBLISHABLE
 export const SUBMISSIONS_BUCKET = "story-submissions";
 /** Public: photos of approved stories. */
 export const PUBLIC_STORIES_BUCKET = "client-stories";
+/** Public: collection and product photography, managed in /admin. */
+export const CATALOGUE_BUCKET = "catalogue";
+
+export function catalogueMediaUrl(path: string) {
+  return `${SUPABASE_URL}/storage/v1/object/public/${CATALOGUE_BUCKET}/${path}`;
+}
 
 export function publicStoryMediaUrl(path: string) {
   return `${SUPABASE_URL}/storage/v1/object/public/${PUBLIC_STORIES_BUCKET}/${path}`;

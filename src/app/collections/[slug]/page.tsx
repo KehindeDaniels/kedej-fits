@@ -13,6 +13,7 @@ import {
   getCollections,
   getProductsByCollection,
 } from "@/lib/data/catalogue";
+import { getSiteSettings } from "@/lib/data/site-settings";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -46,9 +47,10 @@ export default async function CollectionDetailPage({
   const collection = await getCollectionBySlug(slug);
   if (!collection) notFound();
 
-  const [collections, products] = await Promise.all([
+  const [collections, products, { whatsappNumber }] = await Promise.all([
     getCollections(),
     getProductsByCollection(collection),
+    getSiteSettings(),
   ]);
   const enquiry = `Hello KEDEJ FITS, I'm interested in your ${collection.name} collection. I'd like to talk about a piece made for me.`;
 
@@ -125,7 +127,7 @@ export default async function CollectionDetailPage({
               we&rsquo;ll make it for you.
             </p>
             <a
-              href={buildWhatsAppUrl(enquiry)}
+              href={buildWhatsAppUrl(enquiry, whatsappNumber)}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-9 inline-flex min-h-12 items-center justify-center gap-3 bg-ink px-7 text-[10px] tracking-[0.24em] text-ivory transition-colors duration-300 hover:bg-brown focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ink"

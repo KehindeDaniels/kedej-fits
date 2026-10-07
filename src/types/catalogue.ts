@@ -51,7 +51,15 @@ export interface Product {
   available: boolean;
   whatsappEnabled: boolean;
   createdAt: string;
+  /** Choices offered on the product page; an empty list hides that choice. */
+  options: ProductOptions;
   media: ProductMedia[];
+}
+
+export interface ProductOptions {
+  fabrics: string[];
+  colours: string[];
+  sizes: string[];
 }
 
 export interface ProductWithCollection extends Product {

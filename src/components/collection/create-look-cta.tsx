@@ -2,10 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { WhatsAppGlyph } from "@/components/whatsapp/whatsapp-glyph";
+import { getSiteSettings } from "@/lib/data/site-settings";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 /** Closing conversion band for the collection pages: book a fitting, or talk now. */
-export function CreateLookCTA({
+export async function CreateLookCTA({
   noun = "Next Look",
   message = "Hello KEDEJ FITS, I'd like to talk about a bespoke piece.",
 }: {
@@ -13,6 +14,7 @@ export function CreateLookCTA({
   noun?: string;
   message?: string;
 }) {
+  const { whatsappNumber } = await getSiteSettings();
   return (
     <section className="relative isolate overflow-hidden bg-[#0c0a08] text-ivory">
       <Image
@@ -59,7 +61,7 @@ export function CreateLookCTA({
             />
           </Link>
           <a
-            href={buildWhatsAppUrl(message)}
+            href={buildWhatsAppUrl(message, whatsappNumber)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-13 items-center justify-center gap-3 border border-ivory/40 px-8 text-[10px] tracking-[0.28em] transition-colors duration-300 hover:border-ivory hover:bg-ivory hover:text-ink focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ivory"

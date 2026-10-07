@@ -11,7 +11,7 @@ import {
   formatPrice,
   heroMedia,
   productHref,
-} from "@/lib/data/catalogue";
+} from "@/lib/data/catalogue-utils";
 import { ProductWhatsAppLink } from "@/components/whatsapp/product-whatsapp-link";
 import type { ProductWithCollection } from "@/types/catalogue";
 

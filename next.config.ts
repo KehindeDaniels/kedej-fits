@@ -7,9 +7,13 @@ const supabaseIsLocal =
 
 const nextConfig: NextConfig = {
   images: {
-    // Approved client-story photos are served from Supabase's public bucket.
+    // Catalogue photography and approved testimonial photos are served from
+    // Supabase's public buckets.
     remotePatterns: supabaseHost
-      ? [new URL(`${supabaseHost.origin}/storage/v1/object/public/client-stories/**`)]
+      ? [
+          new URL(`${supabaseHost.origin}/storage/v1/object/public/catalogue/**`),
+          new URL(`${supabaseHost.origin}/storage/v1/object/public/client-stories/**`),
+        ]
       : [],
     // Only for the local Supabase stack (127.0.0.1) during development.
     dangerouslyAllowLocalIP: supabaseIsLocal && process.env.NODE_ENV !== "production",

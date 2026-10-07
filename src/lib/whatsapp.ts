@@ -1,61 +1,39 @@
-import type { Style } from "@/types/style";
-
-/**
- * The one place the business number lives — every WhatsApp link reads it.
- * International format, digits only: no "+", spaces or leading 0
- * (e.g. 0803 123 4567 → "2348031234567").
- * Placeholder — real business number is still pending (see PRODUCT.md).
+/*
+ * WhatsApp message builders. The business number itself is managed in
+ * /admin/settings and passed in by each caller (see getSiteSettings /
+ * useSiteSettings).
  */
-export const WHATSAPP_NUMBER = "2348052463881";
 
-export interface StyleConfiguration {
-  fabric: string;
-  colour: string;
-  size: string;
+export interface PieceOptions {
+  /** Omitted when the piece offers no choice of that kind. */
+  fabric?: string;
+  colour?: string;
+  size?: string;
   quantity: number;
   notes: string;
 }
 
-function formatPrice(style: Style) {
-  if (!style.price) return "Enquire";
-  return `₦${style.price.toLocaleString("en-NG")}`;
-}
-
-/**
- * Builds the structured enquiry message client-side (brief §78). In
- * production this reference comes from the Supabase-saved enquiry row
- * (brief §42, §79) created before the redirect; there's no backend yet, so
- * this is a locally generated stand-in reference, not a persisted one.
- */
-export function buildEnquiryReference(style: Style) {
-  const stamp = Date.now().toString(36).toUpperCase().slice(-5);
-  return `KF-${style.category.toUpperCase()}-${stamp}`;
-}
-
-export function buildWhatsAppMessage(
-  style: Style,
-  config: StyleConfiguration,
-  reference: string,
-) {
+/** From the product page — names the piece, the chosen options and its link. */
+export function buildConfiguredEnquiryMessage(piece: {
+  name: string;
+  collectionName: string;
+  price?: number;
+  url?: string;
+  options: PieceOptions;
+}) {
+  const { options } = piece;
   const lines = [
-    `Hello, I would like to enquire about:`,
+    `Hello KEDEJ FITS, I'm interested in the ${piece.name} (${piece.collectionName}).`,
+    `Price: ${piece.price ? `₦${piece.price.toLocaleString("en-NG")}` : "on request"}`,
     ``,
-    `Style: ${style.name}`,
-    `Category: ${style.category}`,
-    `Price: ${formatPrice(style)}`,
-    ``,
-    `Fabric: ${config.fabric}`,
-    `Colour: ${config.colour}`,
-    `Size: ${config.size}`,
-    `Quantity: ${config.quantity}`,
   ];
-
-  if (config.notes.trim()) {
-    lines.push(``, `Notes:`, config.notes.trim());
-  }
-
-  lines.push(``, `Reference: ${reference}`);
-
+  if (options.fabric) lines.push(`Fabric: ${options.fabric}`);
+  if (options.colour) lines.push(`Colour: ${options.colour}`);
+  if (options.size) lines.push(`Size: ${options.size}`);
+  lines.push(`Quantity: ${options.quantity}`);
+  if (options.notes.trim()) lines.push(``, `Notes: ${options.notes.trim()}`);
+  if (piece.url) lines.push(``, `Product: ${piece.url}`);
+  lines.push(``, `I'd like to discuss this piece further.`);
   return lines.join("\n");
 }
 
@@ -132,6 +110,6 @@ export function buildStoryNotificationMessage(story: { name: string; piece?: str
   return `Hello KEDEJ FITS, I've just left a testimonial on your website (${story.name}${wearing}). Looking forward to seeing it!`;
 }
 
-export function buildWhatsAppUrl(message: string, number = WHATSAPP_NUMBER) {
+export function buildWhatsAppUrl(message: string, number: string) {
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }

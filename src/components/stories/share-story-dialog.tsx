@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, Plus, X } from "lucide-react";
+import { useSiteSettings } from "@/components/site-settings-provider";
 import { useScrollLock } from "@/components/stories/story-viewer";
 import { WhatsAppGlyph } from "@/components/whatsapp/whatsapp-glyph";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
@@ -59,6 +60,7 @@ export function ShareStoryDialog({
   const [errors, setErrors] = useState<Partial<Record<string, string>>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const startedAt = useRef(0);
+  const { whatsappNumber } = useSiteSettings();
   const id = useId();
 
   useEffect(() => {
@@ -146,6 +148,7 @@ export function ShareStoryDialog({
             message: fields.story,
             instagram: handle ? `@${handle}` : undefined,
           }),
+          whatsappNumber,
         ),
         "_blank",
         "noopener,noreferrer",
@@ -529,6 +532,7 @@ function Done({
   titleId: string;
   onClose: () => void;
 }) {
+  const { whatsappNumber } = useSiteSettings();
   return (
     <div className="my-auto">
       <p className={LABEL}>{phase.viaWhatsApp ? "ALMOST THERE" : "RECEIVED"}</p>
@@ -546,6 +550,7 @@ function Done({
           <a
             href={buildWhatsAppUrl(
               buildStoryNotificationMessage({ name: phase.name, piece: phase.piece }),
+              whatsappNumber,
             )}
             target="_blank"
             rel="noopener noreferrer"

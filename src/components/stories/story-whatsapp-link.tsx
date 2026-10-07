@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useSiteSettings } from "@/components/site-settings-provider";
 import { ProductWhatsAppLink, useOrigin } from "@/components/whatsapp/product-whatsapp-link";
 import { buildTestimonialLookMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 import type { ClientStoryWithProduct } from "@/types/story";
@@ -25,6 +26,7 @@ export function StoryWhatsAppLink({
   children: ReactNode;
 }) {
   const origin = useOrigin();
+  const { whatsappNumber } = useSiteSettings();
 
   if (story.product?.whatsappEnabled) {
     return (
@@ -39,6 +41,7 @@ export function StoryWhatsAppLink({
       wornBy: story.name,
       url: origin ? `${origin}${testimonialPath(story.id)}` : undefined,
     }),
+    whatsappNumber,
   );
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className={className}>

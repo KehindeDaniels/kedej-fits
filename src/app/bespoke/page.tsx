@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { MessageCircle } from "lucide-react";
 import { Navigation } from "@/components/layout/navigation";
 import { Footer } from "@/components/layout/footer";
-import { WHATSAPP_NUMBER, buildWhatsAppUrl } from "@/lib/whatsapp";
+import { getSiteSettings } from "@/lib/data/site-settings";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
   title: "Bespoke — KEDEJ FITS",
@@ -19,10 +20,11 @@ const STEPS = [
   { step: "06", title: "Order via WhatsApp", copy: "One conversation, no account required, no cart." },
 ];
 
-export default function BespokePage() {
+export default async function BespokePage() {
+  const { whatsappNumber } = await getSiteSettings();
   const whatsAppHref = buildWhatsAppUrl(
     "Hello, I'd like to start a bespoke enquiry with KEDEJ FITS.",
-    WHATSAPP_NUMBER,
+    whatsappNumber,
   );
 
   return (

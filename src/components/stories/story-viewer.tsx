@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { CataloguePlate } from "@/components/collection/catalogue-plate";
 import { StoryWhatsAppLink } from "@/components/stories/story-whatsapp-link";
 import { WhatsAppGlyph } from "@/components/whatsapp/whatsapp-glyph";
-import { formatPrice, productHref } from "@/lib/data/catalogue";
+import { formatPrice, productHref } from "@/lib/data/catalogue-utils";
 import type { ClientStoryWithProduct } from "@/types/story";
 
 const pad = (n: number) => String(n).padStart(2, "0");

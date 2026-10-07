@@ -3,7 +3,7 @@ import { CataloguePlate, STUDIO_SURFACE } from "@/components/collection/catalogu
 import { SaveButton } from "@/components/collection/save-button";
 import { ProductWhatsAppLink } from "@/components/whatsapp/product-whatsapp-link";
 import { WhatsAppGlyph } from "@/components/whatsapp/whatsapp-glyph";
-import { formatPrice, heroMedia, productHref } from "@/lib/data/catalogue";
+import { formatPrice, heroMedia, productHref } from "@/lib/data/catalogue-utils";
 import type { ProductWithCollection } from "@/types/catalogue";
 
 const ACTION =

@@ -22,17 +22,26 @@ export default async function AdminPanelLayout({ children }: { children: React.R
             <span className="text-[10px] tracking-[0.35em] text-ivory/55">ADMIN</span>
           </Link>
 
-          <nav aria-label="Admin" className="order-3 w-full sm:order-none sm:w-auto">
-            <Link
-              href="/admin/stories"
-              className="inline-flex items-center gap-2 text-[11px] tracking-[0.24em] text-ivory"
-            >
+          <nav
+            aria-label="Admin"
+            className="order-3 flex w-full gap-7 text-[11px] tracking-[0.24em] sm:order-none sm:w-auto"
+          >
+            <Link href="/admin/stories" className="inline-flex items-center gap-2 text-ivory/85 hover:text-ivory">
               TESTIMONIALS
               {counts.pending > 0 && (
                 <span className="rounded-full bg-gold px-2 py-0.5 text-[10px] tracking-normal text-ink tabular-nums">
                   {counts.pending}
                 </span>
               )}
+            </Link>
+            <Link href="/admin/products" className="text-ivory/85 hover:text-ivory">
+              PRODUCTS
+            </Link>
+            <Link href="/admin/collections" className="text-ivory/85 hover:text-ivory">
+              COLLECTIONS
+            </Link>
+            <Link href="/admin/settings" className="text-ivory/85 hover:text-ivory">
+              SETTINGS
             </Link>
           </nav>
 

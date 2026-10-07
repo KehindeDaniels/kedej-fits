@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CataloguePlate } from "@/components/collection/catalogue-plate";
-import { collectionHref } from "@/lib/data/catalogue";
+import { collectionHref } from "@/lib/data/catalogue-utils";
 import type { Collection } from "@/types/catalogue";
 
 export function CollectionCard({

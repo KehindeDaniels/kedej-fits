@@ -1,0 +1,352 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
+import type { AdminProduct } from "@/lib/admin/catalogue";
+import { uploadCataloguePhoto } from "@/lib/admin/upload-catalogue-photo";
+import { slugify } from "@/lib/data/catalogue-utils";
+import {
+  addProductMedia,
+  deleteProduct,
+  saveProduct,
+  type FormState,
+} from "../catalogue-actions";
+import { FIELD, LABEL, Notice, PRIMARY, SECONDARY, Toggle } from "../ui";
+
+/** Starting lists for a new piece — edit freely per piece. */
+const DEFAULT_OPTIONS = {
+  fabrics: ["Premium Cotton", "Italian Wool", "Silk Blend", "Help me choose"],
+  colours: ["Black", "Ivory", "Brown", "Navy", "Something else"],
+  sizes: ["Made to measure", "S", "M", "L", "XL", "XXL"],
+};
+
+const OPTION_FIELDS = [
+  ["fabrics", "FABRICS"],
+  ["colours", "COLOURS"],
+  ["sizes", "SIZES"],
+] as const;
+
+const MEDIA_TYPES = [
+  ["hero", "Main"],
+  ["gallery", "Gallery"],
+  ["detail", "Detail"],
+  ["fabric", "Fabric"],
+  ["model", "On a model"],
+] as const;
+
+export function ProductForm({
+  product,
+  collections,
+  justCreated,
+}: {
+  product?: AdminProduct;
+  collections: { id: string; name: string }[];
+  justCreated?: boolean;
+}) {
+  const [state, action, pending] = useActionState<FormState, FormData>(saveProduct, {
+    message: justCreated ? "Piece created — now add its photos." : undefined,
+  });
+  const [name, setName] = useState(product?.name ?? "");
+  const [slug, setSlug] = useState(product?.slug ?? "");
+  const [slugEdited, setSlugEdited] = useState(Boolean(product));
+
+  return (
+    <form action={action} className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      {product && <input type="hidden" name="id" value={product.id} />}
+
+      <fieldset disabled={pending} className="flex flex-col gap-8">
+        <label className="flex flex-col gap-1">
+          <span className={LABEL}>NAME *</span>
+          <input
+            name="name"
+            required
+            maxLength={80}
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              if (!slugEdited) setSlug(slugify(e.target.value));
+            }}
+            className={`${FIELD} font-display text-[1.4rem]`}
+            placeholder="e.g. Midnight Executive Suit"
+          />
+        </label>
+
+        <label className="flex flex-col gap-1">
+          <span className={LABEL}>WEB ADDRESS</span>
+          <span className="flex items-baseline gap-1 border-b border-ink/20 focus-within:border-ink">
+            <span className="text-sm text-ink/40">/collections/…/</span>
+            <input
+              name="slug"
+              value={slug}
+              onChange={(e) => {
+                setSlugEdited(true);
+                setSlug(e.target.value);
+              }}
+              className="w-full bg-transparent py-2.5 text-[15px] focus:outline-none"
+            />
+          </span>
+        </label>
+
+        <div className="grid gap-8 sm:grid-cols-2">
+          <label className="flex flex-col gap-1">
+            <span className={LABEL}>COLLECTION *</span>
+            <select
+              name="collectionId"
+              required
+              defaultValue={product?.collectionId ?? ""}
+              className={`${FIELD} cursor-pointer`}
+            >
+              <option value="" disabled>
+                Choose…
+              </option>
+              {collections.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className={LABEL}>PRICE (₦)</span>
+            <input
+              name="price"
+              inputMode="numeric"
+              defaultValue={product?.price ?? ""}
+              placeholder="Leave empty for “price on request”"
+              className={`${FIELD} tabular-nums`}
+            />
+          </label>
+        </div>
+
+        <label className="flex flex-col gap-1">
+          <span className={LABEL}>DESCRIPTION</span>
+          <textarea
+            name="description"
+            maxLength={2000}
+            defaultValue={product?.description ?? ""}
+            className={`${FIELD} field-sizing-content min-h-28 resize-none leading-relaxed`}
+            placeholder="The cut, the cloth, the occasion it's made for."
+          />
+        </label>
+
+        <section aria-labelledby="options-heading" className="flex flex-col gap-4">
+          <div>
+            <h2 id="options-heading" className={LABEL}>
+              OPTIONS ON THE PRODUCT PAGE
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-ink/50">
+              One choice per line. The first is pre-selected. Leave a list empty to hide that
+              choice for this piece.
+            </p>
+          </div>
+          <div className="grid gap-6 sm:grid-cols-3">
+            {OPTION_FIELDS.map(([key, label]) => (
+              <label key={key} className="flex flex-col gap-1">
+                <span className="text-[10px] tracking-[0.25em] text-ink/45">{label}</span>
+                <textarea
+                  name={key}
+                  defaultValue={(product?.[key] ?? DEFAULT_OPTIONS[key]).join("\n")}
+                  rows={6}
+                  className="field-sizing-content min-h-36 resize-none border border-ink/15 bg-transparent px-3 py-2 text-[14px] leading-relaxed focus:border-ink focus:outline-none"
+                />
+              </label>
+            ))}
+          </div>
+        </section>
+
+        <div className="flex flex-col gap-4">
+          <Toggle
+            name="available"
+            label="Show on the site"
+            hint="Untick to hide this piece without deleting it."
+            defaultChecked={product?.available ?? true}
+          />
+          <Toggle
+            name="featured"
+            label="Featured on the homepage"
+            hint="Appears in “Handpicked for You”."
+            defaultChecked={product?.featured ?? false}
+          />
+          <Toggle
+            name="whatsappEnabled"
+            label="Show the WhatsApp button"
+            defaultChecked={product?.whatsappEnabled ?? true}
+          />
+        </div>
+
+        <Notice state={state} />
+
+        <div className="flex flex-wrap gap-3 border-t border-ink/10 pt-8">
+          <button type="submit" className={PRIMARY}>
+            {pending ? "SAVING…" : product ? "SAVE CHANGES" : "CREATE PIECE"}
+          </button>
+        </div>
+      </fieldset>
+
+      <div>
+        {product ? (
+          <PhotoManager product={product} disabled={pending} />
+        ) : (
+          <div className="border border-dashed border-ink/25 p-8 text-sm leading-relaxed text-ink/60">
+            Create the piece first — you can add its photos straight after.
+          </div>
+        )}
+      </div>
+    </form>
+  );
+}
+
+function PhotoManager({ product, disabled }: { product: AdminProduct; disabled: boolean }) {
+  const router = useRouter();
+  const [uploading, setUploading] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const upload = async (files: FileList | null) => {
+    if (!files?.length) return;
+    setError(null);
+    const list = Array.from(files).filter((f) => f.type.startsWith("image/"));
+    try {
+      for (const [i, file] of list.entries()) {
+        setUploading(`Uploading ${i + 1} of ${list.length}…`);
+        const photo = await uploadCataloguePhoto(file, "products");
+        const saved = await addProductMedia({
+          productId: product.id,
+          path: photo.path,
+          width: photo.width,
+          height: photo.height,
+          cutout: photo.transparent,
+        });
+        if (!saved.ok) throw new Error("save");
+      }
+      router.refresh();
+    } catch {
+      setError("A photo didn't upload — check it's a JPEG, PNG or WebP and try again.");
+    } finally {
+      setUploading(null);
+    }
+  };
+
+  return (
+    <section aria-labelledby="photos-heading">
+      <div className="flex items-baseline justify-between">
+        <h2 id="photos-heading" className={LABEL}>
+          PHOTOS ({product.media.length})
+        </h2>
+        <span className="text-xs text-ink/50">Order 1 is the main photo</span>
+      </div>
+
+      <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
+        {product.media.map((m, i) => (
+          <li key={m.id} className="flex flex-col gap-2.5">
+            <div className="relative aspect-[4/5] overflow-hidden bg-[radial-gradient(110%_85%_at_50%_18%,#c4b39c_0%,#9a8670_42%,#5b4a3b_100%)]">
+              {/* Storage URL preview — not routed through next/image. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={m.url}
+                alt=""
+                className={`size-full ${m.cutout ? "object-contain object-bottom p-[6%] pb-0" : "object-cover object-top"}`}
+              />
+              {i === 0 && (
+                <span className="absolute top-2 left-2 bg-ink/75 px-1.5 py-0.5 text-[8px] tracking-[0.25em] text-ivory">
+                  MAIN
+                </span>
+              )}
+            </div>
+            <fieldset disabled={disabled} className="flex flex-col gap-2 text-[13px]">
+              <label className="flex items-center gap-2 text-ink/70">
+                Order
+                <select
+                  name={`order:${m.id}`}
+                  defaultValue={i}
+                  className="cursor-pointer border-b border-ink/20 bg-transparent focus:border-ink focus:outline-none"
+                >
+                  {product.media.map((_, n) => (
+                    <option key={n} value={n}>
+                      {n + 1}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <select
+                name={`type:${m.id}`}
+                defaultValue={m.type}
+                aria-label="Photo type"
+                className="cursor-pointer border-b border-ink/20 bg-transparent py-0.5 focus:border-ink focus:outline-none"
+              >
+                {MEDIA_TYPES.map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              <input
+                name={`alt:${m.id}`}
+                defaultValue={m.alt}
+                placeholder="Describe the photo"
+                aria-label="Photo description"
+                className="border-b border-ink/20 bg-transparent py-0.5 focus:border-ink focus:outline-none"
+              />
+              <label className="flex cursor-pointer items-center gap-2">
+                <input type="checkbox" name={`cutout:${m.id}`} defaultChecked={m.cutout} className="accent-ink" />
+                Cut-out (no background)
+              </label>
+              <label className="flex cursor-pointer items-center gap-2 text-[#9b3b2f]">
+                <input type="checkbox" name="removeMedia" value={m.id} className="accent-[#9b3b2f]" />
+                Remove on save
+              </label>
+            </fieldset>
+          </li>
+        ))}
+
+        <li className="aspect-[4/5]">
+          <label
+            className={`flex size-full cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-ink/30 p-4 text-center text-ink/60 transition-colors focus-within:border-ink hover:border-ink hover:text-ink ${uploading ? "pointer-events-none opacity-60" : ""}`}
+          >
+            <span className="text-2xl leading-none">+</span>
+            <span className="text-[9px] tracking-[0.28em]">{uploading ?? "ADD PHOTOS"}</span>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              className="sr-only"
+              disabled={Boolean(uploading)}
+              onChange={(e) => {
+                void upload(e.target.files);
+                e.target.value = "";
+              }}
+            />
+          </label>
+        </li>
+      </ul>
+      <p className="mt-3 text-xs leading-relaxed text-ink/50">
+        Photos upload straight away. Transparent PNGs are detected as cut-outs and shown on the
+        studio backdrop. Changes to order, type and removal apply when you press Save.
+      </p>
+      {error && <p className="mt-3 text-sm text-[#9b3b2f]">{error}</p>}
+    </section>
+  );
+}
+
+export function DeleteProductButton({ id }: { id: string }) {
+  const [confirm, setConfirm] = useState(false);
+  return (
+    <form action={deleteProduct} className="flex items-center gap-3">
+      <input type="hidden" name="id" value={id} />
+      {confirm ? (
+        <>
+          <span className="text-xs text-ink/60">Deletes the piece and its photos for good.</span>
+          <button type="submit" className={`${PRIMARY} bg-[#9b3b2f] hover:bg-[#82301f]`}>
+            CONFIRM DELETE
+          </button>
+          <button type="button" onClick={() => setConfirm(false)} className="text-xs text-ink/60 hover:underline">
+            Cancel
+          </button>
+        </>
+      ) : (
+        <button type="button" onClick={() => setConfirm(true)} className={`${SECONDARY} text-[#9b3b2f]`}>
+          DELETE PIECE
+        </button>
+      )}
+    </form>
+  );
+}

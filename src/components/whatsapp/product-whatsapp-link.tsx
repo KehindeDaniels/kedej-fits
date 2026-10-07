@@ -1,7 +1,8 @@
 "use client";
 
 import { useSyncExternalStore, type ReactNode } from "react";
-import { productHref } from "@/lib/data/catalogue";
+import { useSiteSettings } from "@/components/site-settings-provider";
+import { productHref } from "@/lib/data/catalogue-utils";
 import {
   buildLookEnquiryMessage,
   buildProductEnquiryMessage,
@@ -34,6 +35,7 @@ export function ProductWhatsAppLink({
   children: ReactNode;
 }) {
   const origin = useOrigin();
+  const { whatsappNumber } = useSiteSettings();
   const url = origin ? `${origin}${productHref(product)}` : undefined;
   const href = buildWhatsAppUrl(
     wornBy
@@ -44,6 +46,7 @@ export function ProductWhatsAppLink({
           price: product.price,
           url,
         }),
+    whatsappNumber,
   );
 
   return (

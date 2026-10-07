@@ -1,0 +1,302 @@
+"use server";
+
+import { randomUUID } from "node:crypto";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { requireAdmin } from "@/lib/admin/dal";
+import { slugify } from "@/lib/data/catalogue-utils";
+import { createServiceClient } from "@/lib/supabase/admin";
+import { CATALOGUE_BUCKET } from "@/lib/supabase/env";
+
+export interface FormState {
+  error?: string;
+  message?: string;
+}
+
+const EXTENSION = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png" } as const;
+const MEDIA_TYPES = ["hero", "gallery", "detail", "fabric", "model"] as const;
+
+/** Every public page shows catalogue data, so refresh the whole site. */
+function refreshSite() {
+  revalidatePath("/", "layout");
+}
+
+const text = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
+const checked = (formData: FormData, key: string) => formData.get(key) === "on";
+
+/** One choice per line → a clean list (trimmed, no blanks or repeats, capped). */
+function optionList(formData: FormData, key: string) {
+  const seen = new Set<string>();
+  return text(formData, key)
+    .split(/[\n\r,]+/)
+    .map((v) => v.trim().slice(0, 40))
+    .filter((v) => v && !seen.has(v.toLowerCase()) && seen.add(v.toLowerCase()))
+    .slice(0, 20);
+}
+
+function uniqueViolation(error: { code?: string } | null) {
+  return error?.code === "23505";
+}
+
+// ---- Photo uploads ------------------------------------------------------
+
+/** A one-time URL the admin's browser uploads a prepared photo to. */
+export async function createCatalogueUpload(input: {
+  folder: "products" | "collections";
+  contentType: string;
+}) {
+  await requireAdmin();
+  const ext = EXTENSION[input.contentType as keyof typeof EXTENSION];
+  if (!ext || !["products", "collections"].includes(input.folder)) {
+    return { ok: false as const, error: "Unsupported photo type." };
+  }
+  const path = `${input.folder}/${randomUUID()}.${ext}`;
+  const { data, error } = await createServiceClient()
+    .storage.from(CATALOGUE_BUCKET)
+    .createSignedUploadUrl(path);
+  if (error || !data) return { ok: false as const, error: "Couldn't prepare the upload." };
+  return { ok: true as const, path, token: data.token };
+}
+
+async function removeFiles(paths: (string | null | undefined)[]) {
+  const list = paths.filter((p): p is string => Boolean(p));
+  if (list.length > 0) await createServiceClient().storage.from(CATALOGUE_BUCKET).remove(list);
+}
+
+// ---- Products -----------------------------------------------------------
+
+const productSchema = z.object({
+  name: z.string().trim().min(1, "Give the piece a name.").max(80),
+  slug: z.string().trim().max(80),
+  collectionId: z.uuid("Choose a collection."),
+  description: z.string().trim().max(2000),
+  price: z
+    .string()
+    .trim()
+    .transform((v) => v.replace(/[₦,\s]/g, ""))
+    .refine((v) => v === "" || /^\d{1,9}$/.test(v), "Enter the price as a number, e.g. 185000.")
+    .transform((v) => (v === "" ? null : Number(v))),
+});
+
+export async function saveProduct(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const supabase = createServiceClient();
+  const id = text(formData, "id");
+
+  const parsed = productSchema.safeParse({
+    name: text(formData, "name"),
+    slug: text(formData, "slug"),
+    collectionId: text(formData, "collectionId"),
+    description: text(formData, "description"),
+    price: text(formData, "price"),
+  });
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const { name, collectionId, description, price } = parsed.data;
+  const slug = slugify(parsed.data.slug || name);
+  if (!slug) return { error: "The web address needs letters or numbers." };
+
+  const row = {
+    name,
+    slug,
+    collection_id: collectionId,
+    description,
+    price,
+    featured: checked(formData, "featured"),
+    available: checked(formData, "available"),
+    whatsapp_enabled: checked(formData, "whatsappEnabled"),
+    fabrics: optionList(formData, "fabrics"),
+    colours: optionList(formData, "colours"),
+    sizes: optionList(formData, "sizes"),
+  };
+
+  if (!id) {
+    const { data, error } = await supabase.from("products").insert(row).select("id").single();
+    if (uniqueViolation(error)) return { error: `Another piece already uses “${slug}”.` };
+    if (error || !data) return { error: "Couldn't create the piece — try again." };
+    refreshSite();
+    redirect(`/admin/products/${data.id}?created=1`);
+  }
+
+  const { error } = await supabase.from("products").update(row).eq("id", id);
+  if (uniqueViolation(error)) return { error: `Another piece already uses “${slug}”.` };
+  if (error) return { error: "Couldn't save the piece — try again." };
+
+  // Photo settings.
+  const { data: media } = await supabase
+    .from("product_media")
+    .select("id, path")
+    .eq("product_id", id);
+  const remove = new Set(formData.getAll("removeMedia").map(String));
+  for (const m of media ?? []) {
+    if (remove.has(m.id)) continue;
+    const type = text(formData, `type:${m.id}`);
+    await supabase
+      .from("product_media")
+      .update({
+        alt: text(formData, `alt:${m.id}`).slice(0, 200),
+        type: MEDIA_TYPES.includes(type as (typeof MEDIA_TYPES)[number]) ? type : "gallery",
+        cutout: checked(formData, `cutout:${m.id}`),
+        sort_order: Number(formData.get(`order:${m.id}`) ?? 0) || 0,
+      })
+      .eq("id", m.id);
+  }
+  const removed = (media ?? []).filter((m) => remove.has(m.id));
+  if (removed.length > 0) {
+    await supabase
+      .from("product_media")
+      .delete()
+      .in("id", removed.map((m) => m.id));
+    await removeFiles(removed.map((m) => m.path));
+  }
+
+  refreshSite();
+  return { message: "Saved — the site is updated." };
+}
+
+/** Called after a photo has been uploaded to its signed URL. */
+export async function addProductMedia(input: {
+  productId: string;
+  path: string;
+  width: number;
+  height: number;
+  cutout: boolean;
+}) {
+  await requireAdmin();
+  if (!input.path.startsWith("products/")) return { ok: false as const };
+  const supabase = createServiceClient();
+  const { data: product } = await supabase
+    .from("products")
+    .select("name, product_media (sort_order)")
+    .eq("id", input.productId)
+    .single();
+  if (!product) return { ok: false as const };
+  const next =
+    Math.max(-1, ...product.product_media.map((m: { sort_order: number }) => m.sort_order)) + 1;
+  const { error } = await supabase.from("product_media").insert({
+    product_id: input.productId,
+    path: input.path,
+    alt: product.name,
+    type: next === 0 ? "hero" : "gallery",
+    cutout: input.cutout,
+    width: input.width,
+    height: input.height,
+    sort_order: next,
+  });
+  if (error) return { ok: false as const };
+  refreshSite();
+  return { ok: true as const };
+}
+
+export async function deleteProduct(formData: FormData) {
+  await requireAdmin();
+  const id = text(formData, "id");
+  const supabase = createServiceClient();
+  const { data: media } = await supabase.from("product_media").select("path").eq("product_id", id);
+  await supabase.from("products").delete().eq("id", id);
+  await removeFiles((media ?? []).map((m) => m.path));
+  refreshSite();
+  redirect("/admin/products");
+}
+
+// ---- Collections --------------------------------------------------------
+
+const collectionSchema = z.object({
+  name: z.string().trim().min(1, "Give the collection a name.").max(60),
+  slug: z.string().trim().max(80),
+  tagline: z.string().trim().max(120),
+  headline: z.string().trim().max(120),
+  singular: z.string().trim().max(40),
+  description: z.string().trim().max(600),
+  sortOrder: z.coerce.number().int().min(0).max(999),
+});
+
+export async function saveCollection(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const supabase = createServiceClient();
+  const id = text(formData, "id");
+
+  const parsed = collectionSchema.safeParse({
+    name: text(formData, "name"),
+    slug: text(formData, "slug"),
+    tagline: text(formData, "tagline"),
+    headline: text(formData, "headline"),
+    singular: text(formData, "singular"),
+    description: text(formData, "description"),
+    sortOrder: text(formData, "sortOrder") || "0",
+  });
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const d = parsed.data;
+  const slug = slugify(d.slug || d.name);
+  if (!slug) return { error: "The web address needs letters or numbers." };
+
+  const heroPath = text(formData, "heroImagePath") || null;
+  const backdropPath = text(formData, "backdropPath") || null;
+  for (const path of [heroPath, backdropPath]) {
+    if (path && !path.startsWith("collections/")) return { error: "Invalid photo." };
+  }
+
+  const row = {
+    name: d.name,
+    slug,
+    tagline: d.tagline,
+    headline: d.headline || null,
+    singular: d.singular || null,
+    description: d.description,
+    sort_order: d.sortOrder,
+    featured: checked(formData, "featured"),
+    hero_image_path: heroPath,
+    hero_image_alt: text(formData, "heroImageAlt").slice(0, 200),
+    hero_image_cutout: checked(formData, "heroImageCutout"),
+    hero_image_position: text(formData, "heroImagePosition") || null,
+    backdrop_path: backdropPath,
+  };
+
+  if (!id) {
+    const { data, error } = await supabase.from("collections").insert(row).select("id").single();
+    if (uniqueViolation(error)) return { error: `Another collection already uses “${slug}”.` };
+    if (error || !data) return { error: "Couldn't create the collection — try again." };
+    refreshSite();
+    redirect(`/admin/collections/${data.id}?created=1`);
+  }
+
+  const { data: before } = await supabase
+    .from("collections")
+    .select("hero_image_path, backdrop_path")
+    .eq("id", id)
+    .single();
+  const { error } = await supabase.from("collections").update(row).eq("id", id);
+  if (uniqueViolation(error)) return { error: `Another collection already uses “${slug}”.` };
+  if (error) return { error: "Couldn't save the collection — try again." };
+
+  // Photos that were replaced or removed.
+  await removeFiles([
+    before?.hero_image_path !== heroPath ? before?.hero_image_path : null,
+    before?.backdrop_path !== backdropPath ? before?.backdrop_path : null,
+  ]);
+
+  refreshSite();
+  return { message: "Saved — the site is updated." };
+}
+
+export async function deleteCollection(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = text(formData, "id");
+  const supabase = createServiceClient();
+  const { count } = await supabase
+    .from("products")
+    .select("id", { count: "exact", head: true })
+    .eq("collection_id", id);
+  if ((count ?? 0) > 0) {
+    return { error: "Move or delete this collection's pieces first." };
+  }
+  const { data } = await supabase
+    .from("collections")
+    .select("hero_image_path, backdrop_path")
+    .eq("id", id)
+    .single();
+  await supabase.from("collections").delete().eq("id", id);
+  await removeFiles([data?.hero_image_path, data?.backdrop_path]);
+  refreshSite();
+  redirect("/admin/collections");
+}
