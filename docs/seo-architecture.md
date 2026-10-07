@@ -35,8 +35,9 @@ breadcrumbs and sitemap entry are all derived from its row.
 ## Environment
 
 - `NEXT_PUBLIC_SITE_URL` — the deployment's own address. Set it on every
-  environment. Unset: Vercel previews use their own URL, development uses
-  localhost, a production build falls back to `https://kedejfits.com`.
+  environment. Unset: Vercel production uses the project's production address (custom
+  domain if attached, else `*.vercel.app`), previews use their own URL,
+  development uses localhost, other hosts fall back to `https://kedejfits.com`.
 - `SITE_NOINDEX=1` — staging. `robots.txt` disallows everything, pages are
   `noindex`, the sitemap is empty. Vercel previews are treated the same way.
 
