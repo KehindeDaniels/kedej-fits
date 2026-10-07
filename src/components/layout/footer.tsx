@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 const FOOTER_LINKS = [
   { label: "Collections", href: "/collections" },
   { label: "Our Craft", href: "/#craft" },
+  { label: "Testimonials", href: "/testimonials" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
@@ -42,7 +44,9 @@ export function Footer() {
 
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs tracking-[0.2em]">
           <a
-            href="https://wa.me/"
+            href={buildWhatsAppUrl("Hello KEDEJ FITS")}
+            target="_blank"
+            rel="noopener noreferrer"
             className="text-ivory/80 transition-colors hover:text-ivory"
           >
             WHATSAPP

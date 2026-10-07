@@ -79,7 +79,7 @@ export function MobileMenu({
             role="dialog"
             aria-modal="true"
             aria-label="Site menu"
-            className={`fixed inset-0 z-50 lg:hidden ${isOpen ? "" : "pointer-events-none"}`}
+            className={`fixed inset-0 z-50 overflow-hidden lg:hidden ${isOpen ? "" : "pointer-events-none"}`}
           >
             <button
               type="button"

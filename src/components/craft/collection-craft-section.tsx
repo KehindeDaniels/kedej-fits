@@ -180,7 +180,7 @@ export function CollectionCraftSection({
         </div>
 
         <a
-          href="#collection"
+          href="#collections"
           className="pointer-events-auto absolute bottom-[6vh] left-[5vw] flex flex-col gap-4 text-[10px] leading-[2.3] tracking-[0.34em] text-ivory/65 transition-colors hover:text-ivory [@media(max-height:820px)]:hidden"
         >
           <span>

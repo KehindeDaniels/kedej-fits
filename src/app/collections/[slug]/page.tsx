@@ -1,13 +1,25 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Navigation } from "@/components/layout/navigation";
 import { Footer } from "@/components/layout/footer";
-import { StyleCard } from "@/components/collection/style-card";
-import { CATEGORIES, getCategory } from "@/lib/data/categories";
-import { getStylesByCategory } from "@/lib/data/styles";
+import { CollectionHero } from "@/components/collection/collection-hero";
+import { CollectionNav } from "@/components/collection/collection-nav";
+import { CreateLookCTA } from "@/components/collection/create-look-cta";
+import { ProductGrid } from "@/components/collection/product-grid";
+import { WhatsAppGlyph } from "@/components/whatsapp/whatsapp-glyph";
+import {
+  getCollectionBySlug,
+  getCollections,
+  getProductsByCollection,
+} from "@/lib/data/catalogue";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
-export function generateStaticParams() {
-  return CATEGORIES.map((category) => ({ slug: category.slug }));
+const pad = (n: number) => String(n).padStart(2, "0");
+
+export async function generateStaticParams() {
+  const collections = await getCollections();
+  return collections.map((collection) => ({ slug: collection.slug }));
 }
 
 export async function generateMetadata({
@@ -16,56 +28,119 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const category = getCategory(slug);
-  if (!category) return {};
+  const collection = await getCollectionBySlug(slug);
+  if (!collection) return {};
   return {
-    title: `${category.name} — KEDEJ FITS`,
-    description: category.description,
+    title: `${collection.name} — KEDEJ FITS`,
+    description: collection.description,
   };
 }
 
+/** Collection page = the products inside one world. */
 export default async function CollectionDetailPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const category = getCategory(slug);
-  if (!category) notFound();
+  const collection = await getCollectionBySlug(slug);
+  if (!collection) notFound();
 
-  const styles = getStylesByCategory(slug);
+  const [collections, products] = await Promise.all([
+    getCollections(),
+    getProductsByCollection(collection),
+  ]);
+  const enquiry = `Hello KEDEJ FITS, I'm interested in your ${collection.name} collection. I'd like to talk about a piece made for me.`;
 
   return (
     <div className="flex flex-1 flex-col bg-ivory text-ink">
-      <div className="relative bg-ink">
-        <Navigation />
-        <div className="px-6 pt-32 pb-16 text-ivory sm:pt-40 sm:pb-20 md:px-10">
-          <p className="mb-4 text-xs tracking-[0.3em] text-ivory/60">
-            THE COLLECTION
-          </p>
-          <h1 className="max-w-2xl font-display text-5xl leading-tight sm:text-6xl md:text-7xl">
-            {category.name}
-          </h1>
-          <p className="mt-5 max-w-md text-sm text-ivory/70">
-            {category.description}
-          </p>
-        </div>
-      </div>
+      <Navigation overPhoto />
 
-      <div className="mx-auto w-full max-w-7xl px-6 py-16 sm:py-20 md:px-10">
-        {styles.length > 0 ? (
-          <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            {styles.map((style) => (
-              <StyleCard key={style.id} style={style} />
-            ))}
-          </div>
+      <CollectionHero
+        above={
+          <nav aria-label="Breadcrumb" className="mb-8">
+            <ol className="flex items-center gap-2 text-[12px] text-ivory/60">
+              <li>
+                <Link href="/" className="transition-colors hover:text-ivory">
+                  Home
+                </Link>
+              </li>
+              <li aria-hidden>/</li>
+              <li>
+                <Link href="/collections" className="transition-colors hover:text-ivory">
+                  Collections
+                </Link>
+              </li>
+              <li aria-hidden>/</li>
+              <li aria-current="page" className="text-ivory">
+                {collection.name}
+              </li>
+            </ol>
+          </nav>
+        }
+        eyebrow={`THE ${collection.name.toUpperCase()} COLLECTION`}
+        title={collection.headline ?? collection.name}
+        intro={collection.description}
+        image={collection.heroImage}
+        backdrop={collection.backdrop}
+        monogram={collection.name.charAt(0)}
+        below={
+          products.length > 0 && (
+            <p className="mt-8 text-[10px] tracking-[0.34em] text-ivory/60 tabular-nums lg:hidden">
+              {pad(products.length)} {products.length === 1 ? "PIECE" : "PIECES"}
+            </p>
+          )
+        }
+        aside={
+          products.length > 0 && (
+            <div className="text-right">
+              <p className="font-display text-5xl leading-none tabular-nums">
+                {pad(products.length)}
+              </p>
+              <p className="mt-2 text-[10px] tracking-[0.34em] text-ivory/70">
+                {products.length === 1 ? "PIECE" : "PIECES"}
+              </p>
+              <span aria-hidden className="mt-6 ml-auto block h-px w-10 bg-ivory/40" />
+              <p className="mt-6 ml-auto max-w-[20ch] text-[9px] leading-[1.9] tracking-[0.3em] text-ivory/55">
+                MADE TO ORDER, CUT TO YOUR MEASURE
+              </p>
+            </div>
+          )
+        }
+      />
+
+      <CollectionNav collections={collections} active={collection.slug} />
+
+      <div className="mx-auto w-full max-w-[1600px] px-6 py-12 sm:px-10 md:py-16 xl:px-16">
+        {products.length > 0 ? (
+          <ProductGrid products={products} />
         ) : (
-          <p className="text-sm text-ink/60">
-            New designs for this collection are on the way.
-          </p>
+          <div className="mx-auto max-w-xl py-16 text-center md:py-24">
+            <p className="text-[10px] tracking-[0.34em] text-ink/55">IN THE ATELIER</p>
+            <h2 className="mt-5 font-display text-4xl leading-tight md:text-5xl">
+              New {collection.name} pieces are being finished.
+            </h2>
+            <p className="mx-auto mt-5 max-w-[40ch] font-display text-[1.15rem] leading-snug text-ink/65">
+              Every piece is made to order — tell us what you have in mind and
+              we&rsquo;ll make it for you.
+            </p>
+            <a
+              href={buildWhatsAppUrl(enquiry)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-9 inline-flex min-h-12 items-center justify-center gap-3 bg-ink px-7 text-[10px] tracking-[0.24em] text-ivory transition-colors duration-300 hover:bg-brown focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ink"
+            >
+              <WhatsAppGlyph className="size-4 text-[#25D366]" />
+              DESCRIBE IT ON WHATSAPP
+            </a>
+          </div>
         )}
       </div>
 
+      <CreateLookCTA
+        noun={collection.singular ? `Perfect ${collection.singular}` : "Next Look"}
+        message={enquiry}
+      />
       <Footer />
     </div>
   );

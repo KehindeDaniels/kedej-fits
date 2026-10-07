@@ -1,0 +1,55 @@
+"use client";
+
+import { useSyncExternalStore, type ReactNode } from "react";
+import { productHref } from "@/lib/data/catalogue";
+import {
+  buildLookEnquiryMessage,
+  buildProductEnquiryMessage,
+  buildWhatsAppUrl,
+} from "@/lib/whatsapp";
+import type { ProductWithCollection } from "@/types/catalogue";
+
+const noop = () => () => {};
+
+/** Site origin once hydrated; the server render omits the product URL. */
+export function useOrigin() {
+  return useSyncExternalStore(
+    noop,
+    () => window.location.origin,
+    () => "",
+  );
+}
+
+/** Opens WhatsApp with a message naming the piece, its price and its page. */
+export function ProductWhatsAppLink({
+  product,
+  wornBy,
+  className,
+  children,
+}: {
+  product: ProductWithCollection;
+  /** Set from a client story — the message asks for the look they wore. */
+  wornBy?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  const origin = useOrigin();
+  const url = origin ? `${origin}${productHref(product)}` : undefined;
+  const href = buildWhatsAppUrl(
+    wornBy
+      ? buildLookEnquiryMessage({ productName: product.name, wornBy, url })
+      : buildProductEnquiryMessage({
+          name: product.name,
+          collectionName: product.collection.name,
+          price: product.price,
+          url,
+        }),
+  );
+
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
+      {children}
+      <span className="sr-only"> about {product.name} (opens WhatsApp)</span>
+    </a>
+  );
+}

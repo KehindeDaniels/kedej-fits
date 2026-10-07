@@ -81,14 +81,26 @@ export function CraftStage({
             </div>
 
             <div className="absolute inset-0 [clip-path:inset(0_calc(100%-var(--split))_0_0)]">
-              <Image
-                src={c.fabric.src}
-                alt={c.fabric.alt}
-                fill
-                sizes="100vw"
-                className="object-cover"
-                style={{ objectPosition: c.fabric.position }}
-              />
+              {/* Desktop sizes the cloth by stage width (not cover), so the
+                  folds keep their scale on wide, short screens. */}
+              <div
+                className="absolute inset-0 md:inset-auto md:bottom-0 md:left-0 md:aspect-(--fabric-aspect) md:min-h-full md:w-(--fabric-w)"
+                style={
+                  {
+                    "--fabric-aspect": c.fabric.aspect,
+                    "--fabric-w": `${c.fabric.width}%`,
+                  } as CSSProperties
+                }
+              >
+                <Image
+                  src={c.fabric.src}
+                  alt={c.fabric.alt}
+                  fill
+                  sizes="100vw"
+                  className="object-cover"
+                  style={{ objectPosition: c.fabric.position }}
+                />
+              </div>
             </div>
           </div>
         ) : null,

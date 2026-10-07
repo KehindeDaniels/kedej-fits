@@ -1,13 +1,11 @@
 import { MessageCircle } from "lucide-react";
+import { WHATSAPP_NUMBER } from "@/lib/whatsapp";
 
 /**
- * Number is a placeholder — real WhatsApp business number is still pending
- * (see PRODUCT.md "Capabilities and Constraints"). Message text and the
- * enquiry-save-before-redirect flow (brief §41–§42) land once the
- * configurator and Supabase enquiry table exist; this is the static entry
- * point for that flow, not the flow itself.
+ * Message text and the enquiry-save-before-redirect flow (brief §41–§42)
+ * land once the configurator and Supabase enquiry table exist; this is the
+ * static entry point for that flow, not the flow itself.
  */
-const WHATSAPP_NUMBER = "0000000000";
 
 export function WhatsAppCTA() {
   return (

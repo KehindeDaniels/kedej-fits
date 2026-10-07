@@ -4,18 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, Search } from "lucide-react";
 import { MobileMenu } from "@/components/layout/mobile-menu";
+import { NAV_LINKS } from "@/components/layout/nav-links";
 import { useHeroEntrance } from "@/hooks/use-hero-entrance";
 import { HeroAtmosphere } from "@/components/hero/hero-atmosphere";
 
 const CATEGORIES = ["NATIVE", "SUITS", "SENATOR"];
 
-const NAV_LINKS = [
-  { label: "Collections", href: "/collections" },
-  { label: "Our Craft", href: "/#craft" },
-  { label: "About", href: "/about" },
-  { label: "Journal", href: "/journal" },
-  { label: "Contact", href: "/contact" },
-];
 
 export function MobileHero() {
   const heroRef = useHeroEntrance<HTMLElement>();
