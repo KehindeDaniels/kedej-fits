@@ -34,6 +34,8 @@ export interface AdminProduct {
   fabrics: string[];
   colours: string[];
   sizes: string[];
+  seoTitle: string;
+  seoDescription: string;
   media: AdminProductMedia[];
 }
 
@@ -55,10 +57,12 @@ export interface AdminCollection {
   featured: boolean;
   sortOrder: number;
   productCount: number;
+  seoTitle: string;
+  seoDescription: string;
 }
 
 const PRODUCT_COLUMNS =
-  "id, collection_id, slug, name, description, price, featured, available, whatsapp_enabled, sort_order, fabrics, colours, sizes, collections (name), product_media (id, path, alt, type, cutout, position, sort_order)";
+  "id, collection_id, slug, name, description, price, featured, available, whatsapp_enabled, sort_order, fabrics, colours, sizes, seo_title, seo_description, collections (name), product_media (id, path, alt, type, cutout, position, sort_order)";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped Supabase row
 function toAdminProduct(row: any): AdminProduct {
@@ -77,6 +81,8 @@ function toAdminProduct(row: any): AdminProduct {
     fabrics: row.fabrics ?? [],
     colours: row.colours ?? [],
     sizes: row.sizes ?? [],
+    seoTitle: row.seo_title ?? "",
+    seoDescription: row.seo_description ?? "",
     media: [...(row.product_media ?? [])]
       .sort((a, b) => a.sort_order - b.sort_order)
       .map((m) => ({
@@ -131,6 +137,8 @@ function toAdminCollection(row: any): AdminCollection {
     featured: row.featured,
     sortOrder: row.sort_order,
     productCount: row.products?.[0]?.count ?? 0,
+    seoTitle: row.seo_title ?? "",
+    seoDescription: row.seo_description ?? "",
   };
 }
 

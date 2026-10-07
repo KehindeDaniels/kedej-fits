@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { Navigation } from "@/components/layout/navigation";
 import { Footer } from "@/components/layout/footer";
 import { CollectionHero } from "@/components/collection/collection-hero";
@@ -7,11 +8,7 @@ import { Testimonials } from "@/components/stories/testimonials";
 import { getProducts } from "@/lib/data/catalogue";
 import { getApprovedStories } from "@/lib/data/stories";
 
-export const metadata: Metadata = {
-  title: "Testimonials — KEDEJ FITS",
-  description:
-    "Real clients, real moments — see KEDEJ FITS bespoke menswear as our clients wear it, and share your own experience.",
-};
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("testimonials");
 
 export default async function TestimonialsPage() {
   const [stories, products] = await Promise.all([getApprovedStories(), getProducts()]);

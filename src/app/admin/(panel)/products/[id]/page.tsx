@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin/dal";
+import { getSiteSettings } from "@/lib/data/site-settings";
+import { getSiteUrl } from "@/lib/seo/config";
 import { getAdminProduct, listAdminCollections } from "@/lib/admin/catalogue";
 import { BackLink, PageTitle } from "../../ui";
 import { DeleteProductButton, ProductForm } from "../product-form";
@@ -14,7 +16,11 @@ export default async function EditProductPage({
 }) {
   await requireAdmin();
   const [{ id }, { created }] = await Promise.all([params, searchParams]);
-  const [product, collections] = await Promise.all([getAdminProduct(id), listAdminCollections()]);
+  const [product, collections, { locationLine }] = await Promise.all([
+    getAdminProduct(id),
+    listAdminCollections(),
+    getSiteSettings(),
+  ]);
   if (!product) notFound();
   const collection = collections.find((c) => c.id === product.collectionId);
 
@@ -41,8 +47,15 @@ export default async function EditProductPage({
 
       <ProductForm
         product={product}
-        collections={collections.map(({ id: cid, name }) => ({ id: cid, name }))}
+        collections={collections.map(({ id: cid, name, slug, singular }) => ({
+          id: cid,
+          name,
+          slug,
+          singular,
+        }))}
         justCreated={created === "1"}
+        siteUrl={getSiteUrl()}
+        locationLine={locationLine}
       />
 
       <div className="mt-16 border-t border-ink/10 pt-8">

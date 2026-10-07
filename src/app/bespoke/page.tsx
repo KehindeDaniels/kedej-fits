@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { MessageCircle } from "lucide-react";
 import { Navigation } from "@/components/layout/navigation";
 import { Footer } from "@/components/layout/footer";
 import { getSiteSettings } from "@/lib/data/site-settings";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
-export const metadata: Metadata = {
-  title: "Bespoke — KEDEJ FITS",
-  description:
-    "Commission a piece from KEDEJ FITS — choose your fabric, your colour, your fit, and we'll take it from there.",
-};
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("bespoke");
 
 const STEPS = [
   { step: "01", title: "Choose Your Fabric", copy: "Cotton, wool, or silk blend — sourced locally and globally." },

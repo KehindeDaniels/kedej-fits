@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
+import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { Navigation } from "@/components/layout/navigation";
 import { Footer } from "@/components/layout/footer";
 import { CreateLookCTA } from "@/components/collection/create-look-cta";
@@ -9,13 +10,16 @@ import { SaveButton } from "@/components/collection/save-button";
 import { ProductConfigurator } from "@/components/product/product-configurator";
 import { ProductGallery } from "@/components/product/product-gallery";
 import {
+  findMovedProduct,
   formatPrice,
   getProductBySlug,
   getProducts,
   getProductsByCollection,
-  heroMedia,
   productHref,
 } from "@/lib/data/catalogue";
+import { getSiteSettings } from "@/lib/data/site-settings";
+import { JsonLd, buildCollectionBreadcrumbs, buildProductJsonLd } from "@/lib/seo/jsonld";
+import { noIndexMetadata, productMetadata } from "@/lib/seo/metadata";
 
 type Params = Promise<{ slug: string; product: string }>;
 
@@ -27,57 +31,39 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { product: slug } = await params;
   const product = await getProductBySlug(slug);
-  if (!product) return {};
-  const image = heroMedia(product);
-  return {
-    title: `${product.name} — ${product.collection.name} — KEDEJ FITS`,
-    description: product.description,
-    openGraph: image ? { images: [{ url: image.url, alt: image.alt }] } : undefined,
-  };
+  // Unpublished pieces 404 (below); keep them out of the index regardless.
+  return product?.available ? productMetadata(product) : noIndexMetadata();
 }
 
 /** Product page = one garment, and the conversation that sells it. */
 export default async function ProductPage({ params }: { params: Params }) {
   const { slug, product: productSlug } = await params;
   const product = await getProductBySlug(productSlug);
-  if (!product || !product.available) notFound();
+  if (!product || !product.available) {
+    // A renamed piece keeps working at its old address (301); anything else is a real 404.
+    const moved = product ? undefined : await findMovedProduct(productSlug);
+    if (moved?.available) permanentRedirect(productHref(moved));
+    notFound();
+  }
   // A piece moved to another collection keeps working at its old address.
   if (product.collection.slug !== slug) permanentRedirect(productHref(product));
 
-  const related = (await getProductsByCollection(product.collection))
-    .filter((p) => p.id !== product.id)
-    .slice(0, 4);
+  const [{ locationLine }, siblings] = await Promise.all([
+    getSiteSettings(),
+    getProductsByCollection(product.collection),
+  ]);
+  const related = siblings.filter((p) => p.id !== product.id).slice(0, 4);
 
   return (
     <div className="flex flex-1 flex-col bg-ivory text-ink">
+      <JsonLd data={buildProductJsonLd(product, locationLine)} />
       <Navigation />
 
       <div className="mx-auto w-full max-w-[1600px] px-0 pt-24 sm:pt-28 lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-14 lg:px-10 lg:pt-36 xl:gap-20 xl:px-16">
         <ProductGallery media={product.media} name={product.name} />
 
         <div className="px-6 pt-10 pb-16 sm:px-10 lg:sticky lg:top-10 lg:self-start lg:px-0 lg:pt-0">
-          <nav aria-label="Breadcrumb">
-            <ol className="flex flex-wrap items-center gap-2 text-[12px] text-ink/55">
-              <li>
-                <Link href="/collections" className="transition-colors hover:text-ink">
-                  Collections
-                </Link>
-              </li>
-              <li aria-hidden>/</li>
-              <li>
-                <Link
-                  href={`/collections/${product.collection.slug}`}
-                  className="transition-colors hover:text-ink"
-                >
-                  {product.collection.name}
-                </Link>
-              </li>
-              <li aria-hidden>/</li>
-              <li aria-current="page" className="text-ink">
-                {product.name}
-              </li>
-            </ol>
-          </nav>
+          <Breadcrumbs trail={buildCollectionBreadcrumbs(product.collection, product)} />
 
           <div className="mt-8 flex items-start justify-between gap-6">
             <div>

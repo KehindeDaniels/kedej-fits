@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { OrganizationJsonLd } from "@/lib/seo/organization";
 import { AtSign, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Navigation } from "@/components/layout/navigation";
 import { Footer } from "@/components/layout/footer";
@@ -6,10 +8,7 @@ import { getSiteSettings } from "@/lib/data/site-settings";
 import { formatWhatsAppNumber, instagramUrl, tiktokUrl } from "@/lib/site-settings";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
-export const metadata: Metadata = {
-  title: "Contact — KEDEJ FITS",
-  description: "Get in touch with KEDEJ FITS — Lagos, Nigeria.",
-};
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("contact");
 
 /** Every row comes from /admin/settings; empty ones are left out. */
 export default async function ContactPage() {
@@ -63,6 +62,7 @@ export default async function ContactPage() {
 
   return (
     <div className="flex flex-1 flex-col bg-ivory text-ink">
+      <OrganizationJsonLd />
       <div className="relative bg-ink">
         <Navigation />
         <div className="px-6 pt-32 pb-16 text-ivory sm:pt-40 sm:pb-20 md:px-10">

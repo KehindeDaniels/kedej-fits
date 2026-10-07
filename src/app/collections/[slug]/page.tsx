@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { Navigation } from "@/components/layout/navigation";
 import { Footer } from "@/components/layout/footer";
 import { CollectionHero } from "@/components/collection/collection-hero";
@@ -9,11 +9,16 @@ import { CreateLookCTA } from "@/components/collection/create-look-cta";
 import { ProductGrid } from "@/components/collection/product-grid";
 import { WhatsAppGlyph } from "@/components/whatsapp/whatsapp-glyph";
 import {
+  collectionHref,
+  findMovedCollection,
   getCollectionBySlug,
   getCollections,
   getProductsByCollection,
 } from "@/lib/data/catalogue";
 import { getSiteSettings } from "@/lib/data/site-settings";
+import { resolveCollectionSeo } from "@/lib/seo/copy";
+import { JsonLd, buildCollectionBreadcrumbs, buildCollectionJsonLd } from "@/lib/seo/jsonld";
+import { collectionMetadata, noIndexMetadata } from "@/lib/seo/metadata";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -30,11 +35,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const collection = await getCollectionBySlug(slug);
-  if (!collection) return {};
-  return {
-    title: `${collection.name} — KEDEJ FITS`,
-    description: collection.description,
-  };
+  return collection ? collectionMetadata(collection) : noIndexMetadata();
 }
 
 /** Collection page = the products inside one world. */
@@ -45,40 +46,33 @@ export default async function CollectionDetailPage({
 }) {
   const { slug } = await params;
   const collection = await getCollectionBySlug(slug);
-  if (!collection) notFound();
+  if (!collection) {
+    // A renamed collection keeps working at its old address (301); anything else is a real 404.
+    const moved = await findMovedCollection(slug);
+    if (moved) permanentRedirect(collectionHref(moved));
+    notFound();
+  }
 
-  const [collections, products, { whatsappNumber }] = await Promise.all([
+  const [collections, products, { whatsappNumber, locationLine }] = await Promise.all([
     getCollections(),
     getProductsByCollection(collection),
     getSiteSettings(),
   ]);
+  const seo = resolveCollectionSeo(collection, locationLine, products.length);
   const enquiry = `Hello KEDEJ FITS, I'm interested in your ${collection.name} collection. I'd like to talk about a piece made for me.`;
 
   return (
     <div className="flex flex-1 flex-col bg-ivory text-ink">
+      <JsonLd data={buildCollectionJsonLd(collection, products, seo.description)} />
       <Navigation overPhoto />
 
       <CollectionHero
         above={
-          <nav aria-label="Breadcrumb" className="mb-8">
-            <ol className="flex items-center gap-2 text-[12px] text-ivory/60">
-              <li>
-                <Link href="/" className="transition-colors hover:text-ivory">
-                  Home
-                </Link>
-              </li>
-              <li aria-hidden>/</li>
-              <li>
-                <Link href="/collections" className="transition-colors hover:text-ivory">
-                  Collections
-                </Link>
-              </li>
-              <li aria-hidden>/</li>
-              <li aria-current="page" className="text-ivory">
-                {collection.name}
-              </li>
-            </ol>
-          </nav>
+          <Breadcrumbs
+            trail={buildCollectionBreadcrumbs(collection)}
+            tone="on-photo"
+            className="mb-8"
+          />
         }
         eyebrow={`THE ${collection.name.toUpperCase()} COLLECTION`}
         title={collection.headline ?? collection.name}

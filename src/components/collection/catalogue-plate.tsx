@@ -19,6 +19,7 @@ export function CataloguePlate({
   sizes,
   surface = "bg-[radial-gradient(120%_90%_at_50%_15%,#4a3a2c_0%,#241b14_55%,#120d09_100%)]",
   className = "",
+  priority = false,
 }: {
   image?: CatalogueImage;
   backdrop?: string;
@@ -27,6 +28,8 @@ export function CataloguePlate({
   /** Background behind cutouts when there is no backdrop image. */
   surface?: string;
   className?: string;
+  /** The page's LCP image: preload it instead of lazy-loading. */
+  priority?: boolean;
 }) {
   return (
     <div
@@ -47,6 +50,7 @@ export function CataloguePlate({
           src={image.url}
           alt={image.alt}
           fill
+          priority={priority}
           sizes={sizes}
           style={{ objectPosition: image.position ?? (image.cutout ? "50% 100%" : "50% 50%") }}
           className={`transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] ${

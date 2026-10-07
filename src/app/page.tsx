@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { CinematicHero } from "@/components/hero/cinematic-hero";
 import { CollectionCraftSection } from "@/components/craft/collection-craft-section";
 import { FeaturedCollections } from "@/components/collection/featured-collections";
@@ -13,6 +14,10 @@ import {
   getProducts,
 } from "@/lib/data/catalogue";
 import { getApprovedStories } from "@/lib/data/stories";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { OrganizationJsonLd } from "@/lib/seo/organization";
+
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("home");
 
 export default async function Home() {
   const [featuredCollections, allCollections, featuredProducts, products, stories] =
@@ -26,6 +31,7 @@ export default async function Home() {
 
   return (
     <div className="flex flex-1 flex-col">
+      <OrganizationJsonLd />
       <CinematicHero />
       <CollectionCraftSection />
       <FeaturedCollections

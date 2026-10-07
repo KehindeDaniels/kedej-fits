@@ -1,12 +1,12 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin/dal";
 import { slugify } from "@/lib/data/catalogue-utils";
 import { createServiceClient } from "@/lib/supabase/admin";
+import { revalidateSite } from "@/lib/seo/revalidate";
 import { CATALOGUE_BUCKET } from "@/lib/supabase/env";
 
 export interface FormState {
@@ -18,9 +18,7 @@ const EXTENSION = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png
 const MEDIA_TYPES = ["hero", "gallery", "detail", "fabric", "model"] as const;
 
 /** Every public page shows catalogue data, so refresh the whole site. */
-function refreshSite() {
-  revalidatePath("/", "layout");
-}
+const refreshSite = revalidateSite;
 
 const text = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
 const checked = (formData: FormData, key: string) => formData.get(key) === "on";
@@ -37,6 +35,39 @@ function optionList(formData: FormData, key: string) {
 
 function uniqueViolation(error: { code?: string } | null) {
   return error?.code === "23505";
+}
+
+/**
+ * When an address changes, remember the old one so links and search results
+ * that still point at it 301 to the new page instead of 404ing. Best-effort:
+ * a failure here must never fail the save itself.
+ */
+async function rememberSlug(
+  kind: "product" | "collection",
+  targetId: string,
+  oldSlug: string | undefined,
+  newSlug: string,
+) {
+  const supabase = createServiceClient();
+  if (oldSlug && oldSlug !== newSlug) {
+    await supabase
+      .from("slug_redirects")
+      .upsert({ kind, old_slug: oldSlug, target_id: targetId });
+  }
+  // The address now in use is live, not a redirect.
+  await supabase.from("slug_redirects").delete().eq("kind", kind).eq("old_slug", newSlug);
+}
+
+async function forgetRedirects(targetId: string) {
+  await createServiceClient().from("slug_redirects").delete().eq("target_id", targetId);
+}
+
+/** Optional SEO overrides: empty means "write it for me". */
+function seoFields(formData: FormData) {
+  return {
+    seo_title: text(formData, "seoTitle").slice(0, 120) || null,
+    seo_description: text(formData, "seoDescription").slice(0, 300) || null,
+  };
 }
 
 // ---- Photo uploads ------------------------------------------------------
@@ -108,6 +139,7 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
     fabrics: optionList(formData, "fabrics"),
     colours: optionList(formData, "colours"),
     sizes: optionList(formData, "sizes"),
+    ...seoFields(formData),
   };
 
   if (!id) {
@@ -118,9 +150,11 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
     redirect(`/admin/products/${data.id}?created=1`);
   }
 
+  const { data: before } = await supabase.from("products").select("slug").eq("id", id).maybeSingle();
   const { error } = await supabase.from("products").update(row).eq("id", id);
   if (uniqueViolation(error)) return { error: `Another piece already uses “${slug}”.` };
   if (error) return { error: "Couldn't save the piece — try again." };
+  await rememberSlug("product", id, before?.slug, slug);
 
   // Photo settings.
   const { data: media } = await supabase
@@ -194,6 +228,7 @@ export async function deleteProduct(formData: FormData) {
   const supabase = createServiceClient();
   const { data: media } = await supabase.from("product_media").select("path").eq("product_id", id);
   await supabase.from("products").delete().eq("id", id);
+  await forgetRedirects(id);
   await removeFiles((media ?? []).map((m) => m.path));
   refreshSite();
   redirect("/admin/products");
@@ -250,6 +285,7 @@ export async function saveCollection(_prev: FormState, formData: FormData): Prom
     hero_image_cutout: checked(formData, "heroImageCutout"),
     hero_image_position: text(formData, "heroImagePosition") || null,
     backdrop_path: backdropPath,
+    ...seoFields(formData),
   };
 
   if (!id) {
@@ -262,12 +298,13 @@ export async function saveCollection(_prev: FormState, formData: FormData): Prom
 
   const { data: before } = await supabase
     .from("collections")
-    .select("hero_image_path, backdrop_path")
+    .select("slug, hero_image_path, backdrop_path")
     .eq("id", id)
     .single();
   const { error } = await supabase.from("collections").update(row).eq("id", id);
   if (uniqueViolation(error)) return { error: `Another collection already uses “${slug}”.` };
   if (error) return { error: "Couldn't save the collection — try again." };
+  await rememberSlug("collection", id, before?.slug, slug);
 
   // Photos that were replaced or removed.
   await removeFiles([
@@ -296,6 +333,7 @@ export async function deleteCollection(_prev: FormState, formData: FormData): Pr
     .eq("id", id)
     .single();
   await supabase.from("collections").delete().eq("id", id);
+  await forgetRedirects(id);
   await removeFiles([data?.hero_image_path, data?.backdrop_path]);
   refreshSite();
   redirect("/admin/collections");

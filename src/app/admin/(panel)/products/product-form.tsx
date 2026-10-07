@@ -5,12 +5,14 @@ import { useRouter } from "next/navigation";
 import type { AdminProduct } from "@/lib/admin/catalogue";
 import { uploadCataloguePhoto } from "@/lib/admin/upload-catalogue-photo";
 import { slugify } from "@/lib/data/catalogue-utils";
+import { generateProductDescription, generateProductTitle } from "@/lib/seo/copy";
 import {
   addProductMedia,
   deleteProduct,
   saveProduct,
   type FormState,
 } from "../catalogue-actions";
+import { SeoFields, readForm } from "../seo-fields";
 import { FIELD, LABEL, Notice, PRIMARY, SECONDARY, Toggle } from "../ui";
 
 /** Starting lists for a new piece — edit freely per piece. */
@@ -38,10 +40,14 @@ export function ProductForm({
   product,
   collections,
   justCreated,
+  siteUrl,
+  locationLine,
 }: {
   product?: AdminProduct;
-  collections: { id: string; name: string }[];
+  collections: { id: string; name: string; slug: string; singular: string | null }[];
   justCreated?: boolean;
+  siteUrl: string;
+  locationLine: string;
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveProduct, {
     message: justCreated ? "Piece created — now add its photos." : undefined,
@@ -49,9 +55,24 @@ export function ProductForm({
   const [name, setName] = useState(product?.name ?? "");
   const [slug, setSlug] = useState(product?.slug ?? "");
   const [slugEdited, setSlugEdited] = useState(Boolean(product));
+  // Everything the generated SEO copy is written from, kept current as the form is edited.
+  const [live, setLive] = useState<Record<string, string>>({});
+  const collection = collections.find((c) => c.id === (live.collectionId ?? product?.collectionId));
+  const price = Number((live.price ?? product?.price ?? "").toString().replace(/[₦,\s]/g, ""));
+  const generated = {
+    name: live.name ?? name,
+    description: live.description ?? product?.description ?? "",
+    price: price || null,
+    fabrics: (live.fabrics ?? (product?.fabrics ?? DEFAULT_OPTIONS.fabrics).join("\n")).split(/[\n\r,]+/),
+    collection: { name: collection?.name ?? "Collection", singular: collection?.singular },
+  };
+  const mainPhoto = product?.media[0];
 
   return (
-    <form action={action} className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+    <form
+      action={action}
+      onInput={(e) => setLive(readForm(e.currentTarget))}
+      className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       {product && <input type="hidden" name="id" value={product.id} />}
 
       <fieldset disabled={pending} className="flex flex-col gap-8">
@@ -173,6 +194,17 @@ export function ProductForm({
             defaultChecked={product?.whatsappEnabled ?? true}
           />
         </div>
+
+        <SeoFields
+          siteUrl={siteUrl}
+          path={`/collections/${collection?.slug ?? "…"}/${slugify(slug || name) || "…"}`}
+          generatedTitle={generateProductTitle(generated)}
+          generatedDescription={generateProductDescription(generated, locationLine)}
+          defaultTitle={product?.seoTitle}
+          defaultDescription={product?.seoDescription}
+          imageUrl={mainPhoto?.url}
+          published={Object.keys(live).length > 0 ? live.available === "on" : (product?.available ?? true)}
+        />
 
         <Notice state={state} />
 

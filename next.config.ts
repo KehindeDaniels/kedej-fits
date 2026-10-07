@@ -18,6 +18,16 @@ const nextConfig: NextConfig = {
     // Only for the local Supabase stack (127.0.0.1) during development.
     dangerouslyAllowLocalIP: supabaseIsLocal && process.env.NODE_ENV !== "production",
   },
+  async headers() {
+    return [
+      {
+        // The admin is never indexable — also in its page metadata, but a
+        // header covers every response (errors, redirects, server actions).
+        source: "/admin/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

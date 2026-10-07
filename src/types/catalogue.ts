@@ -13,6 +13,12 @@ export interface CatalogueImage {
   position?: string;
 }
 
+/** Optional editorial overrides; empty fields fall back to generated copy. */
+export interface SeoOverrides {
+  title?: string;
+  description?: string;
+}
+
 export interface Collection {
   id: string;
   name: string;
@@ -29,6 +35,9 @@ export interface Collection {
   backdrop?: string;
   featured: boolean;
   sortOrder: number;
+  /** When the collection row last changed — drives the sitemap's lastModified. */
+  updatedAt: string;
+  seo: SeoOverrides;
 }
 
 export type ProductMediaType = "hero" | "gallery" | "detail" | "fabric" | "model";
@@ -51,6 +60,8 @@ export interface Product {
   available: boolean;
   whatsappEnabled: boolean;
   createdAt: string;
+  updatedAt: string;
+  seo: SeoOverrides;
   /** Choices offered on the product page; an empty list hides that choice. */
   options: ProductOptions;
   media: ProductMedia[];

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin/dal";
+import { getSiteSettings } from "@/lib/data/site-settings";
+import { getSiteUrl } from "@/lib/seo/config";
 import { getAdminCollection } from "@/lib/admin/catalogue";
 import { BackLink, PageTitle } from "../../ui";
 import { CollectionForm } from "../collection-form";
@@ -14,7 +16,10 @@ export default async function EditCollectionPage({
 }) {
   await requireAdmin();
   const [{ id }, { created }] = await Promise.all([params, searchParams]);
-  const collection = await getAdminCollection(id);
+  const [collection, { locationLine }] = await Promise.all([
+    getAdminCollection(id),
+    getSiteSettings(),
+  ]);
   if (!collection) notFound();
 
   return (
@@ -36,7 +41,12 @@ export default async function EditCollectionPage({
           }
         />
       </div>
-      <CollectionForm collection={collection} justCreated={created === "1"} />
+      <CollectionForm
+        collection={collection}
+        justCreated={created === "1"}
+        siteUrl={getSiteUrl()}
+        locationLine={locationLine}
+      />
     </>
   );
 }

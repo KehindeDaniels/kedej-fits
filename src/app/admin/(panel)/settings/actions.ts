@@ -1,9 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin/dal";
 import { normaliseWhatsAppNumber } from "@/lib/site-settings";
+import { revalidateSite } from "@/lib/seo/revalidate";
 import { createServiceClient } from "@/lib/supabase/admin";
 import type { FormState } from "../catalogue-actions";
 
@@ -57,6 +57,6 @@ export async function saveSettings(_prev: FormState, formData: FormData): Promis
   if (error) return { error: "Couldn't save the settings — try again." };
 
   // Every page carries the WhatsApp number and footer details.
-  revalidatePath("/", "layout");
+  revalidateSite();
   return { message: "Saved — every WhatsApp button and contact detail now uses these." };
 }

@@ -132,7 +132,6 @@ export function MobileHero() {
           src="/images/hero/model-suit-standing.png"
           alt="Model standing in a tailored black suit"
           fill
-          priority
           sizes="78vw"
           className="
             object-contain
@@ -165,7 +164,6 @@ export function MobileHero() {
           src="/images/hero/model-agbada-sitting.png"
           alt="Model seated in an embroidered brown Agbada"
           fill
-          priority
           sizes="105vw"
           className="
             object-contain

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { Navigation } from "@/components/layout/navigation";
 import { Footer } from "@/components/layout/footer";
 import { CollectionHero } from "@/components/collection/collection-hero";
@@ -6,23 +7,27 @@ import { CollectionNav } from "@/components/collection/collection-nav";
 import { CollectionTile } from "@/components/collection/collection-tile";
 import { CreateLookCTA } from "@/components/collection/create-look-cta";
 import { collectionHref, getCollections } from "@/lib/data/catalogue";
+import { getSiteSettings } from "@/lib/data/site-settings";
+import { pageCopy } from "@/lib/seo/copy";
+import { JsonLd, buildCollectionsIndexJsonLd } from "@/lib/seo/jsonld";
 
-export const metadata: Metadata = {
-  title: "Collections — KEDEJ FITS",
-  description:
-    "Every KEDEJ FITS collection — native wear, suits, Senator, Agbada and more, tailored and made to order.",
-};
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("collections");
 
 const TILE_SIZES = "(min-width: 640px) 50vw, 100vw";
 
 /** Collections page = the worlds. Each tile opens its own collection page. */
 export default async function CollectionsPage() {
-  const collections = await getCollections();
+  const [collections, { locationLine }] = await Promise.all([getCollections(), getSiteSettings()]);
+  const { description } = pageCopy("collections", {
+    collectionNames: collections.map((c) => c.name),
+    locationLine,
+  });
   // An odd count leaves the last tile alone on its row — let it run full width.
   const lastIsAlone = collections.length % 2 === 1;
 
   return (
     <div className="flex flex-1 flex-col bg-ivory text-ink">
+      <JsonLd data={buildCollectionsIndexJsonLd(collections, description)} />
       <Navigation overPhoto />
 
       <CollectionHero

@@ -4,16 +4,22 @@ import { useActionState, useState } from "react";
 import type { AdminCollection } from "@/lib/admin/catalogue";
 import { uploadCataloguePhoto } from "@/lib/admin/upload-catalogue-photo";
 import { slugify } from "@/lib/data/catalogue-utils";
+import { generateCollectionDescription, generateCollectionTitle } from "@/lib/seo/copy";
 import { catalogueMediaUrl } from "@/lib/supabase/env";
 import { deleteCollection, saveCollection, type FormState } from "../catalogue-actions";
+import { SeoFields, readForm } from "../seo-fields";
 import { FIELD, LABEL, Notice, PRIMARY, SECONDARY, Toggle } from "../ui";
 
 export function CollectionForm({
   collection,
   justCreated,
+  siteUrl,
+  locationLine,
 }: {
   collection?: AdminCollection;
   justCreated?: boolean;
+  siteUrl: string;
+  locationLine: string;
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveCollection, {
     message: justCreated ? "Collection created." : undefined,
@@ -24,10 +30,19 @@ export function CollectionForm({
   const [heroPath, setHeroPath] = useState(collection?.heroImagePath ?? "");
   const [heroCutout, setHeroCutout] = useState(collection?.heroImageCutout ?? false);
   const [backdropPath, setBackdropPath] = useState(collection?.backdropPath ?? "");
+  const [live, setLive] = useState<Record<string, string>>({});
+  const generated = {
+    name: live.name ?? name,
+    tagline: live.tagline ?? collection?.tagline ?? "",
+    description: live.description ?? collection?.description ?? "",
+  };
 
   return (
     <>
-      <form action={action} className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <form
+        action={action}
+        onInput={(e) => setLive(readForm(e.currentTarget))}
+        className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         {collection && <input type="hidden" name="id" value={collection.id} />}
         <input type="hidden" name="heroImagePath" value={heroPath} />
         <input type="hidden" name="backdropPath" value={backdropPath} />
@@ -128,6 +143,21 @@ export function CollectionForm({
             label="Show on the homepage"
             hint="Featured collections appear in “Distinct Styles. One Standard.”"
             defaultChecked={collection?.featured ?? false}
+          />
+
+          <SeoFields
+            siteUrl={siteUrl}
+            path={`/collections/${slugify(slug || name) || "…"}`}
+            generatedTitle={generateCollectionTitle(generated)}
+            generatedDescription={generateCollectionDescription(
+              generated,
+              locationLine,
+              collection?.productCount,
+            )}
+            defaultTitle={collection?.seoTitle}
+            defaultDescription={collection?.seoDescription}
+            imageUrl={collection?.heroImageUrl ?? undefined}
+            published={(collection?.productCount ?? 0) > 0}
           />
 
           <Notice state={state} />

@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { Navigation } from "@/components/layout/navigation";
 import { Footer } from "@/components/layout/footer";
 
-export const metadata: Metadata = {
-  title: "Journal — KEDEJ FITS",
-  description: "Stories, style, and substance from KEDEJ FITS.",
-};
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("journal");
 
 const ARTICLES = [
   {

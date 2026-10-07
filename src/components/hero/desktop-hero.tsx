@@ -75,7 +75,6 @@ export function DesktopHero() {
           src="/images/hero/model-agbada-sitting.png"
           alt="Model seated in an embroidered brown Agbada"
           fill
-          priority
           sizes="32vw"
           className="object-contain object-bottom"
         />
@@ -102,7 +101,6 @@ export function DesktopHero() {
           src="/images/hero/model-suit-standing.png"
           alt="Model standing in a tailored black suit"
           fill
-          priority
           sizes="20vw"
           className="object-contain object-bottom"
         />
@@ -131,7 +129,6 @@ export function DesktopHero() {
           src="/images/hero/model-senator-standing.png"
           alt="Model standing in a white Senator outfit"
           fill
-          priority
           sizes="20vw"
           className="object-contain object-bottom"
         />

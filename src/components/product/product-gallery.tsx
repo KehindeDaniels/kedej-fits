@@ -41,6 +41,7 @@ export function ProductGallery({ media, name }: { media: ProductMedia[]; name: s
               <CataloguePlate
                 image={item}
                 fallbackName={name}
+                priority={i === 0}
                 sizes="100vw"
                 surface={STUDIO_SURFACE}
                 className="aspect-[4/5]"
@@ -62,6 +63,7 @@ export function ProductGallery({ media, name }: { media: ProductMedia[]; name: s
             key={item.url + i}
             image={item}
             fallbackName={name}
+            priority={i === 0}
             sizes={i === 0 ? "55vw" : "27vw"}
             surface={STUDIO_SURFACE}
             className={i === 0 ? "col-span-2 aspect-[4/5]" : "aspect-[4/5]"}

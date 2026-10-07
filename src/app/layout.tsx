@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Instrument_Serif, Inter } from "next/font/google";
 import { SiteSettingsProvider } from "@/components/site-settings-provider";
 import { getSiteSettings } from "@/lib/data/site-settings";
+import { LOCALE, SITE_NAME, SITE_TAGLINE, getSiteUrl, robotsFor } from "@/lib/seo/config";
 import "./globals.css";
 
 const instrumentSerif = Instrument_Serif({
@@ -16,10 +17,21 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
+/*
+ * Site-wide defaults. Every public page overrides title, description,
+ * canonical, Open Graph and Twitter through lib/seo/metadata.ts; this is only
+ * the base URL (so relative share images resolve) and the last-resort
+ * fallback. No canonical here — it would be inherited by pages that forget one.
+ */
 export const metadata: Metadata = {
-  title: "KEDEJ FITS — Bespoke Menswear",
+  metadataBase: new URL(getSiteUrl()),
+  title: { default: `${SITE_NAME} — ${SITE_TAGLINE}`, template: `%s | ${SITE_NAME}` },
   description:
-    "African heritage, modern expression. Premium bespoke Nigerian menswear — Native, Suits, and Senator, tailored and ordered through WhatsApp.",
+    "African heritage, modern expression. Premium bespoke Nigerian menswear, tailored and ordered through WhatsApp.",
+  applicationName: SITE_NAME,
+  robots: robotsFor(true),
+  openGraph: { type: "website", siteName: SITE_NAME, locale: LOCALE },
+  twitter: { card: "summary_large_image" },
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

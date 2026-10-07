@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { OrganizationJsonLd } from "@/lib/seo/organization";
 import Image from "next/image";
 import { Navigation } from "@/components/layout/navigation";
 import { Footer } from "@/components/layout/footer";
 
-export const metadata: Metadata = {
-  title: "About — KEDEJ FITS",
-  description:
-    "KEDEJ FITS is a bespoke menswear house in Lagos, Nigeria, working at the meeting point of African heritage and modern tailoring.",
-};
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("about");
 
 export default function AboutPage() {
   return (
     <div className="flex flex-1 flex-col bg-ivory text-ink">
+      <OrganizationJsonLd />
       <div className="relative">
         <Navigation overPhoto />
         <div className="relative flex h-[70vh] min-h-125 w-full items-end overflow-hidden bg-ink">
