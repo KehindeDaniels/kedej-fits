@@ -7,6 +7,11 @@ export const MAX_PHOTOS = 6;
 export const MAX_STORY = 10000;
 export const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 
+export const MAX_VIDEOS = 2;
+/** Supabase's free plan caps any single upload at 50 MB; stay safely under. */
+export const MAX_VIDEO_BYTES = 45 * 1024 * 1024;
+export const VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm"] as const;
+
 export const PHOTO_TYPES = ["image/webp", "image/jpeg", "image/png"] as const;
 
 const optionalText = (max: number) =>
@@ -33,11 +38,13 @@ export const submissionSchema = z.object({
     .optional()
     .transform((v) => (v ? `@${v}` : undefined)),
   piece: optionalText(120),
+  /** Optional — photos and video can speak for themselves. */
   story: z
     .string()
     .trim()
-    .min(1, "Please write a few words about your experience.")
-    .max(MAX_STORY, "That's a lot of words — please shorten it a little."),
+    .max(MAX_STORY, "That's a lot of words — please shorten it a little.")
+    .optional()
+    .transform((v) => v ?? ""),
   consent: z.literal(true, { error: "Please confirm we may feature your story." }),
   /** Honeypot — real people never see or fill it. */
   website: z.string().max(0).optional(),
@@ -54,6 +61,16 @@ export const submissionSchema = z.object({
     )
     .min(1, "Add at least one photo.")
     .max(MAX_PHOTOS, `Up to ${MAX_PHOTOS} photos.`),
+  /** Optional clips, uploaded as-is after the photos. */
+  videos: z
+    .array(
+      z.object({
+        contentType: z.enum(VIDEO_TYPES),
+        size: z.number().int().positive().max(MAX_VIDEO_BYTES, "Videos can be up to 45 MB."),
+      }),
+    )
+    .max(MAX_VIDEOS, `Up to ${MAX_VIDEOS} videos.`)
+    .optional(),
 });
 
 export type SubmissionInput = z.input<typeof submissionSchema>;

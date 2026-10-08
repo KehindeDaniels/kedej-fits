@@ -12,7 +12,13 @@ import {
   finishStorySubmission,
   startStorySubmission,
 } from "@/lib/stories/submission-actions";
-import { MAX_PHOTOS, MAX_STORY } from "@/lib/stories/submission";
+import {
+  MAX_PHOTOS,
+  MAX_STORY,
+  MAX_VIDEOS,
+  MAX_VIDEO_BYTES,
+  VIDEO_TYPES,
+} from "@/lib/stories/submission";
 import {
   buildStoryNotificationMessage,
   buildStorySubmissionMessage,
@@ -29,6 +35,12 @@ interface Photo {
   preview: string;
   prepared?: PreparedPhoto;
   error?: string;
+}
+
+interface Clip {
+  id: string;
+  file: File;
+  url: string;
 }
 
 type Phase =
@@ -57,6 +69,7 @@ export function ShareStoryDialog({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [phase, setPhase] = useState<Phase>({ step: "form" });
   const [photos, setPhotos] = useState<Photo[]>([]);
+  const [videos, setVideos] = useState<Clip[]>([]);
   const [errors, setErrors] = useState<Partial<Record<string, string>>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const startedAt = useRef(0);
@@ -88,9 +101,54 @@ export function ShareStoryDialog({
   const reset = () => {
     setPhase({ step: "form" });
     setPhotos([]);
+    setVideos((list) => {
+      list.forEach((v) => URL.revokeObjectURL(v.url));
+      return [];
+    });
     setErrors({});
     setFormError(null);
   };
+
+  const addVideos = (files: FileList | null) => {
+    if (!files) return;
+    let problem: string | undefined;
+    const added: Clip[] = [];
+    for (const file of Array.from(files)) {
+      if (videos.length + added.length >= MAX_VIDEOS) {
+        problem = `You can add up to ${MAX_VIDEOS} videos.`;
+        break;
+      }
+      if (!(VIDEO_TYPES as readonly string[]).includes(file.type)) {
+        problem = "Please use an MP4, MOV or WebM video.";
+      } else if (file.size > MAX_VIDEO_BYTES) {
+        problem = `“${file.name}” is over 45 MB — trim it or send a shorter clip.`;
+      } else {
+        added.push({ id: crypto.randomUUID(), file, url: URL.createObjectURL(file) });
+      }
+    }
+    setErrors((e) => ({ ...e, videos: problem }));
+    if (added.length > 0) setVideos((list) => [...list, ...added]);
+  };
+
+  /** One picker for both: photos and videos are sorted by type. */
+  const addFiles = (files: FileList | null) => {
+    if (!files) return;
+    const all = Array.from(files);
+    const toList = (items: File[]) => {
+      const dt = new DataTransfer();
+      items.forEach((f) => dt.items.add(f));
+      return dt.files;
+    };
+    addPhotos(toList(all.filter((f) => f.type.startsWith("image/"))));
+    addVideos(toList(all.filter((f) => !f.type.startsWith("image/"))));
+  };
+
+  const removeVideo = (clipId: string) =>
+    setVideos((list) => {
+      const gone = list.find((v) => v.id === clipId);
+      if (gone) URL.revokeObjectURL(gone.url);
+      return list.filter((v) => v.id !== clipId);
+    });
 
   const addPhotos = (files: FileList | null) => {
     if (!files) return;
@@ -182,6 +240,7 @@ export function ShareStoryDialog({
           width: p.width,
           height: p.height,
         })),
+        videos: videos.map((v) => ({ contentType: v.file.type, size: v.file.size })),
       });
       if (!started.ok) {
         setErrors(started.fieldErrors ?? {});
@@ -192,14 +251,18 @@ export function ShareStoryDialog({
 
       const supabase = createBrowserSupabase();
       for (const [i, upload] of started.uploads.entries()) {
+        const isPhoto = i < prepared.length;
         setPhase({
           step: "sending",
-          label: `Uploading photo ${i + 1} of ${started.uploads.length}`,
+          label: isPhoto
+            ? `Uploading photo ${i + 1} of ${prepared.length}`
+            : `Uploading video ${i - prepared.length + 1} of ${videos.length} — this can take a minute`,
         });
+        const body = isPhoto ? prepared[i].blob : videos[i - prepared.length].file;
         const { error } = await supabase.storage
           .from(SUBMISSIONS_BUCKET)
-          .uploadToSignedUrl(upload.path, upload.token, prepared[i].blob, {
-            contentType: prepared[i].contentType,
+          .uploadToSignedUrl(upload.path, upload.token, body, {
+            contentType: isPhoto ? prepared[i].contentType : videos[i - prepared.length].file.type,
           });
         if (error) throw error;
       }
@@ -275,11 +338,13 @@ export function ShareStoryDialog({
             <form onSubmit={send} noValidate className="mt-10">
               <fieldset disabled={sending} className="flex flex-col gap-8">
                 {isSupabaseConfigured && (
-                  <PhotoPicker
+                  <MediaPicker
                     photos={photos}
-                    error={errors.photos}
-                    onAdd={addPhotos}
-                    onRemove={removePhoto}
+                    videos={videos}
+                    error={errors.photos ?? errors.videos}
+                    onAdd={addFiles}
+                    onRemovePhoto={removePhoto}
+                    onRemoveVideo={removeVideo}
                   />
                 )}
 
@@ -334,10 +399,9 @@ export function ShareStoryDialog({
                   </select>
                 </Field>
 
-                <Field label="YOUR TESTIMONIAL *" error={errors.story}>
+                <Field label="YOUR TESTIMONIAL (OPTIONAL)" error={errors.story}>
                   <textarea
                     name="story"
-                    required
                     rows={5}
                     maxLength={MAX_STORY}
                     aria-invalid={!!errors.story}
@@ -451,23 +515,29 @@ function FieldError({ children }: { children: React.ReactNode }) {
   return <span className="mt-1 text-xs text-[#9b3b2f]">{children}</span>;
 }
 
-function PhotoPicker({
+function MediaPicker({
   photos,
+  videos,
   error,
   onAdd,
-  onRemove,
+  onRemovePhoto,
+  onRemoveVideo,
 }: {
   photos: Photo[];
+  videos: Clip[];
   error?: string;
   onAdd: (files: FileList | null) => void;
-  onRemove: (id: string) => void;
+  onRemovePhoto: (id: string) => void;
+  onRemoveVideo: (id: string) => void;
 }) {
+  const remove =
+    "absolute top-1.5 right-1.5 flex size-7 items-center justify-center rounded-full bg-ivory/90 text-ink transition-colors hover:bg-ivory";
   return (
     <div>
       <p className="flex justify-between">
-        <span className={LABEL}>YOUR PHOTOS *</span>
+        <span className={LABEL}>YOUR PHOTOS &amp; VIDEOS *</span>
         <span className="text-[10px] text-ink/45 tabular-nums">
-          {photos.length} / {MAX_PHOTOS}
+          {photos.length} / {MAX_PHOTOS} photos · {videos.length} / {MAX_VIDEOS} videos
         </span>
       </p>
       <ul className="mt-4 grid grid-cols-3 gap-2">
@@ -488,22 +558,46 @@ function PhotoPicker({
             )}
             <button
               type="button"
-              onClick={() => onRemove(photo.id)}
+              onClick={() => onRemovePhoto(photo.id)}
               aria-label={`Remove photo ${i + 1}`}
-              className="absolute top-1.5 right-1.5 flex size-7 items-center justify-center rounded-full bg-ivory/90 text-ink transition-colors hover:bg-ivory"
+              className={remove}
             >
               <X className="size-3.5" strokeWidth={1.5} />
             </button>
           </li>
         ))}
-        {photos.length < MAX_PHOTOS && (
+        {videos.map((clip, i) => (
+          <li key={clip.id} className="relative aspect-[4/5] overflow-hidden bg-ink">
+            <video
+              src={`${clip.url}#t=0.1`}
+              muted
+              playsInline
+              preload="metadata"
+              className="size-full object-cover"
+            />
+            <span className="absolute bottom-2 left-2 bg-ink/75 px-1.5 py-0.5 text-[8px] tracking-[0.25em] text-ivory">
+              VIDEO · {(clip.file.size / (1024 * 1024)).toFixed(0)} MB
+            </span>
+            <button
+              type="button"
+              onClick={() => onRemoveVideo(clip.id)}
+              aria-label={`Remove video ${i + 1}`}
+              className={remove}
+            >
+              <X className="size-3.5" strokeWidth={1.5} />
+            </button>
+          </li>
+        ))}
+        {(photos.length < MAX_PHOTOS || videos.length < MAX_VIDEOS) && (
           <li className="aspect-[4/5]">
-            <label className="flex size-full cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-ink/30 text-ink/60 transition-colors focus-within:border-ink hover:border-ink hover:text-ink">
+            <label className="flex size-full cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-ink/30 px-2 text-center text-ink/60 transition-colors focus-within:border-ink hover:border-ink hover:text-ink">
               <Plus className="size-5" strokeWidth={1.25} />
-              <span className="text-[9px] tracking-[0.28em]">ADD PHOTOS</span>
+              <span className="text-[9px] leading-relaxed tracking-[0.28em]">
+                ADD PHOTOS OR VIDEOS
+              </span>
               <input
                 type="file"
-                accept="image/*"
+                accept="image/*,video/mp4,video/quicktime,video/webm"
                 multiple
                 className="sr-only"
                 onChange={(e) => {
@@ -516,7 +610,9 @@ function PhotoPicker({
         )}
       </ul>
       <p className="mt-3 text-xs leading-relaxed text-ink/50">
-        The first photo is your cover. We remove location data from every photo.
+        Add at least one photo — the first is your cover. Videos are optional: up to {MAX_VIDEOS},
+        45 MB each (MP4, MOV or WebM). We remove location data from photos; videos are shown as
+        filmed, so please check nothing private is visible or audible.
       </p>
       {error && <FieldError>{error}</FieldError>}
     </div>

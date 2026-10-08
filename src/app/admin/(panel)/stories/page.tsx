@@ -99,7 +99,7 @@ export default async function AdminStoriesPage({
                     {[story.location, story.submittedPiece].filter(Boolean).join(" · ") || "—"}
                   </p>
                   <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-ink/70">
-                    {story.story}
+                    {story.story || "No written words — photos/video only."}
                   </p>
                 </Link>
               </li>

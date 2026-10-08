@@ -18,6 +18,7 @@ export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
 export interface AdminStoryMedia {
   id: string;
   url: string;
+  type: "image" | "video";
   width: number | null;
   height: number | null;
   sortOrder: number;
@@ -47,6 +48,7 @@ interface MediaRow {
   id: string;
   bucket: string;
   path: string;
+  type: string;
   width: number | null;
   height: number | null;
   sort_order: number;
@@ -55,7 +57,7 @@ interface MediaRow {
 }
 
 const STORY_COLUMNS =
-  "id, name, location, instagram, story, submitted_piece, quote, product_id, occasion, status, submitted_at, reviewed_at, client_story_media (id, bucket, path, width, height, sort_order, is_cover, hidden)";
+  "id, name, location, instagram, story, submitted_piece, quote, product_id, occasion, status, submitted_at, reviewed_at, client_story_media (id, bucket, path, type, width, height, sort_order, is_cover, hidden)";
 
 /** Viewable URLs: public objects directly, private ones via short-lived signed URLs. */
 async function resolveMedia(rows: MediaRow[]): Promise<AdminStoryMedia[]> {
@@ -73,6 +75,7 @@ async function resolveMedia(rows: MediaRow[]): Promise<AdminStoryMedia[]> {
     .map((m) => ({
       id: m.id,
       url: m.bucket === PUBLIC_STORIES_BUCKET ? publicStoryMediaUrl(m.path) : (signed.get(m.path) ?? ""),
+      type: m.type === "video" ? ("video" as const) : ("image" as const),
       width: m.width,
       height: m.height,
       sortOrder: m.sort_order,
@@ -130,7 +133,10 @@ export async function listStories(status: ReviewStatus): Promise<AdminStory[]> {
   return Promise.all(
     data.map(async (row) => {
       const media = row.client_story_media as MediaRow[];
-      const cover = media.find((m) => m.is_cover) ?? media[0];
+      const cover =
+        media.find((m) => m.is_cover && m.type === "image") ??
+        media.find((m) => m.type === "image") ??
+        media[0];
       return toAdminStory(row, cover ? await resolveMedia([cover]) : []);
     }),
   );

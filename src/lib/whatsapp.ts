@@ -96,7 +96,7 @@ export function buildStorySubmissionMessage(story: {
   if (story.location) lines.push(`City: ${story.location}`);
   if (story.piece) lines.push(`Wearing: ${story.piece}`);
   if (story.instagram) lines.push(`Instagram: ${story.instagram}`);
-  lines.push(``, story.message);
+  if (story.message) lines.push(``, story.message);
   lines.push(
     ``,
     `I'll attach my photos in this chat. You're welcome to feature them on your site.`,

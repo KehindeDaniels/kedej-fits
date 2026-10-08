@@ -15,7 +15,14 @@ const HOURLY_LIMIT = 3;
 /** Faster than this from opening the form is a bot. */
 const MIN_FILL_MS = 3000;
 
-const EXTENSION = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png" } as const;
+const EXTENSION = {
+  "image/webp": "webp",
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "video/mp4": "mp4",
+  "video/quicktime": "mov",
+  "video/webm": "webm",
+} as const;
 
 const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 
@@ -85,15 +92,28 @@ export async function startStorySubmission(input: unknown): Promise<StartSubmiss
     return { ok: false, error: "We couldn't save your story — please try again." };
   }
 
-  const media = data.photos.map((photo, i) => ({
-    story_id: story.id,
-    path: `${story.id}/${randomUUID()}.${EXTENSION[photo.contentType]}`,
-    type: "image",
-    width: photo.width,
-    height: photo.height,
-    sort_order: i,
-    is_cover: i === 0,
-  }));
+  // Photos first (the first is the cover), then any videos.
+  const videos = data.videos ?? [];
+  const media = [
+    ...data.photos.map((photo, i) => ({
+      story_id: story.id,
+      path: `${story.id}/${randomUUID()}.${EXTENSION[photo.contentType]}`,
+      type: "image",
+      width: photo.width,
+      height: photo.height,
+      sort_order: i,
+      is_cover: i === 0,
+    })),
+    ...videos.map((video, i) => ({
+      story_id: story.id,
+      path: `${story.id}/${randomUUID()}.${EXTENSION[video.contentType]}`,
+      type: "video",
+      width: null,
+      height: null,
+      sort_order: data.photos.length + i,
+      is_cover: false,
+    })),
+  ];
   const { error: mediaError } = await supabase.from("client_story_media").insert(media);
   if (mediaError) {
     console.error("[stories] media insert failed", mediaError);
@@ -150,7 +170,7 @@ export async function finishStorySubmission(input: {
   const uploaded = new Set((objects ?? []).map((o) => `${story.id}/${o.name}`));
   const missing = story.client_story_media.filter((m) => !uploaded.has(m.path));
   if (missing.length > 0) {
-    return { ok: false, error: "Some photos didn't finish uploading — please try again." };
+    return { ok: false, error: "Some files didn't finish uploading — please try again." };
   }
 
   const { error } = await supabase

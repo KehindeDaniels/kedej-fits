@@ -31,7 +31,7 @@ export async function reviewStory(_prev: ReviewState, formData: FormData): Promi
 
   const { data: story } = await supabase
     .from("client_stories")
-    .select("id, status, story, client_story_media (id)")
+    .select("id, status, story, client_story_media (id, type)")
     .eq("id", id)
     .neq("status", "uploading")
     .maybeSingle();
@@ -74,7 +74,9 @@ export async function reviewStory(_prev: ReviewState, formData: FormData): Promi
     }
   }
 
-  const mediaIds = (story.client_story_media as { id: string }[]).map((m) => m.id);
+  const items = story.client_story_media as { id: string; type: string }[];
+  const mediaIds = items.map((m) => m.id);
+  const images = new Set(items.filter((m) => m.type === "image").map((m) => m.id));
   const hidden = new Set(formData.getAll("hidden").map(String));
   const order = (mediaId: string) => Number(formData.get(`order:${mediaId}`) ?? 0) || 0;
   const visible = mediaIds.filter((m) => !hidden.has(m));
@@ -82,12 +84,16 @@ export async function reviewStory(_prev: ReviewState, formData: FormData): Promi
   const nextStatus =
     intent === "approve" ? "approved" : intent === "unpublish" ? "pending" : story.status;
 
-  if (nextStatus === "approved" && visible.length === 0) {
+  const visibleImages = visible.filter((m) => images.has(m));
+  if (nextStatus === "approved" && visibleImages.length === 0) {
     return { error: "Show at least one photo before publishing." };
   }
 
+  // The cover is always a photo — a video can't be a card thumbnail.
   let cover = String(formData.get("cover") ?? "");
-  if (!visible.includes(cover)) cover = [...visible].sort((a, b) => order(a) - order(b))[0] ?? "";
+  if (!visibleImages.includes(cover)) {
+    cover = [...visibleImages].sort((a, b) => order(a) - order(b))[0] ?? "";
+  }
 
   for (const mediaId of mediaIds) {
     const { error } = await supabase

@@ -168,7 +168,10 @@ async function getApprovedStoriesFromSupabase(limit: number): Promise<ClientStor
     const media: StoryMedia[] = row.client_story_media
       .filter((m) => !m.hidden && m.bucket === "client-stories")
       .sort(
-        (a, b) => Number(b.is_cover) - Number(a.is_cover) || a.sort_order - b.sort_order,
+        (a, b) =>
+          Number(a.type === "video") - Number(b.type === "video") ||
+          Number(b.is_cover) - Number(a.is_cover) ||
+          a.sort_order - b.sort_order,
       )
       .map((m, i) => ({
         url: publicStoryMediaUrl(m.path),

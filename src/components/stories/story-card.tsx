@@ -24,6 +24,7 @@ export function StoryCard({
   onOpen: () => void;
 }) {
   const cover = story.media[0];
+  const photoCount = story.media.filter((m) => m.type === "image").length;
   const { product } = story;
 
   return (
@@ -44,7 +45,8 @@ export function StoryCard({
           />
           {story.media.length > 1 && (
             <span className="absolute top-4 left-4 text-[9px] tracking-[0.3em] text-ivory/85 tabular-nums">
-              {pad(story.media.length)} PHOTOS
+              {photoCount > 1 ? `${pad(photoCount)} PHOTOS` : "1 PHOTO"}
+              {photoCount < story.media.length && " + VIDEO"}
             </span>
           )}
         </button>
@@ -88,9 +90,11 @@ export function StoryCard({
         {story.name.toUpperCase()}
         {story.location && <> &middot; {story.location.toUpperCase()}</>}
       </p>
-      <blockquote className="mt-3 max-w-[30ch] font-display text-[1.35rem] leading-snug md:text-[1.5rem]">
-        &ldquo;{story.quote}&rdquo;
-      </blockquote>
+      {story.quote && (
+        <blockquote className="mt-3 max-w-[30ch] font-display text-[1.35rem] leading-snug md:text-[1.5rem]">
+          &ldquo;{story.quote}&rdquo;
+        </blockquote>
+      )}
       <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
         <button
           type="button"

@@ -87,6 +87,13 @@ function StoryLayout({
   const [slide, setSlide] = useState(0);
   const { product, media } = story;
 
+  // Only the slide in view may play.
+  useEffect(() => {
+    Array.from(reelRef.current?.children ?? []).forEach((slideEl, n) => {
+      if (n !== slide) slideEl.querySelector("video")?.pause();
+    });
+  }, [slide]);
+
   const goTo = (i: number) => {
     const reel = reelRef.current;
     if (!reel) return;
@@ -121,13 +128,24 @@ function StoryLayout({
               className="relative h-full w-full shrink-0 snap-center"
               aria-hidden={i !== slide}
             >
-              <CataloguePlate
-                image={item}
-                backdrop={product?.collection.backdrop}
-                fallbackName={story.name}
-                sizes="(min-width: 768px) 58vw, 100vw"
-                className="h-full"
-              />
+              {item.type === "video" ? (
+                <video
+                  src={item.url}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  aria-label={`Video from ${story.name}`}
+                  className="size-full bg-ink object-contain"
+                />
+              ) : (
+                <CataloguePlate
+                  image={item}
+                  backdrop={product?.collection.backdrop}
+                  fallbackName={story.name}
+                  sizes="(min-width: 768px) 58vw, 100vw"
+                  className="h-full"
+                />
+              )}
             </div>
           ))}
         </div>
@@ -166,12 +184,16 @@ function StoryLayout({
           {[story.location, story.occasion].filter(Boolean).join(" · ").toUpperCase()}
         </p>
 
-        <blockquote className="mt-9 font-display text-[1.6rem] leading-[1.25] md:text-[1.9rem]">
-          &ldquo;{story.quote}&rdquo;
-        </blockquote>
-        <p className="mt-6 max-w-[52ch] font-display text-[1.1rem] leading-relaxed text-ivory/70">
-          {story.story}
-        </p>
+        {story.quote && (
+          <blockquote className="mt-9 font-display text-[1.6rem] leading-[1.25] md:text-[1.9rem]">
+            &ldquo;{story.quote}&rdquo;
+          </blockquote>
+        )}
+        {story.story && (
+          <p className="mt-6 max-w-[52ch] font-display text-[1.1rem] leading-relaxed text-ivory/70">
+            {story.story}
+          </p>
+        )}
 
         <div className="mt-10 border-t border-ivory/15 pt-8">
           {product ? (

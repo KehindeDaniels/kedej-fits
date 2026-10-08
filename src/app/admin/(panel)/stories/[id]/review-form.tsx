@@ -74,7 +74,7 @@ export function ReviewForm({
         {/* ---------------- Photos */}
         <section aria-labelledby="photos-heading">
           <h2 id="photos-heading" className={LABEL}>
-            PHOTOS ({story.media.length})
+            PHOTOS &amp; VIDEOS ({story.media.length})
           </h2>
           {story.media.length === 0 ? (
             <p className="mt-4 text-sm text-ink/55">Photos were deleted when this story was rejected.</p>
@@ -88,21 +88,35 @@ export function ReviewForm({
                     rel="noreferrer"
                     className="relative block aspect-[4/5] overflow-hidden bg-ink/10"
                   >
-                    {/* Signed storage URL — not routed through next/image. */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={media.url} alt={`Photo ${i + 1}`} className="size-full object-cover" />
+                    {media.type === "video" ? (
+                      <video
+                        src={media.url}
+                        controls
+                        playsInline
+                        preload="metadata"
+                        className="size-full object-cover"
+                      />
+                    ) : (
+                      // Signed storage URL — not routed through next/image.
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={media.url} alt={`Photo ${i + 1}`} className="size-full object-cover" />
+                    )}
                   </a>
                   <fieldset disabled={locked} className="flex flex-col gap-2 text-[13px]">
-                    <label className="flex cursor-pointer items-center gap-2">
-                      <input
-                        type="radio"
-                        name="cover"
-                        value={media.id}
-                        defaultChecked={media.isCover}
-                        className="accent-ink"
-                      />
-                      Cover photo
-                    </label>
+                    {media.type === "video" ? (
+                      <span className="text-ink/55">Video</span>
+                    ) : (
+                      <label className="flex cursor-pointer items-center gap-2">
+                        <input
+                          type="radio"
+                          name="cover"
+                          value={media.id}
+                          defaultChecked={media.isCover}
+                          className="accent-ink"
+                        />
+                        Cover photo
+                      </label>
+                    )}
                     <label className="flex cursor-pointer items-center gap-2">
                       <input
                         type="checkbox"
@@ -141,7 +155,7 @@ export function ReviewForm({
               THEIR TESTIMONIAL — AS SUBMITTED
             </h2>
             <blockquote className="mt-4 border-l-2 border-gold/60 pl-5 font-display text-[1.2rem] leading-relaxed">
-              {story.story}
+              {story.story || "No written words — photos/video only."}
             </blockquote>
             {story.submittedPiece && (
               <p className="mt-4 text-sm text-ink/60">
