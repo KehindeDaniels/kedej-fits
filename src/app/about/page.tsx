@@ -60,7 +60,7 @@ export default function AboutPage() {
           { label: "Based in", value: "Lagos, Nigeria" },
           { label: "Made to", value: "Order, every piece" },
         ].map((item) => (
-          <div key={item.label} className="bg-ivory px-8 py-12 text-center">
+          <div key={item.label} data-reveal="fade" className="bg-ivory px-8 py-12 text-center">
             <p className="text-xs tracking-[0.25em] text-ink/60">
               {item.label.toUpperCase()}
             </p>

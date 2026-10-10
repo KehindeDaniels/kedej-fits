@@ -59,6 +59,7 @@ export default async function CollectionsPage() {
         {collections.map((collection, i) => (
           <li
             key={collection.id}
+            data-reveal="card"
             className={lastIsAlone && i === collections.length - 1 ? "sm:col-span-2" : ""}
           >
             <CollectionTile
@@ -72,7 +73,7 @@ export default async function CollectionsPage() {
             />
           </li>
         ))}
-        <li className="sm:col-span-2">
+        <li data-reveal="card" className="sm:col-span-2">
           <CollectionTile
             href="/bespoke"
             name="Bespoke"

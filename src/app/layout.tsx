@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Instrument_Serif, Inter } from "next/font/google";
+import { ScrollReveal } from "@/components/motion/scroll-reveal";
 import { SiteSettingsProvider } from "@/components/site-settings-provider";
 import { getSiteSettings } from "@/lib/data/site-settings";
 import { LOCALE, SITE_NAME, SITE_TAGLINE, getSiteUrl, robotsFor } from "@/lib/seo/config";
@@ -43,7 +44,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${instrumentSerif.variable} ${inter.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-ivory text-ink font-sans">
-        <SiteSettingsProvider settings={settings}>{children}</SiteSettingsProvider>
+        <SiteSettingsProvider settings={settings}>
+          <ScrollReveal>{children}</ScrollReveal>
+        </SiteSettingsProvider>
       </body>
     </html>
   );

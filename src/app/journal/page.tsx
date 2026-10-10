@@ -37,7 +37,7 @@ export default function JournalPage() {
 
       <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-10 px-6 py-20 sm:grid-cols-3 sm:py-28 md:px-10">
         {ARTICLES.map((article) => (
-          <article key={article.title}>
+          <article key={article.title} data-reveal="card">
             <div className="aspect-4/3 bg-taupe/20" />
             <h2 className="mt-5 font-display text-xl">{article.title}</h2>
             <p className="mt-2 text-sm text-ink/60">{article.excerpt}</p>

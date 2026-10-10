@@ -1,0 +1,31 @@
+[    5256ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[    5347ms] [LOG] [HMR] connected @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[    6842ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[    7704ms] [LOG] [Fast Refresh] done in 975ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[   13557ms] [WARNING] Image with src "/images/hero/hero-background.png" has "fill" prop and "sizes" prop of "100vw", but image is not rendered at full viewport width. Please adjust "sizes" to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  720270ms] [WARNING] Image with src "/images/hero/model-agbada-sitting.png" was detected as the Largest Contentful Paint (LCP). Please add the `loading="eager"` property if this image is above the fold.
+Read more: https://nextjs.org/docs/app/api-reference/components/image#loading @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  730900ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  731096ms] [LOG] [HMR] connected @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  731834ms] [WARNING] Image with src "/images/hero/hero-background.png" has "fill" prop and "sizes" prop of "100vw", but image is not rendered at full viewport width. Please adjust "sizes" to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  752073ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  752156ms] [LOG] [Fast Refresh] done in 201ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  755828ms] [WARNING] GSAP target  not found. https://gsap.com @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  755831ms] [WARNING] GSAP target  not found. https://gsap.com @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  755832ms] [WARNING] GSAP target  not found. https://gsap.com @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  755833ms] [WARNING] GSAP target  not found. https://gsap.com @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  757940ms] [WARNING] Image with src "https://adeqgeiddjtnreywacgq.supabase.co/storage/v1/object/public/catalogue/products/brocade-agbada/garment.webp" has "fill" prop and "sizes" prop of "100vw", but image is not rendered at full viewport width. Please adjust "sizes" to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  761266ms] [WARNING] GSAP target  not found. https://gsap.com @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  761273ms] [WARNING] GSAP target  not found. https://gsap.com @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  763467ms] [WARNING] GSAP target  not found. https://gsap.com @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  910152ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  910210ms] [LOG] [Fast Refresh] done in 137ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  910845ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  911000ms] [LOG] [Fast Refresh] done in 83ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  924441ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  924454ms] [LOG] [Fast Refresh] done in 9ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  924458ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  924466ms] [LOG] [Fast Refresh] done in 8ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  949381ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  958898ms] [LOG] [Fast Refresh] done in 9499ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  958899ms] [LOG] [Fast Refresh] done in 9499ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776

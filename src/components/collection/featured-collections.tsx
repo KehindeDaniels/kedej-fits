@@ -54,11 +54,12 @@ export function FeaturedCollections({
       <div className="mx-auto max-w-[1600px] px-6 sm:px-10 xl:px-16">
         <div className="lg:grid lg:grid-cols-12 lg:items-start lg:gap-x-6">
           <div className="lg:col-span-6">
-            <p className="text-[11px] tracking-[0.34em] text-ink/60">
+            <p data-reveal="fade" className="text-[11px] tracking-[0.34em] text-ink/60">
               OUR COLLECTIONS
             </p>
             <h2
               id="collections-heading"
+              data-reveal="heading"
               className="mt-5 font-display text-[clamp(2.75rem,11vw,3.75rem)] leading-[0.95] tracking-[-0.01em] md:text-[clamp(3.75rem,6.4vw,6rem)]"
             >
               Distinct Styles.
@@ -69,10 +70,10 @@ export function FeaturedCollections({
 
           <div className="mt-6 flex items-start justify-between gap-10 lg:col-span-6 lg:mt-12">
             <div>
-              <p className="max-w-[34ch] font-display text-[1.1rem] leading-snug text-ink/70 md:text-[1.3rem]">
+              <p data-reveal="words" className="max-w-[34ch] font-display text-[1.1rem] leading-snug text-ink/70 md:text-[1.3rem]">
                 {INTRO}
               </p>
-              <div className="mt-7 hidden md:block">{viewAll}</div>
+              <div data-reveal="fade" className="mt-7 hidden md:block">{viewAll}</div>
             </div>
             <RailArrows
               tone="light"
@@ -97,13 +98,13 @@ export function FeaturedCollections({
           className="relative flex snap-x snap-mandatory scroll-px-6 gap-6 overflow-x-auto overscroll-x-contain px-6 pb-2 [scrollbar-width:none] sm:scroll-px-10 sm:px-10 xl:scroll-px-16 xl:px-16 [&::-webkit-scrollbar]:hidden"
         >
           {collections.map((collection) => (
-            <li key={collection.id} data-rail-item className={ITEM}>
+            <li key={collection.id} data-rail-item data-reveal="card" className={ITEM}>
               <CollectionCard collection={collection} sizes={CARD_SIZES} />
             </li>
           ))}
 
           {totalCount > collections.length && (
-            <li data-rail-item className={ITEM}>
+            <li data-rail-item data-reveal="card" className={ITEM}>
               <Link
                 href="/collections"
                 className="group flex aspect-[4/5] flex-col justify-between border border-ink/15 p-6 transition-colors duration-300 hover:border-ink/40 focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ink md:p-7"

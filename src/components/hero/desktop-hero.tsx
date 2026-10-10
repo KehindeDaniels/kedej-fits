@@ -42,6 +42,7 @@ export function DesktopHero() {
         fill
         priority
         sizes="100vw"
+        data-parallax="16"
         className="
           object-cover
           object-[50%_67%]
@@ -59,6 +60,7 @@ export function DesktopHero() {
       <div
         data-hero="model"
         data-hero-from="left"
+        data-parallax="4"
         className="
           absolute
           bottom-0
@@ -85,6 +87,7 @@ export function DesktopHero() {
          ========================================================= */}
       <div
         data-hero="model"
+        data-parallax="9"
         className="
           absolute
           bottom-0
@@ -112,6 +115,7 @@ export function DesktopHero() {
       <div
         data-hero="model"
         data-hero-from="right"
+        data-parallax="9"
         className="
           absolute
           bottom-0
@@ -215,6 +219,8 @@ export function DesktopHero() {
           HERO COPY
          ========================================================= */}
       <div
+        data-parallax="-35"
+        data-parallax-fade
         className="
           absolute
           left-[5vw]

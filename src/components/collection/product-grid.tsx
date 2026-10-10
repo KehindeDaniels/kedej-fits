@@ -74,7 +74,7 @@ export function ProductGrid({ products }: { products: ProductWithCollection[] })
 
       <ul className="mt-10 grid grid-cols-1 gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {sorted.map((product) => (
-          <li key={product.id}>
+          <li key={product.id} data-reveal="card">
             <ProductCard product={product} sizes={SIZES} />
           </li>
         ))}

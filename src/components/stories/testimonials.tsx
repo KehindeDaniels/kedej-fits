@@ -92,20 +92,21 @@ export function Testimonials({
         ) : (
           <div className="lg:grid lg:grid-cols-12 lg:items-end lg:gap-x-6">
             <div className="lg:col-span-7">
-              <p className="text-[11px] tracking-[0.34em] text-ink/60">TESTIMONIALS</p>
+              <p data-reveal="fade" className="text-[11px] tracking-[0.34em] text-ink/60">TESTIMONIALS</p>
               <h2
                 id="testimonials-heading"
+                data-reveal="heading"
                 className="mt-5 font-display text-[clamp(2.75rem,11vw,3.75rem)] leading-[0.95] tracking-[-0.01em] md:text-[clamp(3.75rem,6.4vw,6rem)]"
               >
                 What Our Clients Say.
               </h2>
             </div>
             <div className="mt-6 lg:col-span-5 lg:mt-0 lg:justify-self-end">
-              <p className="max-w-[32ch] font-display text-[1.1rem] leading-snug text-ink/70 md:text-[1.3rem]">
+              <p data-reveal="words" className="max-w-[32ch] font-display text-[1.1rem] leading-snug text-ink/70 md:text-[1.3rem]">
                 Real clients. Real moments. Every piece made by hand, worn the
                 way it was meant to be.
               </p>
-              <div className="mt-8 hidden flex-wrap items-center gap-x-8 gap-y-4 md:flex">
+              <div data-reveal="fade" className="mt-8 hidden flex-wrap items-center gap-x-8 gap-y-4 md:flex">
                 {shareButton("inline-flex")}
                 {stories.length > 0 && viewAll("inline-flex")}
               </div>
@@ -151,8 +152,9 @@ export function Testimonials({
 
       {/* The invitation — the section's second purpose. */}
       <div className="mx-auto mt-20 max-w-[1600px] px-6 sm:px-10 md:mt-28 xl:px-16">
-        <div className="flex flex-col items-start gap-6 border-t border-ink/15 pt-10 md:flex-row md:items-center md:justify-between">
-          <p className="font-display text-[1.6rem] leading-tight md:text-[2rem]">
+        <span aria-hidden="true" data-reveal="line" className="block h-px bg-ink/15" />
+        <div className="flex flex-col items-start gap-6 pt-10 md:flex-row md:items-center md:justify-between">
+          <p data-reveal="words" className="font-display text-[1.6rem] leading-tight md:text-[2rem]">
             Worn KEDEJ FITS?{" "}
             <span className="text-ink/60">Tell us about your experience.</span>
           </p>

@@ -1,0 +1,30 @@
+[    3925ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[    4020ms] [LOG] [HMR] connected @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[    4214ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[    4899ms] [WARNING] Image with src "/images/hero/hero-background.png" has "fill" prop and "sizes" prop of "100vw", but image is not rendered at full viewport width. Please adjust "sizes" to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[    5797ms] [LOG] [Fast Refresh] done in 1698ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[    9183ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[    9212ms] [LOG] [HMR] connected @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[   10069ms] [WARNING] GSAP target  not found. https://gsap.com @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[   10193ms] [WARNING] GSAP target  not found. https://gsap.com @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[   10315ms] [WARNING] Image with src "/images/hero/hero-background.png" has "fill" prop and "sizes" prop of "100vw", but image is not rendered at full viewport width. Please adjust "sizes" to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[   10393ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[   10412ms] [LOG] [Fast Refresh] done in 120ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[   10634ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[   12126ms] [LOG] [Fast Refresh] done in 1597ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[   39757ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[   42718ms] [LOG] [HMR] connected @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[   51912ms] [WARNING] GSAP target  not found. https://gsap.com @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[   52078ms] [WARNING] GSAP target  not found. https://gsap.com @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[   80842ms] [WARNING] Image with src "/images/hero/hero-background.png" has "fill" prop and "sizes" prop of "100vw", but image is not rendered at full viewport width. Please adjust "sizes" to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  145558ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  145752ms] [LOG] [Fast Refresh] done in 56ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  154625ms] [WARNING] Image with src "/images/hero/model-agbada-sitting.png" was detected as the Largest Contentful Paint (LCP). Please add the `loading="eager"` property if this image is above the fold.
+Read more: https://nextjs.org/docs/app/api-reference/components/image#loading @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  155233ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  155703ms] [LOG] [Fast Refresh] done in 581ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  157974ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  158205ms] [LOG] [HMR] connected @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  160076ms] [WARNING] Image with src "/images/hero/hero-background.png" has "fill" prop and "sizes" prop of "100vw", but image is not rendered at full viewport width. Please adjust "sizes" to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  172305ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  173194ms] [LOG] [Fast Refresh] done in 996ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776

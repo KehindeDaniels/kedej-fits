@@ -48,22 +48,23 @@ export function FeaturedPieces({ products }: { products: ProductWithCollection[]
     >
       <div className="mx-auto max-w-[1600px] lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start xl:grid-cols-[minmax(0,30rem)_minmax(0,1fr)]">
         <div className="px-6 sm:px-10 lg:pt-20 lg:pr-0 xl:pt-24 xl:pl-16">
-          <p className="text-[11px] tracking-[0.34em] text-ivory/60">
+          <p data-reveal="fade" className="text-[11px] tracking-[0.34em] text-ivory/60">
             FEATURED PIECES
           </p>
           <h2
             id="featured-heading"
+            data-reveal="heading"
             className="mt-5 font-display text-[clamp(2.75rem,11vw,3.75rem)] leading-[0.95] tracking-[-0.01em] md:text-[clamp(3.75rem,5.6vw,5.5rem)]"
           >
             Handpicked
             <br />
             for You.
           </h2>
-          <p className="mt-6 max-w-[30ch] font-display text-[1.1rem] leading-snug text-ivory/70 md:text-[1.3rem]">
+          <p data-reveal="words" className="mt-6 max-w-[30ch] font-display text-[1.1rem] leading-snug text-ivory/70 md:text-[1.3rem]">
             A curation of standout pieces from our latest collections. Every
             one can be made to your measure.
           </p>
-          <div className="mt-9 hidden lg:block">{viewAll}</div>
+          <div data-reveal="fade" className="mt-9 hidden lg:block">{viewAll}</div>
         </div>
 
         <div className="mt-12 min-w-0 lg:mt-0">
@@ -86,7 +87,7 @@ export function FeaturedPieces({ products }: { products: ProductWithCollection[]
             className="relative flex snap-x snap-mandatory scroll-px-6 gap-5 overflow-x-auto overscroll-x-contain px-6 pb-2 [scrollbar-width:none] sm:scroll-px-10 sm:px-10 lg:scroll-pl-12 lg:pl-12 xl:scroll-pr-16 xl:pr-16 [&::-webkit-scrollbar]:hidden"
           >
             {products.map((product) => (
-              <li key={product.id} data-rail-item className={ITEM}>
+              <li key={product.id} data-rail-item data-reveal="card" className={ITEM}>
                 <ProductCard product={product} />
               </li>
             ))}

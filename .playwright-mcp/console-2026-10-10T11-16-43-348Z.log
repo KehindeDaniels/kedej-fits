@@ -3,3 +3,30 @@
 [    4070ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
 [    4528ms] [WARNING] Image with src "/images/hero/hero-background.png" has "fill" prop and "sizes" prop of "100vw", but image is not rendered at full viewport width. Please adjust "sizes" to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
 [    5805ms] [LOG] [Fast Refresh] done in 1845ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  239298ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  239627ms] [LOG] [Fast Refresh] done in 201ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  239705ms] [LOG] [Fast Refresh] done in 201ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  239797ms] [LOG] [Fast Refresh] done in 201ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  239859ms] [LOG] [Fast Refresh] done in 201ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  239921ms] [LOG] [Fast Refresh] done in 201ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  239981ms] [LOG] [Fast Refresh] done in 201ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  240045ms] [LOG] [Fast Refresh] done in 201ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  240112ms] [LOG] [Fast Refresh] done in 201ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  240196ms] [LOG] [Fast Refresh] done in 201ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  240265ms] [LOG] [Fast Refresh] done in 201ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  240341ms] [LOG] [Fast Refresh] done in 201ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  240410ms] [LOG] [Fast Refresh] done in 201ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  240470ms] [LOG] [Fast Refresh] done in 201ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  240527ms] [LOG] [Fast Refresh] done in 201ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  240611ms] [LOG] [Fast Refresh] done in 201ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  240632ms] [LOG] [Fast Refresh] done in 201ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  266553ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  279029ms] [LOG] [Fast Refresh] done in 12590ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  279322ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  279460ms] [LOG] [Fast Refresh] done in 246ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  306055ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  306060ms] [LOG] [Fast Refresh] done in 1ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  421388ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  421446ms] [LOG] [Fast Refresh] done in 171ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  422029ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[  422084ms] [LOG] [Fast Refresh] done in 176ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776

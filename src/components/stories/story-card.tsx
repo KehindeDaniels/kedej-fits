@@ -29,7 +29,7 @@ export function StoryCard({
 
   return (
     <article className="group/card">
-      <div className="relative">
+      <div data-reveal="unveil" className="relative">
         <button
           type="button"
           onClick={onOpen}
