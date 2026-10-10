@@ -27,7 +27,7 @@ import {
 
 const FIELD =
   "w-full border-b border-ink/20 bg-transparent py-3 font-display text-[1.15rem] text-ink transition-colors placeholder:text-ink/35 focus:border-ink focus:outline-none aria-invalid:border-[#9b3b2f]";
-const LABEL = "text-[10px] tracking-[0.3em] text-ink/60";
+const LABEL = "text-[11px] tracking-[0.3em] text-ink/60";
 
 interface Photo {
   id: string;
@@ -454,7 +454,7 @@ export function ShareStoryDialog({
                 <div>
                   <button
                     type="submit"
-                    className="group inline-flex min-h-13 w-full items-center justify-center gap-3 bg-ink px-8 text-[10px] tracking-[0.28em] text-ivory transition-colors duration-300 hover:bg-brown focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ink disabled:cursor-wait disabled:opacity-85"
+                    className="group inline-flex min-h-13 w-full items-center justify-center gap-3 bg-ink px-8 text-[11px] tracking-[0.28em] text-ivory transition-colors duration-300 hover:bg-brown focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ink disabled:cursor-wait disabled:opacity-85"
                   >
                     {sending ? (
                       <span aria-live="polite">{phase.label.toUpperCase()}…</span>
@@ -471,7 +471,7 @@ export function ShareStoryDialog({
                       </>
                     )}
                   </button>
-                  <p className="mt-4 text-center text-xs text-ink/50">
+                  <p className="mt-4 text-center text-xs text-ink/60">
                     Every testimonial is reviewed before it appears.
                   </p>
                 </div>
@@ -503,7 +503,7 @@ function Field({
     <label className="flex flex-col gap-1">
       <span className="flex justify-between">
         <span className={LABEL}>{label}</span>
-        {aside && <span className="text-[10px] text-ink/45 tabular-nums">{aside}</span>}
+        {aside && <span className="text-[11px] text-ink/60 tabular-nums">{aside}</span>}
       </span>
       {children}
       {error && <FieldError>{error}</FieldError>}
@@ -536,7 +536,7 @@ function MediaPicker({
     <div>
       <p className="flex justify-between">
         <span className={LABEL}>YOUR PHOTOS &amp; VIDEOS *</span>
-        <span className="text-[10px] text-ink/45 tabular-nums">
+        <span className="text-[11px] text-ink/60 tabular-nums">
           {photos.length} / {MAX_PHOTOS} photos · {videos.length} / {MAX_VIDEOS} videos
         </span>
       </p>
@@ -547,7 +547,7 @@ function MediaPicker({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={photo.preview} alt={`Photo ${i + 1}`} className="size-full object-cover" />
             {i === 0 && !photo.error && (
-              <span className="absolute bottom-2 left-2 bg-ink/75 px-1.5 py-0.5 text-[8px] tracking-[0.25em] text-ivory">
+              <span className="absolute bottom-2 left-2 bg-ink/75 px-1.5 py-0.5 text-[11px] tracking-[0.25em] text-ivory">
                 COVER
               </span>
             )}
@@ -575,7 +575,7 @@ function MediaPicker({
               preload="metadata"
               className="size-full object-cover"
             />
-            <span className="absolute bottom-2 left-2 bg-ink/75 px-1.5 py-0.5 text-[8px] tracking-[0.25em] text-ivory">
+            <span className="absolute bottom-2 left-2 bg-ink/75 px-1.5 py-0.5 text-[11px] tracking-[0.25em] text-ivory">
               VIDEO · {(clip.file.size / (1024 * 1024)).toFixed(0)} MB
             </span>
             <button
@@ -592,7 +592,7 @@ function MediaPicker({
           <li className="aspect-[4/5]">
             <label className="flex size-full cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-ink/30 px-2 text-center text-ink/60 transition-colors focus-within:border-ink hover:border-ink hover:text-ink">
               <Plus className="size-5" strokeWidth={1.25} />
-              <span className="text-[9px] leading-relaxed tracking-[0.28em]">
+              <span className="text-[11px] leading-relaxed tracking-[0.28em]">
                 ADD PHOTOS OR VIDEOS
               </span>
               <input
@@ -609,7 +609,7 @@ function MediaPicker({
           </li>
         )}
       </ul>
-      <p className="mt-3 text-xs leading-relaxed text-ink/50">
+      <p className="mt-3 text-xs leading-relaxed text-ink/60">
         Add at least one photo — the first is your cover. Videos are optional: up to {MAX_VIDEOS},
         45 MB each (MP4, MOV or WebM). We remove location data from photos; videos are shown as
         filmed, so please check nothing private is visible or audible.
@@ -650,7 +650,7 @@ function Done({
             )}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-12 items-center justify-center gap-3 bg-ink px-7 text-[10px] tracking-[0.26em] text-ivory transition-colors hover:bg-brown"
+            className="inline-flex min-h-12 items-center justify-center gap-3 bg-ink px-7 text-[11px] tracking-[0.26em] text-ivory transition-colors hover:bg-brown"
           >
             <WhatsAppGlyph className="size-4 text-[#25D366]" />
             LET US KNOW ON WHATSAPP
@@ -659,7 +659,7 @@ function Done({
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex min-h-12 items-center justify-center border border-ink/25 px-7 text-[10px] tracking-[0.26em] transition-colors hover:border-ink"
+          className="inline-flex min-h-12 items-center justify-center border border-ink/25 px-7 text-[11px] tracking-[0.26em] transition-colors hover:border-ink"
         >
           CLOSE
         </button>

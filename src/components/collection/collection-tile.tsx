@@ -70,7 +70,7 @@ export function CollectionTile({
         <p className="mt-3 max-w-[22ch] font-display text-[1.05rem] leading-snug text-ivory/80 md:text-[1.15rem]">
           {tagline}
         </p>
-        <span className="mt-6 inline-flex items-center gap-4 text-[10px] tracking-[0.3em]">
+        <span className="mt-6 inline-flex items-center gap-4 text-[11px] tracking-[0.3em]">
           <span className="flex size-10 items-center justify-center rounded-full border border-ivory/55 transition-colors duration-300 group-hover:border-ivory group-hover:bg-ivory group-hover:text-ink">
             <ArrowRight className="size-4" strokeWidth={1.25} />
           </span>

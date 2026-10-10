@@ -35,7 +35,7 @@ export function FeaturedCollections({
   const viewAll = (
     <Link
       href="/collections"
-      className="group inline-flex items-center gap-4 text-[10px] tracking-[0.3em] text-ink transition-opacity hover:opacity-70"
+      className="group hit-area inline-flex items-center gap-4 text-[11px] tracking-[0.3em] text-ink transition-opacity hover:opacity-70"
     >
       VIEW ALL COLLECTIONS
       <ArrowRight
@@ -54,7 +54,7 @@ export function FeaturedCollections({
       <div className="mx-auto max-w-[1600px] px-6 sm:px-10 xl:px-16">
         <div className="lg:grid lg:grid-cols-12 lg:items-start lg:gap-x-6">
           <div className="lg:col-span-6">
-            <p className="text-[10px] tracking-[0.34em] text-ink/55">
+            <p className="text-[11px] tracking-[0.34em] text-ink/60">
               OUR COLLECTIONS
             </p>
             <h2
@@ -108,7 +108,7 @@ export function FeaturedCollections({
                 href="/collections"
                 className="group flex aspect-[4/5] flex-col justify-between border border-ink/15 p-6 transition-colors duration-300 hover:border-ink/40 focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ink md:p-7"
               >
-                <span className="text-[10px] tracking-[0.3em] text-ink/55 tabular-nums">
+                <span className="text-[11px] tracking-[0.3em] text-ink/60 tabular-nums">
                   {pad(totalCount)} COLLECTIONS
                 </span>
                 <span>

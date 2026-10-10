@@ -67,7 +67,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
           <div className="mt-8 flex items-start justify-between gap-6">
             <div>
-              <p className="text-[10px] tracking-[0.34em] text-ink/55">
+              <p className="text-[11px] tracking-[0.34em] text-ink/60">
                 {product.collection.name.toUpperCase()}
               </p>
               <h1 className="mt-4 font-display text-[clamp(2.5rem,5vw,3.75rem)] leading-[0.98] tracking-[-0.01em]">
@@ -109,7 +109,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             </h2>
             <Link
               href={`/collections/${product.collection.slug}`}
-              className="text-[10px] tracking-[0.3em] transition-opacity hover:opacity-70"
+              className="text-[11px] tracking-[0.3em] transition-opacity hover:opacity-70"
             >
               VIEW THE COLLECTION →
             </Link>

@@ -65,7 +65,7 @@ export function CataloguePlate({
           >
             {fallbackName.charAt(0)}
           </span>
-          <span className="mt-3 text-[9px] tracking-[0.34em] text-ivory/45">
+          <span className="mt-3 text-[11px] tracking-[0.34em] text-ivory/60">
             LOOKBOOK IN PROGRESS
           </span>
         </div>

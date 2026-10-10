@@ -37,7 +37,7 @@ export default async function TestimonialsPage() {
         }
         backdrop={stories[0]?.product?.collection.backdrop ?? "/images/collections/native/backdrop.webp"}
         below={
-          <p className="mt-8 text-[10px] tracking-[0.34em] text-ivory/55">
+          <p className="mt-8 text-[11px] tracking-[0.34em] text-ivory/55">
             EVERY PIECE MADE TO MEASURE
           </p>
         }

@@ -63,6 +63,10 @@
   --brand-brown: #332a23;
   --brand-gold: #b08d57;
 
+  /* Minimum touch target — Apple HIG (Buttons, Accessibility): 44×44 pt.
+     Used by the `hit-area` utility so small text links stay tappable. */
+  --hit-min: 44px;
+
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -207,9 +211,31 @@
   animation-iteration-count: infinite;
 }
 
+/* Expands an inline link's tap target to at least --hit-min without moving
+   the layout — the visible label stays small, the invisible hit box doesn't. */
+@utility hit-area {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--hit-min));
+    height: max(100%, var(--hit-min));
+    transform: translate(-50%, -50%);
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+  /* Keyboard focus fallback for public links/buttons that don't style their
+     own; component-level focus-visible utilities still win. */
+  :where(a, button, [role="button"], summary):focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 4px;
   }
   body {
     @apply bg-background text-foreground;

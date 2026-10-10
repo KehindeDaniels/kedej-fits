@@ -10,7 +10,7 @@ import { productHref } from "@/lib/data/catalogue-utils";
 import { buildConfiguredEnquiryMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 import type { ProductWithCollection } from "@/types/catalogue";
 
-const LEGEND = "mb-3 text-[10px] tracking-[0.3em] text-ink/55";
+const LEGEND = "mb-3 text-[11px] tracking-[0.3em] text-ink/60";
 
 function OptionGroup({
   label,
@@ -128,7 +128,7 @@ export function ProductConfigurator({ product }: { product: ProductWithCollectio
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex min-h-13 items-center justify-center gap-3 bg-ink px-7 text-[10px] tracking-[0.26em] text-ivory transition-colors duration-300 hover:bg-brown focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ink"
+            className="flex min-h-13 items-center justify-center gap-3 bg-ink px-7 text-[11px] tracking-[0.26em] text-ivory transition-colors duration-300 hover:bg-brown focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ink"
           >
             <WhatsAppGlyph className="size-4 text-[#25D366]" />
             {product.price ? "NEGOTIATE ON WHATSAPP" : "ENQUIRE ON WHATSAPP"}
@@ -136,7 +136,7 @@ export function ProductConfigurator({ product }: { product: ProductWithCollectio
         )}
         <Link
           href="/bespoke"
-          className="group flex min-h-13 items-center justify-center gap-3 border border-ink/25 px-7 text-[10px] tracking-[0.26em] transition-colors duration-300 hover:border-ink focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ink"
+          className="group flex min-h-13 items-center justify-center gap-3 border border-ink/25 px-7 text-[11px] tracking-[0.26em] transition-colors duration-300 hover:border-ink focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ink"
         >
           BOOK A FITTING
           <ArrowRight
@@ -145,7 +145,7 @@ export function ProductConfigurator({ product }: { product: ProductWithCollectio
           />
         </Link>
       </div>
-      <p className="-mt-3 text-center text-xs leading-relaxed text-ink/50">
+      <p className="-mt-3 text-center text-xs leading-relaxed text-ink/60">
         Opens WhatsApp with your choices filled in. Every piece is made to order.
       </p>
     </div>

@@ -1,0 +1,15 @@
+[    1363ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[    1393ms] [LOG] [HMR] connected @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[    1621ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[    1702ms] [LOG] [Fast Refresh] done in 187ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[    1919ms] [WARNING] Image with src "/images/hero/hero-background.png" has "fill" prop and "sizes" prop of "100vw", but image is not rendered at full viewport width. Please adjust "sizes" to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[    5864ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[    5865ms] [LOG] [Fast Refresh] done in 101ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[   21958ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[   22090ms] [LOG] [Fast Refresh] done in 179ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[   22251ms] [LOG] [Fast Refresh] done in 179ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[   22308ms] [LOG] [Fast Refresh] done in 179ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[   22369ms] [LOG] [Fast Refresh] done in 179ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[   22429ms] [LOG] [Fast Refresh] done in 179ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[   22492ms] [LOG] [Fast Refresh] done in 179ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[   22552ms] [LOG] [Fast Refresh] done in 179ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776

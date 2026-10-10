@@ -31,7 +31,7 @@ export default function AboutPage() {
       </div>
 
       <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-10 px-6 py-20 sm:py-28 md:grid-cols-[1fr_2fr] md:px-10">
-        <p className="text-xs tracking-[0.3em] text-ink/50">OUR STORY</p>
+        <p className="text-xs tracking-[0.3em] text-ink/60">OUR STORY</p>
         <div className="flex flex-col gap-6 text-lg leading-relaxed text-ink/80">
           <p>
             KEDEJ FITS was founded in Lagos in 2020, out of a simple
@@ -61,7 +61,7 @@ export default function AboutPage() {
           { label: "Made to", value: "Order, every piece" },
         ].map((item) => (
           <div key={item.label} className="bg-ivory px-8 py-12 text-center">
-            <p className="text-xs tracking-[0.25em] text-ink/50">
+            <p className="text-xs tracking-[0.25em] text-ink/60">
               {item.label.toUpperCase()}
             </p>
             <p className="mt-3 font-display text-2xl">{item.value}</p>

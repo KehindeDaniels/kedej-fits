@@ -1,0 +1,295 @@
+- generic [active] [ref=f5e1]:
+  - generic [ref=f5e2]:
+    - generic [ref=f5e3]:
+      - generic:
+        - img "Model standing in a tailored black suit"
+      - generic:
+        - img "Model seated in an embroidered brown Agbada"
+      - generic [ref=f5e8]:
+        - link "KEDEJ FITS home" [ref=f5e9] [cursor=pointer]:
+          - /url: /
+          - generic [ref=f5e10]: KEDEJ FITS
+          - generic [ref=f5e11]: BESPOKE MENSWEAR
+        - button "Open menu" [ref=f5e13]
+      - generic [ref=f5e15]:
+        - generic [ref=f5e16]:
+          - generic [ref=f5e17]: "01"
+          - generic [ref=f5e19]: "03"
+        - heading "African Heritage. Modern Expression." [level=1] [ref=f5e20]:
+          - generic [ref=f5e21]: African
+          - generic [ref=f5e22]: Heritage.
+          - generic [ref=f5e23]: Modern
+          - generic [ref=f5e24]: Expression.
+        - paragraph [ref=f5e25]: NATIVE / SUITS / SENATOR
+        - link "EXPLORE THE COLLECTION" [ref=f5e26] [cursor=pointer]:
+          - /url: /collections
+      - generic [ref=f5e30]:
+        - generic [ref=f5e31]:
+          - generic [ref=f5e33]: LAGOS, NIGERIA
+          - generic [ref=f5e34]: EST. 2020
+        - generic [ref=f5e35]: SCROLL
+        - generic [ref=f5e40]:
+          - generic [ref=f5e42]: TRADITION
+          - generic [ref=f5e43]: TAILORED
+          - generic [ref=f5e44]: FOR TODAY
+    - region "From Fabric to Form." [ref=f5e45]:
+      - paragraph [ref=f5e46]: Native collection, 1 of 3
+      - generic [ref=f5e47]:
+        - paragraph [ref=f5e48]: OUR CRAFT
+        - heading "From Fabric to Form." [level=2] [ref=f5e49]: From Fabricto Form.
+        - paragraph [ref=f5e50]: More than clothing — a journey of craftsmanship, culture and character. Drag the line to see how it comes together.
+      - generic [ref=f5e51]:
+        - generic [ref=f5e52]:
+          - paragraph [ref=f5e53]: 01 / 03
+          - heading "Native" [level=3] [ref=f5e54]
+        - generic [ref=f5e55]:
+          - 'button "Previous collection: Senator" [ref=f5e56]'
+          - 'button "Next collection: Suits" [ref=f5e59]'
+      - generic [ref=f5e62]:
+        - generic [ref=f5e63]:
+          - img "The finished Agbada on a tailor's form, embroidered bib and flowing sleeves" [ref=f5e66]
+          - img "Brown Agbada cloth, woven with a copper geometric motif, falling in heavy folds" [ref=f5e69]
+        - slider "Fabric to garment reveal" [ref=f5e70]
+      - generic [ref=f5e75]:
+        - list [ref=f5e76]:
+          - listitem [ref=f5e78]:
+            - button "The Fabric" [ref=f5e79]
+          - listitem [ref=f5e81]:
+            - button "The Pattern" [ref=f5e82]
+          - listitem [ref=f5e84]:
+            - button "The Cut" [ref=f5e85]
+          - listitem [ref=f5e87]:
+            - button "The Stitch" [ref=f5e88]
+          - listitem [ref=f5e90]:
+            - button "The Details" [ref=f5e91]
+          - listitem [ref=f5e93]:
+            - button "The Final Look" [ref=f5e94]
+        - paragraph [ref=f5e96]: 01 — The Fabric
+        - generic [ref=f5e97]:
+          - paragraph [ref=f5e98]: From clothto character.
+          - link "Explore Native" [ref=f5e99] [cursor=pointer]:
+            - /url: /collections/native
+    - region [ref=f5e102]:
+      - generic [ref=f5e104]:
+        - generic [ref=f5e105]:
+          - paragraph [ref=f5e106]: OUR COLLECTIONS
+          - heading "Distinct Styles. One Standard." [level=2] [ref=f5e107]: Distinct Styles.One Standard.
+        - paragraph [ref=f5e110]: From classic native wear to contemporary suits — a growing range of collections, crafted for every occasion.
+      - list "Featured collections" [ref=f5e112]:
+        - listitem [ref=f5e113]:
+          - link [ref=f5e114] [cursor=pointer]:
+            - /url: /collections/native
+            - img "A man seated in a brown embroidered Agbada and matching fila" [ref=f5e116]
+            - heading "Native" [level=3] [ref=f5e117]
+            - paragraph [ref=f5e118]: Cultural elegance for life’s special moments.
+            - generic [ref=f5e119]: EXPLORE
+        - listitem [ref=f5e122]:
+          - link [ref=f5e123] [cursor=pointer]:
+            - /url: /collections/suits
+            - img "A man in a dark tailored suit with a silk pocket square" [ref=f5e125]
+            - heading "Suits" [level=3] [ref=f5e126]
+            - paragraph [ref=f5e127]: Timeless tailoring for the modern man.
+            - generic [ref=f5e128]: EXPLORE
+        - listitem [ref=f5e131]:
+          - link [ref=f5e132] [cursor=pointer]:
+            - /url: /collections/senator
+            - img "A man in an ivory Senator with fine embroidery at the placket" [ref=f5e134]
+            - heading "Senator" [level=3] [ref=f5e135]
+            - paragraph [ref=f5e136]: Refined tradition for everyday distinction.
+            - generic [ref=f5e137]: EXPLORE
+        - listitem [ref=f5e140]:
+          - link [ref=f5e141] [cursor=pointer]:
+            - /url: /collections/agbada
+            - img "A brown embroidered Agbada on a tailor’s form" [ref=f5e143]
+            - heading "Agbada" [level=3] [ref=f5e144]
+            - paragraph [ref=f5e145]: Royal presence. Modern expression.
+            - generic [ref=f5e146]: EXPLORE
+        - listitem [ref=f5e149]:
+          - link "LOOKBOOK IN PROGRESS Kaftans Effortless style for every occasion. EXPLORE" [ref=f5e150] [cursor=pointer]:
+            - /url: /collections/kaftans
+            - generic [ref=f5e152]:
+              - generic [aria-hidden] [ref=f5e153]: K
+              - generic [ref=f5e154]: LOOKBOOK IN PROGRESS
+            - heading "Kaftans" [level=3] [ref=f5e155]
+            - paragraph [ref=f5e156]: Effortless style for every occasion.
+            - generic [ref=f5e157]: EXPLORE
+        - listitem [ref=f5e160]:
+          - link "06 COLLECTIONS See every collection." [ref=f5e161] [cursor=pointer]:
+            - /url: /collections
+            - generic [ref=f5e162]: 06 COLLECTIONS
+            - generic [ref=f5e163]: See everycollection.
+      - link "VIEW ALL COLLECTIONS" [ref=f5e169] [cursor=pointer]:
+        - /url: /collections
+    - region [ref=f5e172]:
+      - generic [ref=f5e173]:
+        - generic [ref=f5e174]:
+          - paragraph [ref=f5e175]: FEATURED PIECES
+          - heading "Handpicked for You." [level=2] [ref=f5e176]: Handpickedfor You.
+          - paragraph [ref=f5e177]: A curation of standout pieces from our latest collections. Every one can be made to your measure.
+        - generic [ref=f5e178]:
+          - list "Featured pieces" [ref=f5e179]:
+            - listitem [ref=f5e180]:
+              - article [ref=f5e181]:
+                - link [aria-hidden] [ref=f5e182] [cursor=pointer]:
+                  - /url: /collections/native/brocade-agbada
+                - generic [ref=f5e185]:
+                  - generic [ref=f5e186]:
+                    - paragraph [ref=f5e187]: NATIVE
+                    - heading [level=3] [ref=f5e188]:
+                      - link "Brocade Agbada" [ref=f5e189] [cursor=pointer]:
+                        - /url: /collections/native/brocade-agbada
+                    - paragraph [ref=f5e190]: ₦185,000
+                  - button "Save Brocade Agbada" [ref=f5e191]
+                - link "NEGOTIATE ON WHATSAPP about Brocade Agbada (opens WhatsApp)" [ref=f5e194] [cursor=pointer]:
+                  - /url: https://wa.me/2348052463881?text=Hello%20KEDEJ%20FITS%2C%20I'm%20interested%20in%20the%20Brocade%20Agbada%20(Native)%20priced%20at%20%E2%82%A6185%2C000.%0A%0AI'd%20like%20to%20discuss%20availability%20and%20customisation.
+                  - text: NEGOTIATE ON WHATSAPP
+                  - generic [ref=f5e197]: about Brocade Agbada (opens WhatsApp)
+            - listitem [ref=f5e198]:
+              - article [ref=f5e199]:
+                - link [aria-hidden] [ref=f5e200] [cursor=pointer]:
+                  - /url: /collections/suits/charcoal-three-piece
+                - generic [ref=f5e203]:
+                  - generic [ref=f5e204]:
+                    - paragraph [ref=f5e205]: SUITS
+                    - heading [level=3] [ref=f5e206]:
+                      - link "Charcoal Three-Piece" [ref=f5e207] [cursor=pointer]:
+                        - /url: /collections/suits/charcoal-three-piece
+                    - paragraph [ref=f5e208]: ₦260,000
+                  - button "Save Charcoal Three-Piece" [ref=f5e209]
+                - link "NEGOTIATE ON WHATSAPP about Charcoal Three-Piece (opens WhatsApp)" [ref=f5e212] [cursor=pointer]:
+                  - /url: https://wa.me/2348052463881?text=Hello%20KEDEJ%20FITS%2C%20I'm%20interested%20in%20the%20Charcoal%20Three-Piece%20(Suits)%20priced%20at%20%E2%82%A6260%2C000.%0A%0AI'd%20like%20to%20discuss%20availability%20and%20customisation.
+                  - text: NEGOTIATE ON WHATSAPP
+                  - generic [ref=f5e215]: about Charcoal Three-Piece (opens WhatsApp)
+            - listitem [ref=f5e216]:
+              - article [ref=f5e217]:
+                - link [aria-hidden] [ref=f5e218] [cursor=pointer]:
+                  - /url: /collections/senator/classic-senator
+                - generic [ref=f5e221]:
+                  - generic [ref=f5e222]:
+                    - paragraph [ref=f5e223]: SENATOR
+                    - heading [level=3] [ref=f5e224]:
+                      - link "Classic Senator" [ref=f5e225] [cursor=pointer]:
+                        - /url: /collections/senator/classic-senator
+                    - paragraph [ref=f5e226]: ₦110,000
+                  - button "Save Classic Senator" [ref=f5e227]
+                - link "NEGOTIATE ON WHATSAPP about Classic Senator (opens WhatsApp)" [ref=f5e230] [cursor=pointer]:
+                  - /url: https://wa.me/2348052463881?text=Hello%20KEDEJ%20FITS%2C%20I'm%20interested%20in%20the%20Classic%20Senator%20(Senator)%20priced%20at%20%E2%82%A6110%2C000.%0A%0AI'd%20like%20to%20discuss%20availability%20and%20customisation.
+                  - text: NEGOTIATE ON WHATSAPP
+                  - generic [ref=f5e233]: about Classic Senator (opens WhatsApp)
+          - link "VIEW ALL PIECES" [ref=f5e235] [cursor=pointer]:
+            - /url: /collections
+    - region [ref=f5e238]:
+      - generic [ref=f5e240]:
+        - generic [ref=f5e241]:
+          - paragraph [ref=f5e242]: TESTIMONIALS
+          - heading "What Our Clients Say." [level=2] [ref=f5e243]
+        - paragraph [ref=f5e245]: Real clients. Real moments. Every piece made by hand, worn the way it was meant to be.
+      - list "Client testimonials" [ref=f5e246]:
+        - listitem [ref=f5e247]:
+          - article [ref=f5e248]:
+            - generic [ref=f5e249]:
+              - button "View Adewole's testimonial" [ref=f5e250]:
+                - img "Adewole, photographed by the client" [ref=f5e252]
+                - generic [ref=f5e253]: 1 PHOTO + VIDEO
+              - generic:
+                - paragraph: LOVE THIS LOOK?
+                - paragraph:
+                  - generic: We can make it for you.
+                - generic:
+                  - link "ASK ABOUT THIS LOOK — ask about Adewole’s look (opens WhatsApp)":
+                    - /url: https://wa.me/2348052463881?text=Hello%20KEDEJ%20FITS%2C%20I%20saw%20Adewole's%20look%20in%20your%20client%20testimonials%20and%20I'd%20like%20something%20like%20it.%0ACould%20we%20talk%20about%20price%2C%20fabric%20and%20fitting%3F
+                    - text: ASK ABOUT THIS LOOK
+                    - generic: — ask about Adewole’s look (opens WhatsApp)
+            - paragraph [ref=f5e254]: ADEWOLE · LAGOS
+            - blockquote [ref=f5e255]: “wanted a timeless look for my big day and Kaydej delivered beyond expectations..”
+            - button "VIEW STORY" [ref=f5e257]
+        - listitem [ref=f5e260]:
+          - article [ref=f5e261]:
+            - generic [ref=f5e262]:
+              - button "View Villager's testimonial" [ref=f5e263]:
+                - img "Villager, photographed by the client" [ref=f5e265]
+              - generic:
+                - paragraph: SHOP THIS LOOK
+                - paragraph:
+                  - generic: Charcoal Three-Piece
+                  - generic: ₦260,000
+                - generic:
+                  - link "VIEW":
+                    - /url: /collections/suits/charcoal-three-piece
+                  - link "ASK ABOUT THIS LOOK about Charcoal Three-Piece (opens WhatsApp)":
+                    - /url: https://wa.me/2348052463881?text=Hello%20KEDEJ%20FITS%2C%20I%20saw%20the%20Charcoal%20Three-Piece%20worn%20by%20Villager%20on%20your%20site%20and%20I'd%20like%20this%20look.%0AI'd%20like%20to%20know%20more%20about%20price%2C%20availability%20and%20fitting.
+                    - text: ASK ABOUT THIS LOOK
+                    - generic: about Charcoal Three-Piece (opens WhatsApp)
+            - paragraph [ref=f5e266]: VILLAGER · LAGOS
+            - blockquote [ref=f5e267]: “Shop the look”
+            - generic [ref=f5e268]:
+              - button "VIEW STORY" [ref=f5e269]
+              - link "Wearing the Charcoal Three-Piece" [ref=f5e272] [cursor=pointer]:
+                - /url: /collections/suits/charcoal-three-piece
+        - listitem [ref=f5e273]:
+          - article [ref=f5e274]:
+            - generic [ref=f5e275]:
+              - button "View Daniel's testimonial" [ref=f5e276]:
+                - img "Daniel, photographed by the client" [ref=f5e278]
+                - generic [ref=f5e279]: 02 PHOTOS
+              - generic:
+                - paragraph: LOVE THIS LOOK?
+                - paragraph:
+                  - generic: We can make it for you.
+                - generic:
+                  - link "ASK ABOUT THIS LOOK — ask about Daniel’s look (opens WhatsApp)":
+                    - /url: https://wa.me/2348052463881?text=Hello%20KEDEJ%20FITS%2C%20I%20saw%20Daniel's%20look%20in%20your%20client%20testimonials%20and%20I'd%20like%20something%20like%20it.%0ACould%20we%20talk%20about%20price%2C%20fabric%20and%20fitting%3F
+                    - text: ASK ABOUT THIS LOOK
+                    - generic: — ask about Daniel’s look (opens WhatsApp)
+            - paragraph [ref=f5e280]: DANIEL · SAN FRANCISCO
+            - blockquote [ref=f5e281]: “It was the bestssssss sssss”
+            - button "VIEW STORY" [ref=f5e283]
+      - link "VIEW ALL TESTIMONIALS" [ref=f5e287] [cursor=pointer]:
+        - /url: /testimonials
+      - generic [ref=f5e291]:
+        - paragraph [ref=f5e292]: Worn KEDEJ FITS? Tell us about your experience.
+        - button "LEAVE A TESTIMONIAL" [ref=f5e293]
+    - generic [ref=f5e297]:
+      - generic [ref=f5e298]:
+        - paragraph [ref=f5e299]: BESPOKE
+        - heading "A Personal Approach." [level=2] [ref=f5e300]
+        - paragraph [ref=f5e301]: Your style. Your fit. Your story. Book a fitting or speak with our team to create something exceptional.
+      - link "BOOK A FITTING" [ref=f5e302] [cursor=pointer]:
+        - /url: /bespoke
+    - generic [ref=f5e307]:
+      - paragraph [ref=f5e308]: LET’S MAKE IT
+      - heading "Ready to Make It Yours?" [level=2] [ref=f5e309]
+      - paragraph [ref=f5e310]: Start a conversation with our team on WhatsApp — tell us the style, the fabric, the fit, and we’ll take it from there.
+      - link "CHAT ON WHATSAPP" [ref=f5e311] [cursor=pointer]:
+        - /url: https://wa.me/2348052463881?text=Hello%20KEDEJ%20FITS%2C%20I'd%20like%20to%20talk%20about%20a%20piece.
+    - contentinfo [ref=f5e314]:
+      - generic [ref=f5e315]:
+        - generic [ref=f5e316]:
+          - generic [ref=f5e317]: KEDEJ FITS
+          - generic [ref=f5e318]: BESPOKE MENSWEAR
+        - navigation "Footer" [ref=f5e319]:
+          - list [ref=f5e320]:
+            - listitem [ref=f5e321]:
+              - link "Collections" [ref=f5e322] [cursor=pointer]:
+                - /url: /collections
+            - listitem [ref=f5e323]:
+              - link "Our Craft" [ref=f5e324] [cursor=pointer]:
+                - /url: /#craft
+            - listitem [ref=f5e325]:
+              - link "Testimonials" [ref=f5e326] [cursor=pointer]:
+                - /url: /testimonials
+            - listitem [ref=f5e327]:
+              - link "About" [ref=f5e328] [cursor=pointer]:
+                - /url: /about
+            - listitem [ref=f5e329]:
+              - link "Contact" [ref=f5e330] [cursor=pointer]:
+                - /url: /contact
+        - generic [ref=f5e331]:
+          - link "WHATSAPP" [ref=f5e332] [cursor=pointer]:
+            - /url: https://wa.me/2348052463881?text=Hello%20KEDEJ%20FITS
+          - link "INSTAGRAM" [ref=f5e333] [cursor=pointer]:
+            - /url: https://instagram.com/kedejfits
+      - generic [ref=f5e334]:
+        - paragraph [ref=f5e335]: LAGOS, NIGERIA
+        - paragraph [ref=f5e336]: © 2026 KEDEJ FITS. All rights reserved.
+  - button "Open Next.js Dev Tools" [ref=f5e342] [cursor=pointer]

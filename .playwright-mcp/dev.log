@@ -1,0 +1,49 @@
+
+> kenny@0.1.0 dev C:\Users\FLINCAP\Desktop\code\kenny
+> next dev "--port" "3100"
+
+▲ Next.js 16.3.5 (Turbopack)
+- Local:         http://localhost:3100
+- Network:       http://192.168.137.1:3100
+- Environments: .env.local
+✓ Ready in 12.1s
+✓ Running next.config.ts took 624ms
+
+ GET / 200 in 8.7s (next.js: 4.4s, application-code: 4.3s)
+[browser] Image with src "/images/hero/hero-background.png" has "fill" prop and "sizes" prop of "100vw", but image is not rendered at full viewport width. Please adjust "sizes" to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
+[browser] Image with src "/images/hero/model-agbada-sitting.png" was detected as the Largest Contentful Paint (LCP). Please add the `loading="eager"` property if this image is above the fold.
+Read more: https://nextjs.org/docs/app/api-reference/components/image#loading
+ GET /icon?943c23447ada916f 200 in 4.4s (next.js: 1897ms, application-code: 2.5s)
+ GET / 200 in 743ms (next.js: 97ms, application-code: 646ms)
+✓ Compiled in 1727ms
+✓ Compiled in 758ms
+ GET / 200 in 200ms (next.js: 38ms, application-code: 162ms)
+ GET / 200 in 465ms (next.js: 19ms, application-code: 445ms)
+ GET / 200 in 267ms (next.js: 17ms, application-code: 250ms)
+ GET / 200 in 213ms (next.js: 22ms, application-code: 191ms)
+✓ Compiled in 451ms
+ GET / 200 in 169ms (next.js: 22ms, application-code: 147ms)
+ GET /collections 200 in 1185ms (next.js: 91ms, application-code: 1095ms)
+ GET /testimonials 200 in 1018ms (next.js: 100ms, application-code: 917ms)
+ GET / 200 in 1046ms (next.js: 13ms, application-code: 1033ms)
+[browser] Image with src "/images/hero/model-agbada-sitting.png" was detected as the Largest Contentful Paint (LCP). Please add the `loading="eager"` property if this image is above the fold.
+Read more: https://nextjs.org/docs/app/api-reference/components/image#loading
+[browser] Image with src "/images/hero/hero-background.png" has "fill" prop and "sizes" prop of "100vw", but image is not rendered at full viewport width. Please adjust "sizes" to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
+ GET / 200 in 1177ms (next.js: 59ms, application-code: 1118ms)
+[browser] Image with src "/images/hero/hero-background.png" has "fill" prop and "sizes" prop of "100vw", but image is not rendered at full viewport width. Please adjust "sizes" to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
+✓ Compiled in 316ms
+ GET / 200 in 206ms (next.js: 46ms, application-code: 160ms)
+ GET / 200 in 1203ms (next.js: 11ms, application-code: 1192ms)
+[browser] Image with src "/images/hero/hero-background.png" has "fill" prop and "sizes" prop of "100vw", but image is not rendered at full viewport width. Please adjust "sizes" to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
+ GET /collections 200 in 1631ms (next.js: 97ms, application-code: 1535ms)
+ GET /collections/native 200 in 8.1s (next.js: 430ms, generate-params: 6.1s, application-code: 1596ms)
+ GET /collections/native/brocade-agbada 200 in 14.1s (next.js: 875ms, generate-params: 11.6s, application-code: 1631ms)
+ GET /testimonials 200 in 1392ms (next.js: 50ms, application-code: 1342ms)
+ GET /bespoke 200 in 1343ms (next.js: 211ms, application-code: 1133ms)
+ GET /about 200 in 1119ms (next.js: 383ms, application-code: 736ms)
+ GET /contact 200 in 1059ms (next.js: 379ms, application-code: 680ms)
+ GET / 200 in 1042ms (next.js: 43ms, application-code: 999ms)
+ GET /icon?943c23447ada916f 200 in 182ms (next.js: 15ms, application-code: 167ms)
+[browser] Image with src "/images/hero/hero-background.png" has "fill" prop and "sizes" prop of "100vw", but image is not rendered at full viewport width. Please adjust "sizes" to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
+ GET / 200 in 1720ms (next.js: 21ms, application-code: 1699ms)
+[browser] Image with src "/images/hero/hero-background.png" has "fill" prop and "sizes" prop of "100vw", but image is not rendered at full viewport width. Please adjust "sizes" to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes

@@ -102,7 +102,7 @@ export function CollectionCraftSection({
 
       {/* ---------------- Mobile: category → title → visual → stages → CTA */}
       <div className="px-6 pt-24 pb-9 sm:px-10 md:hidden">
-        <p className="text-[10px] tracking-[0.34em] text-ivory/65">OUR CRAFT</p>
+        <p className="text-[11px] tracking-[0.34em] text-ivory/65">OUR CRAFT</p>
         <h2 className="mt-5 font-display text-[clamp(2.75rem,12.5vw,3.75rem)] leading-[0.95] tracking-[-0.01em]">
           From Fabric
           <br />
@@ -115,7 +115,7 @@ export function CollectionCraftSection({
 
       <div className="flex items-end justify-between px-6 pb-5 sm:px-10 md:hidden">
         <div key={current.id} className="craft-swap">
-          <p className="text-[10px] tracking-[0.3em] text-ivory/55 tabular-nums">
+          <p className="text-[11px] tracking-[0.3em] text-ivory/55 tabular-nums">
             <span className="text-ivory">{pad(active + 1)}</span> / {pad(count)}
           </p>
           <h3 className="mt-2 font-display text-[2.1rem] leading-none tracking-[0.06em] uppercase">
@@ -181,7 +181,7 @@ export function CollectionCraftSection({
 
         <a
           href="#collections"
-          className="pointer-events-auto absolute bottom-[6vh] left-[5vw] flex flex-col gap-4 text-[10px] leading-[2.3] tracking-[0.34em] text-ivory/65 transition-colors hover:text-ivory [@media(max-height:820px)]:hidden"
+          className="pointer-events-auto absolute bottom-[6vh] left-[5vw] flex flex-col gap-4 text-[11px] leading-[2.3] tracking-[0.34em] text-ivory/65 transition-colors hover:text-ivory [@media(max-height:820px)]:hidden"
         >
           <span>
             SCROLL
@@ -286,7 +286,7 @@ function StageList({
               type="button"
               onClick={() => onSelect(i)}
               aria-current={isActive ? "step" : undefined}
-              className="group flex items-center gap-5 text-left text-[13px] tracking-[0.02em] focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ivory"
+              className="group hit-area flex items-center gap-5 text-left text-[13px] tracking-[0.02em] focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ivory"
             >
               <span
                 className={`relative size-2.25 rounded-full transition-colors duration-500 ${
@@ -365,7 +365,7 @@ function ExploreLink({ collection }: { collection: CraftCollection }) {
     <Link
       key={collection.id}
       href={collection.href}
-      className="craft-swap group inline-flex shrink-0 items-center gap-4 border-b border-ivory/30 pb-2.5 text-[11px] tracking-[0.3em] text-ivory uppercase transition-colors hover:border-ivory"
+      className="craft-swap group hit-area inline-flex shrink-0 items-center gap-4 border-b border-ivory/30 pb-2.5 text-[11px] tracking-[0.3em] text-ivory uppercase transition-colors hover:border-ivory"
     >
       {collection.cta}
       <ArrowRight

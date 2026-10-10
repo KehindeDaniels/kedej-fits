@@ -51,7 +51,7 @@ export function Testimonials({
     <button
       type="button"
       onClick={() => setSharing(true)}
-      className={`group min-h-12 items-center justify-center gap-4 border border-ink/30 px-7 text-[10px] tracking-[0.28em] transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-ivory focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ink ${className}`}
+      className={`group min-h-12 items-center justify-center gap-4 border border-ink/30 px-7 text-[11px] tracking-[0.28em] transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-ivory focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ink ${className}`}
     >
       LEAVE A TESTIMONIAL
       <ArrowRight
@@ -64,7 +64,7 @@ export function Testimonials({
   const viewAll = (className: string) => (
     <Link
       href="/testimonials"
-      className={`group items-center gap-4 text-[10px] tracking-[0.3em] transition-opacity hover:opacity-70 ${className}`}
+      className={`group hit-area items-center gap-4 text-[11px] tracking-[0.3em] transition-opacity hover:opacity-70 ${className}`}
     >
       VIEW ALL TESTIMONIALS
       <ArrowRight
@@ -84,7 +84,7 @@ export function Testimonials({
       <div className="mx-auto max-w-[1600px] px-6 sm:px-10 xl:px-16">
         {isPage ? (
           <div className="flex flex-wrap items-center justify-between gap-6 border-b border-ink/10 pb-6">
-            <p className="text-[10px] tracking-[0.3em] text-ink/70 tabular-nums">
+            <p className="text-[11px] tracking-[0.3em] text-ink/70 tabular-nums">
               {pad(stories.length)} {stories.length === 1 ? "TESTIMONIAL" : "TESTIMONIALS"}
             </p>
             {shareButton("hidden sm:inline-flex")}
@@ -92,7 +92,7 @@ export function Testimonials({
         ) : (
           <div className="lg:grid lg:grid-cols-12 lg:items-end lg:gap-x-6">
             <div className="lg:col-span-7">
-              <p className="text-[10px] tracking-[0.34em] text-ink/55">TESTIMONIALS</p>
+              <p className="text-[11px] tracking-[0.34em] text-ink/60">TESTIMONIALS</p>
               <h2
                 id="testimonials-heading"
                 className="mt-5 font-display text-[clamp(2.75rem,11vw,3.75rem)] leading-[0.95] tracking-[-0.01em] md:text-[clamp(3.75rem,6.4vw,6rem)]"
@@ -154,7 +154,7 @@ export function Testimonials({
         <div className="flex flex-col items-start gap-6 border-t border-ink/15 pt-10 md:flex-row md:items-center md:justify-between">
           <p className="font-display text-[1.6rem] leading-tight md:text-[2rem]">
             Worn KEDEJ FITS?{" "}
-            <span className="text-ink/55">Tell us about your experience.</span>
+            <span className="text-ink/60">Tell us about your experience.</span>
           </p>
           {shareButton("flex w-full shrink-0 md:inline-flex md:w-auto")}
         </div>

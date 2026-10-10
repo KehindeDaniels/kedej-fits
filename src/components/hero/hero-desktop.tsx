@@ -32,7 +32,7 @@ export function HeroDesktop() {
 
       {/* Right column — spans 22.5% to 92% of height, matching the measured comp */}
       <div className="absolute top-[22.5%] right-6 bottom-[8%] z-20 hidden flex-col justify-between text-ivory md:right-10 md:flex">
-        <span className="text-right text-[10px] leading-relaxed tracking-[0.3em]">
+        <span className="text-right text-[11px] leading-relaxed tracking-[0.3em]">
           TRADITION
           <br />
           TAILORED
@@ -50,7 +50,7 @@ export function HeroDesktop() {
             </li>
           ))}
         </ol>
-        <span className="border-t border-ivory/30 pt-6 text-right text-[10px] leading-relaxed tracking-[0.3em]">
+        <span className="border-t border-ivory/30 pt-6 text-right text-[11px] leading-relaxed tracking-[0.3em]">
           MORE THAN
           <br />
           CLOTHES
@@ -89,7 +89,7 @@ export function HeroDesktop() {
         </Link>
 
         <div className="mt-10 flex flex-col items-start gap-3">
-          <span className="text-[10px] tracking-[0.3em] text-ink/60">
+          <span className="text-[11px] tracking-[0.3em] text-ink/60">
             SCROLL TO EXPLORE
           </span>
           <span className="flex size-9 items-center justify-center rounded-full border border-ink/30">

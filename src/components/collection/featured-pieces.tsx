@@ -30,7 +30,7 @@ export function FeaturedPieces({ products }: { products: ProductWithCollection[]
   const viewAll = (
     <Link
       href="/collections"
-      className="group inline-flex items-center gap-4 text-[10px] tracking-[0.3em] text-ivory transition-opacity hover:opacity-70"
+      className="group hit-area inline-flex items-center gap-4 text-[11px] tracking-[0.3em] text-ivory transition-opacity hover:opacity-70"
     >
       VIEW ALL PIECES
       <ArrowRight
@@ -48,7 +48,7 @@ export function FeaturedPieces({ products }: { products: ProductWithCollection[]
     >
       <div className="mx-auto max-w-[1600px] lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start xl:grid-cols-[minmax(0,30rem)_minmax(0,1fr)]">
         <div className="px-6 sm:px-10 lg:pt-20 lg:pr-0 xl:pt-24 xl:pl-16">
-          <p className="text-[10px] tracking-[0.34em] text-ivory/60">
+          <p className="text-[11px] tracking-[0.34em] text-ivory/60">
             FEATURED PIECES
           </p>
           <h2
@@ -131,13 +131,13 @@ function ProductCard({ product }: { product: ProductWithCollection }) {
 
       <div className="mt-5 flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[9px] tracking-[0.3em] text-ivory/45">
+          <p className="text-[11px] tracking-[0.3em] text-ivory/60">
             {product.collection.name.toUpperCase()}
           </p>
           <h3 className="mt-2 font-display text-[1.35rem] leading-tight">
             <Link
               href={href}
-              className="transition-opacity hover:opacity-75 focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ivory"
+              className="hit-area transition-opacity hover:opacity-75 focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ivory"
             >
               {product.name}
             </Link>
@@ -152,7 +152,7 @@ function ProductCard({ product }: { product: ProductWithCollection }) {
       {product.whatsappEnabled && (
         <ProductWhatsAppLink
           product={product}
-          className="mt-5 flex min-h-12 items-center justify-center gap-2.5 border border-ivory/30 px-3 text-[10px] tracking-[0.2em] whitespace-nowrap transition-colors duration-300 hover:border-ivory hover:bg-ivory hover:text-ink focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ivory"
+          className="mt-5 flex min-h-12 items-center justify-center gap-2.5 border border-ivory/30 px-3 text-[11px] tracking-[0.2em] whitespace-nowrap transition-colors duration-300 hover:border-ivory hover:bg-ivory hover:text-ink focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ivory"
         >
           {cta}
           <WhatsAppGlyph className="size-4 text-[#25D366]" />

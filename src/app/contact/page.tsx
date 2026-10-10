@@ -81,9 +81,9 @@ export default async function ContactPage() {
             const Icon = row.icon;
             const content = (
               <span className="flex items-center gap-4 py-6">
-                <Icon className="size-5 text-ink/50" strokeWidth={1.5} />
+                <Icon className="size-5 text-ink/60" strokeWidth={1.5} />
                 <span>
-                  <dt className="text-xs tracking-[0.2em] text-ink/50">
+                  <dt className="text-xs tracking-[0.2em] text-ink/60">
                     {row.label.toUpperCase()}
                   </dt>
                   <dd className="mt-1 text-lg">{row.value}</dd>

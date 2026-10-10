@@ -1,0 +1,9 @@
+[    1269ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[    1318ms] [LOG] [HMR] connected @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[    1554ms] [WARNING] Image with src "/images/hero/model-agbada-sitting.png" was detected as the Largest Contentful Paint (LCP). Please add the `loading="eager"` property if this image is above the fold.
+Read more: https://nextjs.org/docs/app/api-reference/components/image#loading @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[    1850ms] [WARNING] Image with src "/images/hero/hero-background.png" has "fill" prop and "sizes" prop of "100vw", but image is not rendered at full viewport width. Please adjust "sizes" to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[    6154ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[    6619ms] [LOG] [Fast Refresh] done in 570ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[   11704ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776
+[   11769ms] [LOG] [Fast Refresh] done in 168ms @ http://localhost:3100/_next/static/chunks/0qqz_next_dist_0jtsec6._.js:776

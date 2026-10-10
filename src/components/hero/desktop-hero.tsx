@@ -158,7 +158,7 @@ export function DesktopHero() {
         <span
           className="
             text-right
-            text-[10px]
+            text-[11px]
             leading-[2.15]
             tracking-[0.32em]
           "
@@ -200,7 +200,7 @@ export function DesktopHero() {
             border-ivory/30
             pt-6
             text-right
-            text-[10px]
+            text-[11px]
             leading-[2.15]
             tracking-[0.32em]
           "
@@ -231,7 +231,7 @@ export function DesktopHero() {
             flex
             items-center
             gap-3
-            text-[10px]
+            text-[11px]
             tracking-[0.3em]
             text-ink/70
             sm:text-xs
@@ -267,7 +267,7 @@ export function DesktopHero() {
           data-hero="reveal"
           className="
             mt-[3vh]
-            text-[10px]
+            text-[11px]
             tracking-[0.3em]
             text-ink/80
             sm:text-xs
@@ -303,7 +303,7 @@ export function DesktopHero() {
             bg-ink
             px-7
             py-4
-            text-[10px]
+            text-[11px]
             tracking-[0.23em]
             text-ivory
             transition-opacity
@@ -348,10 +348,10 @@ export function DesktopHero() {
         >
           <span
             className="
-              text-[9px]
+              text-[11px]
               tracking-[0.3em]
               text-ink/60
-              sm:text-[10px]
+              sm:text-[11px]
             "
           >
             SCROLL TO EXPLORE
@@ -391,10 +391,10 @@ export function DesktopHero() {
           bottom-[4vh]
           left-[5vw]
           z-30
-          text-[9px]
+          text-[11px]
           tracking-[0.25em]
           text-ink/70
-          sm:text-[10px]
+          sm:text-[11px]
         "
       >
         <span

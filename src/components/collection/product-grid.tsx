@@ -45,10 +45,10 @@ export function ProductGrid({ products }: { products: ProductWithCollection[] })
   return (
     <div>
       <div className="flex items-center justify-between gap-6 border-b border-ink/10 pb-5">
-        <p className="text-[10px] tracking-[0.3em] text-ink/70 tabular-nums">
+        <p className="text-[11px] tracking-[0.3em] text-ink/70 tabular-nums">
           {pad(products.length)} {products.length === 1 ? "PIECE" : "PIECES"}
         </p>
-        <label className="flex items-center gap-3 text-[10px] tracking-[0.3em] text-ink/70">
+        <label className="flex items-center gap-3 text-[11px] tracking-[0.3em] text-ink/70">
           <span className="hidden sm:inline">SORT BY</span>
           <span className="relative">
             <select

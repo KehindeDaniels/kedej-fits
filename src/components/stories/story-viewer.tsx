@@ -174,13 +174,13 @@ function StoryLayout({
 
       {/* ---- Their words, and the piece */}
       <div className="flex flex-1 flex-col px-6 pt-10 pb-12 sm:px-10 md:overflow-y-auto md:px-12 md:pt-24 md:pb-10 xl:px-16">
-        <p className="text-[10px] tracking-[0.34em] text-ivory/55 tabular-nums">
+        <p className="text-[11px] tracking-[0.34em] text-ivory/55 tabular-nums">
           TESTIMONIAL &middot; {pad(position + 1)} / {pad(count)}
         </p>
         <h2 className="mt-5 font-display text-[clamp(2.25rem,4vw,3.25rem)] leading-none">
           {story.name}
         </h2>
-        <p className="mt-3 text-[10px] tracking-[0.3em] text-ivory/60">
+        <p className="mt-3 text-[11px] tracking-[0.3em] text-ivory/60">
           {[story.location, story.occasion].filter(Boolean).join(" · ").toUpperCase()}
         </p>
 
@@ -198,7 +198,7 @@ function StoryLayout({
         <div className="mt-10 border-t border-ivory/15 pt-8">
           {product ? (
             <>
-              <p className="text-[9px] tracking-[0.34em] text-ivory/55">WEARING</p>
+              <p className="text-[11px] tracking-[0.34em] text-ivory/55">WEARING</p>
               <p className="mt-3 flex items-baseline justify-between gap-6">
                 <Link
                   href={productHref(product)}
@@ -210,13 +210,13 @@ function StoryLayout({
                   {formatPrice(product.price)}
                 </span>
               </p>
-              <p className="mt-1 text-[10px] tracking-[0.3em] text-ivory/50">
+              <p className="mt-1 text-[11px] tracking-[0.3em] text-ivory/50">
                 {product.collection.name.toUpperCase()}
               </p>
             </>
           ) : (
             <>
-              <p className="text-[9px] tracking-[0.34em] text-ivory/55">LOVE THIS LOOK?</p>
+              <p className="text-[11px] tracking-[0.34em] text-ivory/55">LOVE THIS LOOK?</p>
               <p className="mt-3 font-display text-[1.6rem] leading-tight">
                 We can make it for you.
               </p>
@@ -230,14 +230,14 @@ function StoryLayout({
           <div className="mt-7 grid gap-3 sm:grid-cols-2">
             <StoryWhatsAppLink
               story={story}
-              className="flex min-h-12 items-center justify-center gap-3 bg-ivory px-5 text-[10px] tracking-[0.24em] text-ink transition-colors duration-300 hover:bg-gold focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ivory"
+              className="flex min-h-12 items-center justify-center gap-3 bg-ivory px-5 text-[11px] tracking-[0.24em] text-ink transition-colors duration-300 hover:bg-gold focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ivory"
             >
               <WhatsAppGlyph className="size-4 text-[#1da851]" />
               I WANT THIS LOOK
             </StoryWhatsAppLink>
             <Link
               href={product ? productHref(product) : "/bespoke"}
-              className="flex min-h-12 items-center justify-center gap-3 border border-ivory/35 px-5 text-[10px] tracking-[0.24em] transition-colors duration-300 hover:border-ivory focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ivory"
+              className="flex min-h-12 items-center justify-center gap-3 border border-ivory/35 px-5 text-[11px] tracking-[0.24em] transition-colors duration-300 hover:border-ivory focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ivory"
             >
               {product ? "VIEW THE PIECE" : "BOOK A FITTING"}
               <ArrowRight className="size-3.5" strokeWidth={1.25} />
@@ -246,7 +246,7 @@ function StoryLayout({
         </div>
 
         {count > 1 && (
-          <div className="mt-auto flex justify-between gap-6 pt-12 text-[10px] tracking-[0.3em] text-ivory/70">
+          <div className="mt-auto flex justify-between gap-6 pt-12 text-[11px] tracking-[0.3em] text-ivory/70">
             <button
               type="button"
               onClick={onPrev}

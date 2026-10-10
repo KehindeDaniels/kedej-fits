@@ -11,16 +11,16 @@ import { ShineSweep } from "@/components/ui/shine-sweep";
  */
 export function BespokeCTA() {
   return (
-    <section className="bg-brown px-6 py-24 text-ivory sm:py-32 md:px-10">
-      <div className="mx-auto flex max-w-7xl flex-col gap-10 md:flex-row md:items-end md:justify-between">
+    <section className="bg-brown py-24 text-ivory sm:py-32">
+      <div className="mx-auto flex max-w-[1600px] px-6 sm:px-10 xl:px-16 flex-col gap-10 md:flex-row md:items-end md:justify-between">
         <div className="max-w-lg">
-          <p className="mb-4 text-xs tracking-[0.3em] text-ivory/60">
+          <p className="mb-4 text-[11px] tracking-[0.3em] text-ivory/60">
             BESPOKE
           </p>
           <h2 className="font-display text-4xl leading-tight sm:text-5xl">
             A Personal Approach.
           </h2>
-          <p className="mt-5 text-sm text-ivory/70">
+          <p className="mt-5 max-w-[34ch] font-display text-[1.1rem] leading-snug md:text-[1.3rem] text-ivory/70">
             Your style. Your fit. Your story. Book a fitting or speak with
             our team to create something exceptional.
           </p>
@@ -28,7 +28,7 @@ export function BespokeCTA() {
 
         <Link
           href="/bespoke"
-          className="group relative flex w-fit items-center gap-3 overflow-hidden border border-ivory/60 px-7 py-4 text-xs tracking-[0.2em] transition-colors hover:border-ivory hover:bg-ivory hover:text-brown"
+          className="group relative flex min-h-12 w-fit items-center gap-3 overflow-hidden border border-ivory/60 px-7 py-4 text-xs tracking-[0.2em] transition-colors hover:border-ivory hover:bg-ivory hover:text-brown"
         >
           <ShineSweep />
           <span className="relative z-10 flex items-center gap-3">

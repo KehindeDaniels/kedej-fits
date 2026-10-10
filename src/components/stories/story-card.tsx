@@ -44,7 +44,7 @@ export function StoryCard({
             className="aspect-[4/5]"
           />
           {story.media.length > 1 && (
-            <span className="absolute top-4 left-4 text-[9px] tracking-[0.3em] text-ivory/85 tabular-nums">
+            <span className="absolute top-4 left-4 bg-ink/70 px-2 py-1 text-[11px] tracking-[0.3em] text-ivory tabular-nums">
               {photoCount > 1 ? `${pad(photoCount)} PHOTOS` : "1 PHOTO"}
               {photoCount < story.media.length && " + VIDEO"}
             </span>
@@ -52,7 +52,7 @@ export function StoryCard({
         </button>
 
         <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden translate-y-2 bg-gradient-to-t from-black/85 via-black/55 to-transparent px-5 pt-16 pb-5 text-ivory opacity-0 transition-[opacity,translate] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-focus-within/card:pointer-events-auto group-focus-within/card:translate-y-0 group-focus-within/card:opacity-100 [@media(hover:hover)]:block [@media(hover:hover)]:group-hover/card:pointer-events-auto [@media(hover:hover)]:group-hover/card:translate-y-0 [@media(hover:hover)]:group-hover/card:opacity-100">
-          <p className="text-[9px] tracking-[0.3em] text-ivory/60">
+          <p className="text-[11px] tracking-[0.3em] text-ivory/60">
             {product ? "SHOP THIS LOOK" : "LOVE THIS LOOK?"}
           </p>
           <p className="mt-2 flex items-baseline justify-between gap-4">
@@ -65,11 +65,11 @@ export function StoryCard({
               </span>
             )}
           </p>
-          <div className="mt-4 flex gap-6 text-[10px] tracking-[0.26em]">
+          <div className="mt-4 flex gap-6 text-[11px] tracking-[0.26em]">
             {product && (
               <Link
                 href={productHref(product)}
-                className="inline-flex items-center gap-2 transition-opacity hover:opacity-70"
+                className="hit-area inline-flex items-center gap-2 transition-opacity hover:opacity-70"
               >
                 VIEW
                 <ArrowRight className="size-3" strokeWidth={1.25} />
@@ -77,7 +77,7 @@ export function StoryCard({
             )}
             <StoryWhatsAppLink
               story={story}
-              className="inline-flex items-center gap-2 transition-opacity hover:opacity-70"
+              className="hit-area inline-flex items-center gap-2 transition-opacity hover:opacity-70"
             >
               ASK ABOUT THIS LOOK
               <ArrowRight className="size-3" strokeWidth={1.25} />
@@ -86,7 +86,7 @@ export function StoryCard({
         </div>
       </div>
 
-      <p className="mt-6 text-[10px] tracking-[0.3em] text-ink/55">
+      <p className="mt-6 text-[11px] tracking-[0.3em] text-ink/60">
         {story.name.toUpperCase()}
         {story.location && <> &middot; {story.location.toUpperCase()}</>}
       </p>
@@ -99,7 +99,7 @@ export function StoryCard({
         <button
           type="button"
           onClick={onOpen}
-          className="group/link inline-flex items-center gap-3 text-[10px] tracking-[0.3em] focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ink"
+          className="group/link hit-area inline-flex items-center gap-3 text-[11px] tracking-[0.3em] focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ink"
         >
           VIEW STORY
           <ArrowRight
@@ -110,7 +110,7 @@ export function StoryCard({
         {product && (
           <Link
             href={productHref(product)}
-            className="font-display text-[0.95rem] text-ink/55 italic transition-colors hover:text-ink"
+            className="hit-area font-display text-[0.95rem] text-ink/60 italic transition-colors hover:text-ink"
           >
             Wearing the {product.name}
           </Link>

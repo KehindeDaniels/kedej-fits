@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, Search } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { NAV_LINKS } from "@/components/layout/nav-links";
 import { useHeroEntrance } from "@/hooks/use-hero-entrance";
@@ -216,9 +216,9 @@ export function MobileHero() {
             className="
               mt-1.5
               block
-              text-[7px]
+              text-[11px]
               leading-none
-              tracking-[0.38em]
+              tracking-[0.2em]
               text-ivory/80
             "
           >
@@ -237,22 +237,9 @@ export function MobileHero() {
             text-ivory
           "
         >
-          <button
-            type="button"
-            aria-label="Search"
-            className="
-              flex
-              size-9
-              items-center
-              justify-center
-            "
-          >
-            <Search className="size-[25px]" strokeWidth={1.25} />
-          </button>
-
           <MobileMenu
             links={NAV_LINKS}
-            triggerClassName="flex size-9 items-center justify-center"
+            triggerClassName="-mr-1.5 flex size-11 items-center justify-center"
             iconClassName="size-[30px]"
             iconStrokeWidth={1.15}
           />
@@ -284,7 +271,7 @@ export function MobileHero() {
             flex
             items-center
             gap-3
-            text-[10px]
+            text-[11px]
             tracking-[0.32em]
             text-ivory/90
           "
@@ -334,7 +321,7 @@ export function MobileHero() {
           data-hero="reveal"
           className="
             mt-[2.5vh]
-            text-[9px]
+            text-[11px]
             tracking-[0.31em]
             text-ivory/90
           "
@@ -362,7 +349,7 @@ export function MobileHero() {
             border-ivory/75
             bg-black/20
             px-6
-            text-[9px]
+            text-[11px]
             tracking-[0.24em]
             text-ivory
             backdrop-blur-[2px]
@@ -420,9 +407,10 @@ export function MobileHero() {
           data-hero="reveal"
           className="
             w-[30%]
-            text-[8px]
+            text-[11px]
             leading-[2]
-            tracking-[0.27em]
+            tracking-[0.18em]
+            whitespace-nowrap
             text-ivory/85
           "
         >
@@ -457,7 +445,7 @@ export function MobileHero() {
         >
           <span
             className="
-              text-[8px]
+              text-[11px]
               tracking-[0.38em]
               text-ivory/90
             "
@@ -498,7 +486,7 @@ export function MobileHero() {
           className="
             w-[30%]
             text-right
-            text-[8px]
+            text-[11px]
             leading-[2]
             tracking-[0.3em]
             text-ivory/85

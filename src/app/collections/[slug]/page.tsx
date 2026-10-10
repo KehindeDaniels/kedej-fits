@@ -82,7 +82,7 @@ export default async function CollectionDetailPage({
         monogram={collection.name.charAt(0)}
         below={
           products.length > 0 && (
-            <p className="mt-8 text-[10px] tracking-[0.34em] text-ivory/60 tabular-nums lg:hidden">
+            <p className="mt-8 text-[11px] tracking-[0.34em] text-ivory/60 tabular-nums lg:hidden">
               {pad(products.length)} {products.length === 1 ? "PIECE" : "PIECES"}
             </p>
           )
@@ -93,11 +93,11 @@ export default async function CollectionDetailPage({
               <p className="font-display text-5xl leading-none tabular-nums">
                 {pad(products.length)}
               </p>
-              <p className="mt-2 text-[10px] tracking-[0.34em] text-ivory/70">
+              <p className="mt-2 text-[11px] tracking-[0.34em] text-ivory/70">
                 {products.length === 1 ? "PIECE" : "PIECES"}
               </p>
               <span aria-hidden className="mt-6 ml-auto block h-px w-10 bg-ivory/40" />
-              <p className="mt-6 ml-auto max-w-[20ch] text-[9px] leading-[1.9] tracking-[0.3em] text-ivory/55">
+              <p className="mt-6 ml-auto max-w-[20ch] text-[11px] leading-[1.9] tracking-[0.3em] text-ivory/55">
                 MADE TO ORDER, CUT TO YOUR MEASURE
               </p>
             </div>
@@ -112,7 +112,7 @@ export default async function CollectionDetailPage({
           <ProductGrid products={products} />
         ) : (
           <div className="mx-auto max-w-xl py-16 text-center md:py-24">
-            <p className="text-[10px] tracking-[0.34em] text-ink/55">IN THE ATELIER</p>
+            <p className="text-[11px] tracking-[0.34em] text-ink/60">IN THE ATELIER</p>
             <h2 className="mt-5 font-display text-4xl leading-tight md:text-5xl">
               New {collection.name} pieces are being finished.
             </h2>
@@ -124,7 +124,7 @@ export default async function CollectionDetailPage({
               href={buildWhatsAppUrl(enquiry, whatsappNumber)}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-9 inline-flex min-h-12 items-center justify-center gap-3 bg-ink px-7 text-[10px] tracking-[0.24em] text-ivory transition-colors duration-300 hover:bg-brown focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ink"
+              className="mt-9 inline-flex min-h-12 items-center justify-center gap-3 bg-ink px-7 text-[11px] tracking-[0.24em] text-ivory transition-colors duration-300 hover:bg-brown focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ink"
             >
               <WhatsAppGlyph className="size-4 text-[#25D366]" />
               DESCRIBE IT ON WHATSAPP

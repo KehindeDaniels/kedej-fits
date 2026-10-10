@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Search } from "lucide-react";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { NAV_LINKS } from "@/components/layout/nav-links";
 
@@ -43,7 +42,7 @@ export function Navigation({ overPhoto = false }: NavigationProps) {
           <span className="font-display text-[1.7rem] leading-none tracking-[0.14em] md:text-3xl md:tracking-[0.18em]">
             KEDEJ FITS
           </span>
-          <span className="mt-1.5 text-[7px] tracking-[0.38em] text-white/80 md:mt-1 md:text-[10px] md:tracking-[0.35em] md:text-white/70">
+          <span className="mt-1.5 text-[11px] tracking-[0.2em] text-white/80 md:mt-1 md:tracking-[0.35em] md:text-white/70">
             BESPOKE MENSWEAR
           </span>
         </Link>
@@ -51,7 +50,7 @@ export function Navigation({ overPhoto = false }: NavigationProps) {
         <ul className="hidden items-center justify-center gap-8 font-display text-[15px] whitespace-nowrap xl:flex 2xl:gap-10">
           {NAV_LINKS.map((link) => (
             <li key={link.href}>
-              <Link href={link.href} className="transition-opacity hover:opacity-60">
+              <Link href={link.href} className="hit-area transition-opacity hover:opacity-60">
                 {link.label}
               </Link>
             </li>
@@ -59,22 +58,15 @@ export function Navigation({ overPhoto = false }: NavigationProps) {
         </ul>
 
         <div className="flex items-center gap-[6vw] pt-0.5 justify-self-end md:gap-5 md:pt-0">
-          <button
-            type="button"
-            aria-label="Search"
-            className="flex size-9 items-center justify-center transition-opacity hover:opacity-70"
-          >
-            <Search className="size-[25px] md:size-4.5" strokeWidth={1.25} />
-          </button>
           <Link
             href="/bespoke"
-            className="hidden items-center border border-white/70 px-5 py-2.5 text-xs tracking-[0.2em] whitespace-nowrap transition-colors hover:border-white hover:bg-white/10 md:flex"
+            className="hidden min-h-11 items-center border border-white/70 px-5 py-2.5 text-xs tracking-[0.2em] whitespace-nowrap transition-colors hover:border-white hover:bg-white/10 md:flex"
           >
             BOOK A FITTING
           </Link>
           <MobileMenu
             links={NAV_LINKS}
-            triggerClassName="flex size-9 items-center justify-center xl:hidden"
+            triggerClassName="-mr-1.5 flex size-11 items-center justify-center xl:hidden"
             iconClassName="size-[30px] md:size-6"
             iconStrokeWidth={1.15}
           />

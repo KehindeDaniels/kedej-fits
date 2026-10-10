@@ -29,7 +29,7 @@ export function CollectionCard({
       <p className="mt-3 max-w-[24ch] font-display text-[1.05rem] leading-snug text-ink/60">
         {collection.tagline}
       </p>
-      <span className="mt-5 inline-flex items-center gap-3 text-[10px] tracking-[0.3em] text-ink">
+      <span className="mt-5 inline-flex items-center gap-3 text-[11px] tracking-[0.3em] text-ink">
         EXPLORE
         <ArrowRight
           className="size-3.5 transition-transform duration-300 group-hover:translate-x-1"

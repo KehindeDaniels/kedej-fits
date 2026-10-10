@@ -15,7 +15,7 @@ export function Breadcrumbs({
   tone?: "dark-text" | "on-photo";
   className?: string;
 }) {
-  const muted = tone === "on-photo" ? "text-ivory/60" : "text-ink/55";
+  const muted = tone === "on-photo" ? "text-ivory/60" : "text-ink/60";
   const hover = tone === "on-photo" ? "hover:text-ivory" : "hover:text-ink";
   const current = tone === "on-photo" ? "text-ivory" : "text-ink";
 

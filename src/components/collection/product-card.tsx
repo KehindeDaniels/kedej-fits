@@ -7,7 +7,7 @@ import { formatPrice, heroMedia, productHref } from "@/lib/data/catalogue-utils"
 import type { ProductWithCollection } from "@/types/catalogue";
 
 const ACTION =
-  "flex min-h-11 items-center justify-center gap-2.5 px-3 text-[10px] tracking-[0.22em] whitespace-nowrap transition-colors duration-300 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-ink";
+  "flex min-h-11 items-center justify-center gap-2.5 px-3 text-[11px] tracking-[0.22em] whitespace-nowrap transition-colors duration-300 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 /**
  * Collection-page product card. Two intents, two actions: View details for
@@ -47,7 +47,7 @@ export function ProductCard({
       <h3 className="mt-5 font-display text-[1.35rem] leading-tight">
         <Link
           href={href}
-          className="transition-opacity hover:opacity-70 focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ink"
+          className="hit-area transition-opacity hover:opacity-70 focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ink"
         >
           {product.name}
         </Link>

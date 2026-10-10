@@ -36,7 +36,7 @@ export async function CreateLookCTA({
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0c0a08] via-[#0c0a08]/80 to-transparent" />
 
       <div className="mx-auto max-w-[1600px] px-6 py-24 sm:px-10 md:py-32 xl:px-16">
-        <p className="text-[10px] tracking-[0.34em] text-ivory/65">
+        <p className="text-[11px] tracking-[0.34em] text-ivory/65">
           A BESPOKE EXPERIENCE
         </p>
         <h2 className="mt-5 font-display text-[clamp(2.6rem,10vw,3.5rem)] leading-[0.98] tracking-[-0.01em] md:text-[clamp(3.25rem,5vw,4.75rem)]">
@@ -52,7 +52,7 @@ export async function CreateLookCTA({
         <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:gap-4">
           <Link
             href="/bespoke"
-            className="group inline-flex min-h-13 items-center justify-center gap-3 bg-gold px-8 text-[10px] tracking-[0.28em] text-ink transition-colors duration-300 hover:bg-[#c29f68] focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-gold"
+            className="group inline-flex min-h-13 items-center justify-center gap-3 bg-gold px-8 text-[11px] tracking-[0.28em] text-ink transition-colors duration-300 hover:bg-[#c29f68] focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-gold"
           >
             BOOK A FITTING
             <ArrowRight
@@ -64,7 +64,7 @@ export async function CreateLookCTA({
             href={buildWhatsAppUrl(message, whatsappNumber)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-13 items-center justify-center gap-3 border border-ivory/40 px-8 text-[10px] tracking-[0.28em] transition-colors duration-300 hover:border-ivory hover:bg-ivory hover:text-ink focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ivory"
+            className="inline-flex min-h-13 items-center justify-center gap-3 border border-ivory/40 px-8 text-[11px] tracking-[0.28em] transition-colors duration-300 hover:border-ivory hover:bg-ivory hover:text-ink focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ivory"
           >
             <WhatsAppGlyph className="size-4" />
             CHAT ON WHATSAPP

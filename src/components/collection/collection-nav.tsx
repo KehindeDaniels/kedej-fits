@@ -48,7 +48,7 @@ export function CollectionNav({
                 className={`relative block py-5 text-[13px] tracking-[0.04em] whitespace-nowrap transition-colors after:absolute after:inset-x-0 after:bottom-3.5 after:h-px after:origin-left after:bg-gold after:transition-transform after:duration-300 focus-visible:outline-1 focus-visible:outline-offset-[-4px] focus-visible:outline-ink md:py-6 md:after:bottom-4.5 ${
                   current
                     ? "text-ink after:scale-x-100"
-                    : "text-ink/55 after:scale-x-0 hover:text-ink hover:after:scale-x-100"
+                    : "text-ink/60 after:scale-x-0 hover:text-ink hover:after:scale-x-100"
                 }`}
               >
                 {item.name}
