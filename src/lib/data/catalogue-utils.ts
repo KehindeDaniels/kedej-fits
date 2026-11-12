@@ -1,3 +1,4 @@
+import { offersService } from "@/lib/pricing";
 import type { Collection, Product, ProductMedia, ProductWithCollection } from "@/types/catalogue";
 
 /* Pure catalogue helpers, safe for client components. */
@@ -12,6 +13,19 @@ export function collectionHref(collection: Pick<Collection, "slug">) {
 
 export function formatPrice(price?: number) {
   return price ? `₦${price.toLocaleString("en-NG")}` : "Price on request";
+}
+
+/** Whether the piece has more than one price (tiers or services) — shown as "From". */
+export function hasPriceChoice(product: Pick<Product, "pricing">) {
+  const p = product.pricing;
+  if (!p) return false;
+  return p.tiers.length > 1 || (offersService(p, "full") && offersService(p, "sewing"));
+}
+
+/** "From ₦60,000" for rate-card pieces with a choice, else the single price. */
+export function formatProductPrice(product: Pick<Product, "price" | "pricing">) {
+  if (!product.price) return formatPrice(undefined);
+  return hasPriceChoice(product) ? `From ${formatPrice(product.price)}` : formatPrice(product.price);
 }
 
 export function heroMedia(product: Pick<Product, "media">): ProductMedia | undefined {

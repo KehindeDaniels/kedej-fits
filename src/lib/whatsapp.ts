@@ -4,6 +4,8 @@
  * useSiteSettings).
  */
 
+import { formatNaira, type Quote } from "@/lib/pricing";
+
 export interface PieceOptions {
   /** Omitted when the piece offers no choice of that kind. */
   fabric?: string;
@@ -18,22 +20,35 @@ export function buildConfiguredEnquiryMessage(piece: {
   name: string;
   collectionName: string;
   price?: number;
+  /** Rate-card pieces: the priced selection, line by line. */
+  quote?: Quote;
+  /** e.g. "Silver · Sewing only" */
+  selection?: string;
   url?: string;
   options: PieceOptions;
 }) {
-  const { options } = piece;
-  const lines = [
-    `Hello KEDEJ FITS, I'm interested in the ${piece.name} (${piece.collectionName}).`,
-    `Price: ${piece.price ? `₦${piece.price.toLocaleString("en-NG")}` : "on request"}`,
-    ``,
-  ];
+  const { options, quote } = piece;
+  const lines = [`Hello KEDEJ FITS, I'd like to order the ${piece.name} (${piece.collectionName}).`];
+  if (piece.selection) lines.push(`Tier: ${piece.selection}`);
+  lines.push(``);
   if (options.fabric) lines.push(`Fabric: ${options.fabric}`);
   if (options.colour) lines.push(`Colour: ${options.colour}`);
   if (options.size) lines.push(`Size: ${options.size}`);
   lines.push(`Quantity: ${options.quantity}`);
+  if (quote) {
+    lines.push(``);
+    for (const line of quote.lines) lines.push(`${line.label}: ${formatNaira(line.amount)}`);
+    lines.push(
+      quote.quantity > 1
+        ? `Total: ${formatNaira(quote.total)} (${quote.quantity} × ${formatNaira(quote.unit)})`
+        : `Total: ${formatNaira(quote.total)}`,
+    );
+  } else {
+    lines.push(`Price: ${piece.price ? formatNaira(piece.price) : "on request"}`);
+  }
   if (options.notes.trim()) lines.push(``, `Notes: ${options.notes.trim()}`);
   if (piece.url) lines.push(``, `Product: ${piece.url}`);
-  lines.push(``, `I'd like to discuss this piece further.`);
+  lines.push(``, `Please let me know the next step for measurements.`);
   return lines.join("\n");
 }
 
@@ -42,11 +57,13 @@ export function buildProductEnquiryMessage(product: {
   name: string;
   collectionName: string;
   price?: number;
+  /** The price is the lowest of several (tiers / services). */
+  priceFrom?: boolean;
   /** Absolute product URL, so the team sees exactly which piece. */
   url?: string;
 }) {
   const price = product.price
-    ? ` priced at ₦${product.price.toLocaleString("en-NG")}`
+    ? ` ${product.priceFrom ? "from" : "priced at"} ${formatNaira(product.price)}`
     : "";
   const lines = [
     `Hello KEDEJ FITS, I'm interested in the ${product.name} (${product.collectionName})${price}.`,

@@ -1,7 +1,8 @@
 import { SITE_NAME, absoluteUrl, canonicalUrl, getSiteUrl } from "@/lib/seo/config";
 import { cityOf, resolveProductSeo } from "@/lib/seo/copy";
 import { clean } from "@/lib/seo/text";
-import { collectionHref, productHref } from "@/lib/data/catalogue-utils";
+import { collectionHref, hasPriceChoice, productHref } from "@/lib/data/catalogue-utils";
+import { priceRange } from "@/lib/pricing";
 import { instagramUrl, tiktokUrl, type SiteSettings } from "@/lib/site-settings";
 import type { Collection, ProductWithCollection } from "@/types/catalogue";
 
@@ -137,7 +138,16 @@ export function buildBreadcrumbJsonLd(trail: Crumb[]): Json {
 
 export function buildProductJsonLd(product: ProductWithCollection, locationLine: string): Json {
   const url = canonicalUrl(productHref(product));
-  const seo = resolveProductSeo({ ...product, fabrics: product.options.fabrics }, locationLine);
+  const seo = resolveProductSeo(
+    { ...product, priceFrom: hasPriceChoice(product), fabrics: product.options.fabrics },
+    locationLine,
+  );
+  const availability = product.available
+    ? "https://schema.org/InStock"
+    : "https://schema.org/OutOfStock";
+  // Rate-card pieces have a published price per tier: an AggregateOffer
+  // states the real low–high range rather than picking one.
+  const range = product.pricing && hasPriceChoice(product) ? priceRange(product.pricing) : undefined;
   return compact({
     "@type": "Product",
     "@id": `${url}#product`,
@@ -152,18 +162,27 @@ export function buildProductJsonLd(product: ProductWithCollection, locationLine:
     // no price to state, so they carry no Offer rather than a made-up one.
     // Orders are taken over WhatsApp; the Offer points at the product page,
     // where that conversation starts.
-    offers: product.price
+    offers: range
       ? {
-          "@type": "Offer",
+          "@type": "AggregateOffer",
           url,
-          price: product.price,
+          lowPrice: range.low,
+          highPrice: range.high,
           priceCurrency: product.currency,
-          availability: product.available
-            ? "https://schema.org/InStock"
-            : "https://schema.org/OutOfStock",
+          offerCount: product.pricing!.tiers.length,
+          availability,
           seller: { "@id": orgId() },
         }
-      : undefined,
+      : product.price
+        ? {
+            "@type": "Offer",
+            url,
+            price: product.price,
+            priceCurrency: product.currency,
+            availability,
+            seller: { "@id": orgId() },
+          }
+        : undefined,
   });
 }
 

@@ -5,7 +5,10 @@
 //
 //   node --env-file=.env.local scripts/seed-catalogue.mjs
 //
-// Prices and imagery are placeholders: edit them in /admin afterwards.
+// Imagery is placeholder: edit it in /admin afterwards. Prices come from the
+// rate card (supabase/migrations/20261112090000_pricing.sql): each piece lists
+// the rate-card garments it is made of, and re-running this script re-links
+// existing pieces to the rate card without touching anything else.
 
 import { readFile } from "node:fs/promises";
 import { extname } from "node:path";
@@ -109,7 +112,8 @@ const PRODUCTS = [
     slug: "brocade-agbada",
     name: "Brocade Agbada",
     description: "A full-drape Agbada in hand-embroidered brocade, cut for ceremony and built to move.",
-    price: 185000,
+    garments: ["kaftan-three-piece"],
+    addOns: [],
     featured: true,
     media: [{ file: "images/collections/native/garment.webp", alt: "Brocade Agbada on a tailor’s form, embroidered bib and flowing sleeves", cutout: true, type: "hero" }],
   },
@@ -118,7 +122,8 @@ const PRODUCTS = [
     slug: "charcoal-three-piece",
     name: "Charcoal Three-Piece",
     description: "A three-piece for the room that needs no introduction.",
-    price: 260000,
+    garments: ["suit", "waistcoat"],
+    addOns: ["shirt"],
     featured: true,
     media: [{ file: "images/collections/suits/garment.webp", alt: "Charcoal pinstripe three-piece suit on a tailor’s form", cutout: true, type: "hero" }],
   },
@@ -127,7 +132,8 @@ const PRODUCTS = [
     slug: "classic-senator",
     name: "Classic Senator",
     description: "The Senator, reworked — clean lines, structured collar, modern heritage.",
-    price: 110000,
+    garments: ["kaftan-two-piece"],
+    addOns: ["pants"],
     featured: true,
     media: [{ file: "images/collections/senator/garment.webp", alt: "Ivory Senator with an embroidered placket on a tailor’s form", cutout: true, type: "hero" }],
   },
@@ -136,7 +142,8 @@ const PRODUCTS = [
     slug: "midnight-two-piece",
     name: "Midnight Two-Piece",
     description: "A precision-tailored two-piece in Italian wool — one button, sharp shoulder, full canvas.",
-    price: 220000,
+    garments: ["suit"],
+    addOns: ["waistcoat", "shirt", "pants"],
     media: [{ file: "images/hero/model-suit-standing.png", alt: "A man in the Midnight Two-Piece with a silk pocket square", type: "model", position: "50% 6%" }],
   },
   {
@@ -144,7 +151,8 @@ const PRODUCTS = [
     slug: "linen-senator",
     name: "Linen Senator",
     description: "Lightweight linen Senator for warm-weather occasions.",
-    price: 98000,
+    garments: ["kaftan-two-piece"],
+    addOns: ["pants"],
     media: [{ file: "images/hero/model-senator-standing.png", alt: "A man in an ivory linen Senator", type: "model", position: "50% 6%" }],
   },
   {
@@ -152,10 +160,20 @@ const PRODUCTS = [
     slug: "ivory-kaftan",
     name: "Ivory Kaftan",
     description: "Understated native wear in raw silk ivory — for daytime ceremony and quiet occasions.",
-    price: 95000,
+    garments: ["kaftan-two-piece"],
+    addOns: ["pants"],
     media: [],
   },
 ];
+
+/** Prices the piece from the rate card. Needs the pricing migration. */
+async function linkToRateCard(id, p) {
+  const { error } = await supabase
+    .from("products")
+    .update({ garments: p.garments, add_ons: p.addOns, tiers: ["bronze", "silver", "gold"], price: null })
+    .eq("id", id);
+  if (error) throw new Error(`Rate-card link for ${p.slug}: ${error.message} — apply the pricing migration first.`);
+}
 
 const collectionIds = new Map();
 
@@ -193,7 +211,8 @@ for (const [i, c] of COLLECTIONS.entries()) {
 for (const [i, p] of PRODUCTS.entries()) {
   const { data: existing } = await supabase.from("products").select("id").eq("slug", p.slug).maybeSingle();
   if (existing) {
-    console.log(`· product ${p.slug} exists — skipped`);
+    await linkToRateCard(existing.id, p);
+    console.log(`· product ${p.slug} exists — re-linked to the rate card`);
     continue;
   }
   const { data, error } = await supabase
@@ -203,13 +222,14 @@ for (const [i, p] of PRODUCTS.entries()) {
       slug: p.slug,
       name: p.name,
       description: p.description,
-      price: p.price,
+      price: null,
       featured: Boolean(p.featured),
       sort_order: i + 1,
     })
     .select("id")
     .single();
   if (error) throw new Error(`Product ${p.slug}: ${error.message}`);
+  await linkToRateCard(data.id, p);
 
   for (const [n, m] of p.media.entries()) {
     const path = await upload(m.file, `products/${p.slug}`);

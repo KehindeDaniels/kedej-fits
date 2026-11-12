@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin/dal";
 import { getSiteSettings } from "@/lib/data/site-settings";
+import { getRateCard } from "@/lib/data/pricing";
 import { getSiteUrl } from "@/lib/seo/config";
 import { getAdminProduct, listAdminCollections } from "@/lib/admin/catalogue";
 import { BackLink, PageTitle } from "../../ui";
@@ -16,10 +17,11 @@ export default async function EditProductPage({
 }) {
   await requireAdmin();
   const [{ id }, { created }] = await Promise.all([params, searchParams]);
-  const [product, collections, { locationLine }] = await Promise.all([
+  const [product, collections, { locationLine }, rateCard] = await Promise.all([
     getAdminProduct(id),
     listAdminCollections(),
     getSiteSettings(),
+    getRateCard(),
   ]);
   if (!product) notFound();
   const collection = collections.find((c) => c.id === product.collectionId);
@@ -56,6 +58,7 @@ export default async function EditProductPage({
         justCreated={created === "1"}
         siteUrl={getSiteUrl()}
         locationLine={locationLine}
+        rateCard={rateCard}
       />
 
       <div className="mt-16 border-t border-ink/10 pt-8">

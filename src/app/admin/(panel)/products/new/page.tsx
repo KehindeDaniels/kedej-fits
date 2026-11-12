@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/lib/admin/dal";
 import { getSiteSettings } from "@/lib/data/site-settings";
+import { getRateCard } from "@/lib/data/pricing";
 import { getSiteUrl } from "@/lib/seo/config";
 import { listAdminCollections } from "@/lib/admin/catalogue";
 import { BackLink, PageTitle } from "../../ui";
@@ -7,9 +8,10 @@ import { ProductForm } from "../product-form";
 
 export default async function NewProductPage() {
   await requireAdmin();
-  const [collections, { locationLine }] = await Promise.all([
+  const [collections, { locationLine }, rateCard] = await Promise.all([
     listAdminCollections(),
     getSiteSettings(),
+    getRateCard(),
   ]);
 
   return (
@@ -22,6 +24,7 @@ export default async function NewProductPage() {
         collections={collections.map(({ id, name, slug, singular }) => ({ id, name, slug, singular }))}
         siteUrl={getSiteUrl()}
         locationLine={locationLine}
+        rateCard={rateCard}
       />
     </>
   );

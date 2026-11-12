@@ -37,6 +37,10 @@ export interface AdminProduct {
   seoTitle: string;
   seoDescription: string;
   media: AdminProductMedia[];
+  /** Rate-card links — empty when the piece has its own fixed price. */
+  garments: string[];
+  tiers: string[];
+  addOns: string[];
 }
 
 export interface AdminCollection {
@@ -95,7 +99,25 @@ function toAdminProduct(row: any): AdminProduct {
         position: m.position,
         sortOrder: m.sort_order,
       })),
+    garments: [],
+    tiers: ["bronze", "silver", "gold"],
+    addOns: [],
   };
+}
+
+/** Rate-card links live in their own query so admin works before the pricing migration. */
+async function withPriceLinks(products: AdminProduct[]) {
+  if (products.length === 0) return products;
+  const { data, error } = await createServiceClient()
+    .from("products")
+    .select("id, garments, tiers, add_ons")
+    .in("id", products.map((p) => p.id));
+  if (error) return products;
+  const byId = new Map(data.map((r) => [r.id, r]));
+  return products.map((p) => {
+    const r = byId.get(p.id);
+    return r ? { ...p, garments: r.garments ?? [], tiers: r.tiers ?? [], addOns: r.add_ons ?? [] } : p;
+  });
 }
 
 export async function listAdminProducts(): Promise<AdminProduct[]> {
@@ -105,7 +127,7 @@ export async function listAdminProducts(): Promise<AdminProduct[]> {
     .order("sort_order")
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return data.map(toAdminProduct);
+  return withPriceLinks(data.map(toAdminProduct));
 }
 
 export async function getAdminProduct(id: string): Promise<AdminProduct | null> {
@@ -114,7 +136,7 @@ export async function getAdminProduct(id: string): Promise<AdminProduct | null> 
     .select(PRODUCT_COLUMNS)
     .eq("id", id)
     .maybeSingle();
-  return data ? toAdminProduct(data) : null;
+  return data ? (await withPriceLinks([toAdminProduct(data)]))[0] : null;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped Supabase row

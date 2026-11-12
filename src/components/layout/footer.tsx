@@ -6,6 +6,7 @@ import { buildWhatsAppUrl } from "@/lib/whatsapp";
 const FOOTER_LINKS = [
   { label: "Collections", href: "/collections" },
   { label: "Our Craft", href: "/#craft" },
+  { label: "Pricing", href: "/pricing" },
   { label: "Testimonials", href: "/testimonials" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },

@@ -8,7 +8,7 @@ import { RailArrows, RailProgress } from "@/components/ui/rail-controls";
 import { WhatsAppGlyph } from "@/components/whatsapp/whatsapp-glyph";
 import { useRail } from "@/hooks/use-rail";
 import {
-  formatPrice,
+  formatProductPrice,
   heroMedia,
   productHref,
 } from "@/lib/data/catalogue-utils";
@@ -111,7 +111,7 @@ export function FeaturedPieces({ products }: { products: ProductWithCollection[]
 function ProductCard({ product }: { product: ProductWithCollection }) {
   const href = productHref(product);
   const media = heroMedia(product);
-  const cta = product.price ? "NEGOTIATE ON WHATSAPP" : "ENQUIRE ON WHATSAPP";
+  const cta = product.price ? "MAKE IT YOURS" : "ENQUIRE ON WHATSAPP";
 
   return (
     <article className="group flex h-full flex-col">
@@ -144,7 +144,7 @@ function ProductCard({ product }: { product: ProductWithCollection }) {
             </Link>
           </h3>
           <p className="mt-1.5 text-sm text-ivory/65 tabular-nums">
-            {formatPrice(product.price)}
+            {formatProductPrice(product)}
           </p>
         </div>
         <SaveButton productId={product.id} name={product.name} />

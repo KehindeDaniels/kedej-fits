@@ -11,7 +11,7 @@ import { ProductConfigurator } from "@/components/product/product-configurator";
 import { ProductGallery } from "@/components/product/product-gallery";
 import {
   findMovedProduct,
-  formatPrice,
+  formatProductPrice,
   getProductBySlug,
   getProducts,
   getProductsByCollection,
@@ -82,7 +82,17 @@ export default async function ProductPage({ params }: { params: Params }) {
             />
           </div>
 
-          <p className="mt-5 text-lg tabular-nums">{formatPrice(product.price)}</p>
+          <p className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <span className="text-lg tabular-nums">{formatProductPrice(product)}</span>
+            {product.pricing && (
+              <Link
+                href="/pricing"
+                className="hit-area text-[11px] tracking-[0.2em] text-ink/55 underline-offset-4 transition-colors hover:text-ink hover:underline"
+              >
+                How our pricing works
+              </Link>
+            )}
+          </p>
           {product.description && (
             <p className="mt-6 max-w-[48ch] font-display text-[1.15rem] leading-relaxed text-ink/75">
               {product.description}

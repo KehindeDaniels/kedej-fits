@@ -40,6 +40,9 @@ export default async function AdminPanelLayout({ children }: { children: React.R
             <Link href="/admin/collections" className="text-ivory/85 hover:text-ivory">
               COLLECTIONS
             </Link>
+            <Link href="/admin/pricing" className="text-ivory/85 hover:text-ivory">
+              PRICING
+            </Link>
             <Link href="/admin/settings" className="text-ivory/85 hover:text-ivory">
               SETTINGS
             </Link>

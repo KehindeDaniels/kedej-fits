@@ -41,6 +41,8 @@ export interface ProductCopyInput {
   name: string;
   description: string;
   price?: number | null;
+  /** The price is the lowest of several (rate-card tiers). */
+  priceFrom?: boolean;
   fabrics?: string[];
   collection: { name: string; singular?: string | null };
   seo?: { title?: string; description?: string };
@@ -56,7 +58,9 @@ export function generateProductTitle(p: Pick<ProductCopyInput, "name" | "collect
 export function generateProductDescription(p: ProductCopyInput, locationLine: string) {
   const lead = clean(p.description);
   const fabrics = realOptions(p.fabrics ?? []).slice(0, 3);
-  const priced = p.price ? `₦${p.price.toLocaleString("en-NG")}.` : "Price on request.";
+  const priced = p.price
+    ? `${p.priceFrom ? "From " : ""}₦${p.price.toLocaleString("en-NG")}.`
+    : "Price on request.";
   if (lead.length >= 90) return summarise(lead);
   return compose([
     ensureStop(lead || `${p.name} from the ${p.collection.name} collection`),
@@ -131,6 +135,7 @@ export type PageKey =
   | "collections"
   | "testimonials"
   | "bespoke"
+  | "pricing"
   | "about"
   | "journal"
   | "contact";
@@ -173,6 +178,10 @@ export function pageCopy(key: PageKey, ctx: PageCopyContext) {
     bespoke: {
       title: `Bespoke Tailoring in ${city}`,
       description: `Commission a made-to-measure piece from ${SITE_NAME}: choose your fabric, colour and fit, share your measurements, and order through WhatsApp.`,
+    },
+    pricing: {
+      title: "Pricing — Bronze, Silver & Gold",
+      description: `The ${SITE_NAME} rate card: published prices for suits, kaftans, Agbada, Senator and shirts in three tiers of craftsmanship, made to order in ${city}.`,
     },
     about: {
       title: `About ${SITE_NAME} — ${city} Menswear House`,

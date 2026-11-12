@@ -4,6 +4,8 @@ import { cache } from "react";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { collectionImageAlt, productImageAlt } from "@/lib/seo/image-alt";
 import { catalogueMediaUrl, isSupabaseConfigured } from "@/lib/supabase/env";
+import { getProductPriceLinks, getRateCard } from "@/lib/data/pricing";
+import { resolveProductPricing, startingPrice } from "@/lib/pricing";
 import type {
   Collection,
   Product,
@@ -17,6 +19,7 @@ import type {
 export {
   collectionHref,
   formatPrice,
+  formatProductPrice,
   heroMedia,
   productHref,
 } from "@/lib/data/catalogue-utils";
@@ -66,7 +69,7 @@ const loadCatalogue = cache(async (): Promise<Catalogue> => {
   }
   const supabase = createServiceClient();
 
-  const [collectionsResult, productsResult, seo] = await Promise.all([
+  const [collectionsResult, productsResult, seo, rateCard, priceLinks] = await Promise.all([
     supabase
       .from("collections")
       .select(
@@ -82,6 +85,8 @@ const loadCatalogue = cache(async (): Promise<Catalogue> => {
       .order("sort_order")
       .order("created_at", { ascending: false }),
     loadSeoOverrides(supabase),
+    getRateCard(),
+    getProductPriceLinks(),
   ]);
 
   if (collectionsResult.error || productsResult.error) {
@@ -135,13 +140,20 @@ const loadCatalogue = cache(async (): Promise<Catalogue> => {
           sortOrder: m.sort_order,
         };
       });
+    // Rate-card pieces are priced by the rate card; their own price column
+    // only applies to one-off pieces that aren't linked to it.
+    const links = priceLinks.get(row.id);
+    const pricing = links
+      ? resolveProductPricing(links, rateCard.items, rateCard.tiers)
+      : undefined;
     const product: Product = {
       id: row.id,
       collectionId: row.collection_id,
       slug: row.slug,
       name: row.name,
       description: row.description,
-      price: row.price ?? undefined,
+      price: (pricing ? startingPrice(pricing) : row.price) ?? undefined,
+      pricing,
       currency: "NGN",
       featured: row.featured,
       available: row.available,

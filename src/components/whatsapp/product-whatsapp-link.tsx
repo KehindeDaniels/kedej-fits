@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore, type ReactNode } from "react";
 import { useSiteSettings } from "@/components/site-settings-provider";
-import { productHref } from "@/lib/data/catalogue-utils";
+import { hasPriceChoice, productHref } from "@/lib/data/catalogue-utils";
 import {
   buildLookEnquiryMessage,
   buildProductEnquiryMessage,
@@ -44,6 +44,7 @@ export function ProductWhatsAppLink({
           name: product.name,
           collectionName: product.collection.name,
           price: product.price,
+          priceFrom: hasPriceChoice(product),
           url,
         }),
     whatsappNumber,

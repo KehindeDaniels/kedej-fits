@@ -3,7 +3,7 @@ import { CataloguePlate, STUDIO_SURFACE } from "@/components/collection/catalogu
 import { SaveButton } from "@/components/collection/save-button";
 import { ProductWhatsAppLink } from "@/components/whatsapp/product-whatsapp-link";
 import { WhatsAppGlyph } from "@/components/whatsapp/whatsapp-glyph";
-import { formatPrice, heroMedia, productHref } from "@/lib/data/catalogue-utils";
+import { formatProductPrice, heroMedia, productHref } from "@/lib/data/catalogue-utils";
 import type { ProductWithCollection } from "@/types/catalogue";
 
 const ACTION =
@@ -11,8 +11,9 @@ const ACTION =
 
 /**
  * Collection-page product card. Two intents, two actions: View details for
- * the customer still deciding, Negotiate on WhatsApp for the one ready to
- * talk — no detour through the product page.
+ * the customer still deciding, Make It Yours (WhatsApp) for the one ready to
+ * order — no detour through the product page. Prices are fixed; the button
+ * never invites haggling.
  */
 export function ProductCard({
   product,
@@ -22,7 +23,7 @@ export function ProductCard({
   sizes: string;
 }) {
   const href = productHref(product);
-  const cta = product.price ? "NEGOTIATE ON WHATSAPP" : "ENQUIRE ON WHATSAPP";
+  const cta = product.price ? "MAKE IT YOURS" : "ENQUIRE ON WHATSAPP";
 
   return (
     <article className="group flex h-full flex-col">
@@ -53,7 +54,7 @@ export function ProductCard({
         </Link>
       </h3>
       <p className="mt-1.5 text-sm text-ink/70 tabular-nums">
-        {formatPrice(product.price)}
+        {formatProductPrice(product)}
       </p>
 
       <div className="mt-auto grid gap-2 pt-5">

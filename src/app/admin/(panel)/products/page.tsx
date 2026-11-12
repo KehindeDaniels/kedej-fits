@@ -2,6 +2,8 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/dal";
 import { listAdminCollections, listAdminProducts } from "@/lib/admin/catalogue";
 import { formatPrice } from "@/lib/data/catalogue-utils";
+import { getRateCard } from "@/lib/data/pricing";
+import { resolveProductPricing, startingPrice } from "@/lib/pricing";
 import { PRIMARY, PageTitle } from "../ui";
 
 export default async function AdminProductsPage({
@@ -11,7 +13,16 @@ export default async function AdminProductsPage({
 }) {
   await requireAdmin();
   const { collection: filter } = await searchParams;
-  const [products, collections] = await Promise.all([listAdminProducts(), listAdminCollections()]);
+  const [products, collections, rateCard] = await Promise.all([
+    listAdminProducts(),
+    listAdminCollections(),
+    getRateCard(),
+  ]);
+  const priceLabel = (p: (typeof products)[number]) => {
+    const pricing = resolveProductPricing(p, rateCard.items, rateCard.tiers);
+    const from = pricing && startingPrice(pricing);
+    return from ? `Rate card · from ${formatPrice(from)}` : formatPrice(p.price ?? undefined);
+  };
   const shown = filter ? products.filter((p) => p.collectionId === filter) : products;
 
   return (
@@ -87,7 +98,7 @@ export default async function AdminProductsPage({
                     {p.collectionName} · {p.media.length} photo{p.media.length === 1 ? "" : "s"}
                   </p>
                 </div>
-                <p className="hidden text-sm tabular-nums sm:block">{formatPrice(p.price ?? undefined)}</p>
+                <p className="hidden text-sm tabular-nums sm:block">{priceLabel(p)}</p>
                 <span className="text-[10px] tracking-[0.26em] text-ink/50 group-hover:text-ink">EDIT →</span>
               </Link>
             </li>

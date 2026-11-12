@@ -5,6 +5,7 @@ import {
   getProductsByCollection,
   productHref,
 } from "@/lib/data/catalogue";
+import { hasPriceChoice } from "@/lib/data/catalogue-utils";
 import { getSiteSettings } from "@/lib/data/site-settings";
 import { LOCALE, SITE_NAME, canonicalUrl, robotsFor } from "@/lib/seo/config";
 import {
@@ -67,6 +68,7 @@ const PAGE_PATH: Record<PageKey, string> = {
   collections: "/collections",
   testimonials: "/testimonials",
   bespoke: "/bespoke",
+  pricing: "/pricing",
   about: "/about",
   journal: "/journal",
   contact: "/contact",
@@ -90,7 +92,7 @@ export async function pageMetadata(key: PageKey): Promise<Metadata> {
 export async function productMetadata(product: ProductWithCollection): Promise<Metadata> {
   const { locationLine } = await getSiteSettings();
   const seo = resolveProductSeo(
-    { ...product, fabrics: product.options.fabrics },
+    { ...product, priceFrom: hasPriceChoice(product), fabrics: product.options.fabrics },
     locationLine,
   );
   return buildMetadata({

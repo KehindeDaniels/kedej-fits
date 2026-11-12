@@ -1,11 +1,17 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { AdminProduct } from "@/lib/admin/catalogue";
 import { uploadCataloguePhoto } from "@/lib/admin/upload-catalogue-photo";
 import { slugify } from "@/lib/data/catalogue-utils";
 import { generateProductDescription, generateProductTitle } from "@/lib/seo/copy";
+import {
+  formatNaira,
+  garmentsPrice,
+  type RateCard,
+  type RateCardItem,
+} from "@/lib/pricing";
 import {
   addProductMedia,
   deleteProduct,
@@ -42,7 +48,9 @@ export function ProductForm({
   justCreated,
   siteUrl,
   locationLine,
+  rateCard,
 }: {
+  rateCard: RateCard;
   product?: AdminProduct;
   collections: { id: string; name: string; slug: string; singular: string | null }[];
   justCreated?: boolean;
@@ -128,12 +136,12 @@ export function ProductForm({
             </select>
           </label>
           <label className="flex flex-col gap-1">
-            <span className={LABEL}>PRICE (₦)</span>
+            <span className={LABEL}>FIXED PRICE (₦)</span>
             <input
               name="price"
               inputMode="numeric"
               defaultValue={product?.price ?? ""}
-              placeholder="Leave empty for “price on request”"
+              placeholder="Only if not priced from the rate card"
               className={`${FIELD} tabular-nums`}
             />
           </label>
@@ -149,6 +157,8 @@ export function ProductForm({
             placeholder="The cut, the cloth, the occasion it's made for."
           />
         </label>
+
+        <PricingFields rateCard={rateCard} product={product} />
 
         <section aria-labelledby="options-heading" className="flex flex-col gap-4">
           <div>
@@ -225,6 +235,144 @@ export function ProductForm({
         )}
       </div>
     </form>
+  );
+}
+
+function ToggleChip({
+  name,
+  value,
+  checked,
+  onChange,
+  children,
+}: {
+  name: string;
+  value: string;
+  checked: boolean;
+  onChange: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <label className="flex cursor-pointer items-center gap-2 border border-ink/15 px-3 py-2 text-[13px] transition-colors has-checked:border-ink has-checked:bg-ink has-checked:text-ivory hover:border-ink/50">
+      <input
+        type="checkbox"
+        name={name}
+        value={value}
+        checked={checked}
+        onChange={onChange}
+        className="sr-only"
+      />
+      {children}
+    </label>
+  );
+}
+
+/**
+ * Which rate-card garments the piece is made of, the tiers it's offered in
+ * and its optional add-ons. Its price then comes from the rate card.
+ */
+function PricingFields({ rateCard, product }: { rateCard: RateCard; product?: AdminProduct }) {
+  const [garments, setGarments] = useState<string[]>(product?.garments ?? []);
+  const [tiers, setTiers] = useState<string[]>(product?.tiers ?? rateCard.tiers.map((t) => t.id));
+  const [addOns, setAddOns] = useState<string[]>(product?.addOns ?? []);
+  const toggle = (list: string[], set: (v: string[]) => void, v: string) =>
+    set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+
+  if (rateCard.items.length === 0) {
+    return (
+      <p className="border-l-2 border-gold pl-4 text-sm leading-relaxed text-ink/70">
+        The rate card isn&rsquo;t set up yet — apply the pricing migration, then link this piece to
+        it here. Until then the fixed price above is used.
+      </p>
+    );
+  }
+
+  const chosen = garments
+    .map((s) => rateCard.items.find((i) => i.slug === s))
+    .filter((i): i is RateCardItem => Boolean(i));
+
+  return (
+    <section aria-labelledby="pricing-heading" className="flex flex-col gap-6">
+      <div>
+        <h2 id="pricing-heading" className={LABEL}>
+          PRICING FROM THE RATE CARD
+        </h2>
+        <p className="mt-1 text-xs leading-relaxed text-ink/50">
+          Choose what the piece is made of — e.g. a three-piece suit is Suit + Waistcoat. Its
+          price for each tier comes from the{" "}
+          <a href="/admin/pricing" className="underline underline-offset-2 hover:text-ink">
+            rate card
+          </a>
+          . Choose none to use the fixed price instead.
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className="text-[10px] tracking-[0.25em] text-ink/45">MADE OF</span>
+        <div className="flex flex-wrap gap-2">
+          {rateCard.items.map((i) => (
+            <ToggleChip
+              key={i.slug}
+              name="garments"
+              value={i.slug}
+              checked={garments.includes(i.slug)}
+              onChange={() => toggle(garments, setGarments, i.slug)}
+            >
+              {i.name}
+            </ToggleChip>
+          ))}
+        </div>
+      </div>
+
+      {chosen.length > 0 && (
+        <>
+          <div className="flex flex-col gap-2">
+            <span className="text-[10px] tracking-[0.25em] text-ink/45">OFFERED IN</span>
+            <div className="flex flex-wrap gap-2">
+              {rateCard.tiers.map((t) => {
+                const full = garmentsPrice(chosen, t.id, "full");
+                const sewing = garmentsPrice(chosen, t.id, "sewing");
+                return (
+                  <ToggleChip
+                    key={t.id}
+                    name="tiers"
+                    value={t.id}
+                    checked={tiers.includes(t.id)}
+                    onChange={() => toggle(tiers, setTiers, t.id)}
+                  >
+                    {t.name}
+                    <span className="tabular-nums opacity-70">
+                      {full != null ? formatNaira(full) : "—"}
+                      {sewing != null && ` · sewing ${formatNaira(sewing)}`}
+                    </span>
+                  </ToggleChip>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <span className="text-[10px] tracking-[0.25em] text-ink/45">
+              COMPLETE THE LOOK (OPTIONAL ADD-ONS)
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {rateCard.items
+                .filter((i) => !garments.includes(i.slug))
+                .map((i) => (
+                  <ToggleChip
+                    key={i.slug}
+                    name="addOns"
+                    value={i.slug}
+                    checked={addOns.includes(i.slug)}
+                    onChange={() => toggle(addOns, setAddOns, i.slug)}
+                  >
+                    {i.name}
+                  </ToggleChip>
+                ))}
+            </div>
+          </div>
+        </>
+      )}
+    </section>
   );
 }
 

@@ -4,6 +4,8 @@
  * Adding a collection is a data change, never a new frontend.
  */
 
+import type { ProductPricing } from "@/lib/pricing";
+
 export interface CatalogueImage {
   url: string;
   alt: string;
@@ -53,8 +55,13 @@ export interface Product {
   name: string;
   slug: string;
   description: string;
-  /** Omitted when the price is only given on enquiry. */
+  /**
+   * The price to quote in one number. For rate-card pieces this is the
+   * starting ("From") price; omitted when the price is only given on enquiry.
+   */
   price?: number;
+  /** Set when the piece is priced from the rate card (tiers × service × add-ons). */
+  pricing?: ProductPricing;
   currency: "NGN";
   featured: boolean;
   available: boolean;

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin/dal";
 import { slugify } from "@/lib/data/catalogue-utils";
+import { TIER_IDS } from "@/lib/pricing";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { revalidateSite } from "@/lib/seo/revalidate";
 import { CATALOGUE_BUCKET } from "@/lib/supabase/env";
@@ -110,6 +111,20 @@ const productSchema = z.object({
     .transform((v) => (v === "" ? null : Number(v))),
 });
 
+async function savePricing(
+  id: string,
+  pricing: { garments: string[]; tiers: string[]; add_ons: string[] },
+) {
+  const { error } = await createServiceClient().from("products").update(pricing).eq("id", id);
+  if (!error) return undefined;
+  if (error.code === "42703" || error.code === "PGRST204") {
+    return pricing.garments.length > 0
+      ? "Saved, but rate-card pricing needs the pricing migration applied first."
+      : undefined;
+  }
+  return "Saved, but the rate-card links couldn't be saved — try again.";
+}
+
 export async function saveProduct(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireAdmin();
   const supabase = createServiceClient();
@@ -126,6 +141,22 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
   const { name, collectionId, description, price } = parsed.data;
   const slug = slugify(parsed.data.slug || name);
   if (!slug) return { error: "The web address needs letters or numbers." };
+
+  // Rate-card links, saved separately so the form still works before the
+  // pricing migration has been applied.
+  const list = (key: string, allowed?: readonly string[]) =>
+    [...new Set(formData.getAll(key).map(String))]
+      .filter((v) => (allowed ? allowed.includes(v) : /^[a-z0-9-]{1,80}$/.test(v)))
+      .slice(0, 6);
+  const garments = list("garments");
+  const pricing = {
+    garments,
+    tiers: garments.length > 0 ? list("tiers", TIER_IDS) : [...TIER_IDS],
+    add_ons: garments.length > 0 ? list("addOns").filter((s) => !garments.includes(s)) : [],
+  };
+  if (garments.length > 0 && pricing.tiers.length === 0) {
+    return { error: "Choose at least one tier the piece is offered in." };
+  }
 
   const row = {
     name,
@@ -146,6 +177,7 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
     const { data, error } = await supabase.from("products").insert(row).select("id").single();
     if (uniqueViolation(error)) return { error: `Another piece already uses “${slug}”.` };
     if (error || !data) return { error: "Couldn't create the piece — try again." };
+    await savePricing(data.id, pricing);
     refreshSite();
     redirect(`/admin/products/${data.id}?created=1`);
   }
@@ -155,6 +187,8 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
   if (uniqueViolation(error)) return { error: `Another piece already uses “${slug}”.` };
   if (error) return { error: "Couldn't save the piece — try again." };
   await rememberSlug("product", id, before?.slug, slug);
+  const pricingError = await savePricing(id, pricing);
+  if (pricingError) return { error: pricingError };
 
   // Photo settings.
   const { data: media } = await supabase
