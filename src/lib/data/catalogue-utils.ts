@@ -1,4 +1,4 @@
-import { offersService } from "@/lib/pricing";
+import { garmentsPrice, type ServiceMode } from "@/lib/pricing";
 import type { Collection, Product, ProductMedia, ProductWithCollection } from "@/types/catalogue";
 
 /* Pure catalogue helpers, safe for client components. */
@@ -15,17 +15,39 @@ export function formatPrice(price?: number) {
   return price ? `₦${price.toLocaleString("en-NG")}` : "Price on request";
 }
 
-/** Whether the piece has more than one price (tiers or services) — shown as "From". */
+/**
+ * Every design is made in one tier at one fixed price (see
+ * resolveProductPricing), so a piece's price never reads "From". Kept for
+ * callers that ask.
+ */
 export function hasPriceChoice(product: Pick<Product, "pricing">) {
-  const p = product.pricing;
-  if (!p) return false;
-  return p.tiers.length > 1 || (offersService(p, "full") && offersService(p, "sewing"));
+  return (product.pricing?.tiers.length ?? 0) > 1;
 }
 
-/** "From ₦60,000" for rate-card pieces with a choice, else the single price. */
+/** The piece's fixed price with our fabric (`full`) and sewing only (`sewing`). */
+export function servicePrices(product: Pick<Product, "pricing">) {
+  const out: Partial<Record<ServiceMode, number>> = {};
+  const p = product.pricing;
+  const tier = p?.tiers[0]?.id;
+  if (!p || !tier) return out;
+  for (const mode of ["full", "sewing"] as const) {
+    const price = garmentsPrice(p.garments, tier, mode);
+    if (price != null) out[mode] = price;
+  }
+  return out;
+}
+
+/** The main price: with our fabric, or sewing only when that is all that's offered. */
 export function formatProductPrice(product: Pick<Product, "price" | "pricing">) {
-  if (!product.price) return formatPrice(undefined);
-  return hasPriceChoice(product) ? `From ${formatPrice(product.price)}` : formatPrice(product.price);
+  const sp = servicePrices(product);
+  return formatPrice(sp.full ?? sp.sewing ?? product.price);
+}
+
+/** "Sewing only · ₦175,000" — when the piece can also be sewn from the customer's cloth. */
+export function sewingOnlyLine(product: Pick<Product, "pricing">) {
+  const sp = servicePrices(product);
+  if (sp.full == null || sp.sewing == null) return undefined;
+  return `Sewing only · ${formatPrice(sp.sewing)}`;
 }
 
 export function heroMedia(product: Pick<Product, "media">): ProductMedia | undefined {

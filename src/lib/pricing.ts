@@ -184,10 +184,14 @@ export function resolveProductPricing(
         garmentsPrice(garments, t.id, "sewing") != null),
   );
   if (allowed.length === 0) return undefined;
+  // One design, one tier, one fixed price. Pieces saved before that rule may
+  // still list several tiers: they show the default tier (admin's "open the
+  // pricing page on this tier") until the editor assigns theirs.
+  const tier = allowed.find((t) => t.featured) ?? allowed[0];
   const addOns = links.addOns
     .map((s) => bySlug.get(s))
     .filter((a): a is RateCardItem => !!a && !links.garments.includes(a.slug));
-  return { tiers: allowed, garments, addOns };
+  return { tiers: [tier], garments, addOns };
 }
 
 /** Rate card rows grouped under their section headings, in order. */

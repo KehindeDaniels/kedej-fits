@@ -48,7 +48,7 @@ export function TierMark({
         {/* Screen readers hear "Available in Bronze to Gold tiers"; the eye sees the short label. */}
         <span className="sr-only">Available in{" "}</span>
         <span aria-hidden>{text.toUpperCase()}</span>
-        <span className="sr-only">{text} tiers</span>
+        <span className="sr-only">{`${text} ${tiers.length === 1 ? "tier" : "tiers"}`}</span>
       </span>
     </span>
   );

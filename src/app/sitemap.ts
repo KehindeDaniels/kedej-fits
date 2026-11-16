@@ -57,7 +57,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: canonicalUrl("/pricing"), changeFrequency: "monthly", priority: 0.7 },
     { url: canonicalUrl("/testimonials"), changeFrequency: "weekly", priority: 0.6 },
     { url: canonicalUrl("/about"), changeFrequency: "yearly", priority: 0.5 },
-    { url: canonicalUrl("/journal"), changeFrequency: "monthly", priority: 0.4 },
     { url: canonicalUrl("/contact"), changeFrequency: "yearly", priority: 0.5 },
   ];
 }

@@ -1,23 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Minus, Plus } from "lucide-react";
+import { useServiceMode } from "@/components/product/use-service-mode";
 import { useSiteSettings } from "@/components/site-settings-provider";
 import { useOrigin } from "@/components/whatsapp/product-whatsapp-link";
 import { WhatsAppGlyph } from "@/components/whatsapp/whatsapp-glyph";
 import { productHref, slugify } from "@/lib/data/catalogue-utils";
 import {
-  SERVICE_HINT,
   SERVICE_LABEL,
   availableAddOns,
   buildQuote,
-  defaultTier,
   formatNaira,
-  garmentsPrice,
-  isTierId,
   itemName,
-  offersService,
   type ProductPricing,
   type ServiceMode,
   type TierId,
@@ -77,94 +73,54 @@ function compareHref(pricing: ProductPricing, tier: TierId, mode: ServiceMode) {
   return `/pricing?${q}#tiers`;
 }
 
-/** Bronze / Silver / Gold — each row carries its own price for the chosen service. */
-function TierPicker({
+const METAL: Record<TierId, string> = {
+  bronze: "metal-bronze",
+  silver: "metal-silver",
+  gold: "metal-gold",
+};
+const NUMERAL: Record<TierId, string> = { bronze: "I", silver: "II", gold: "III" };
+
+/** A design made in one tier: that tier as a label, not a choice. */
+function TierLabel({
   pricing,
-  tier,
   mode,
-  onChange,
 }: {
   pricing: ProductPricing;
-  tier: TierId;
   mode: ServiceMode;
-  onChange: (t: TierId) => void;
 }) {
-  const selected = pricing.tiers.find((t) => t.id === tier);
+  const t = pricing.tiers[0];
+  const copy = mode === "sewing"
+    ? { description: t.sewingDescription, inclusions: t.sewingInclusions }
+    : { description: t.description, inclusions: t.inclusions };
   return (
-    <fieldset>
+    <section aria-label="Tier">
       <div className="mb-3 flex items-baseline justify-between gap-4">
-        <legend className="text-[11px] tracking-[0.3em] text-ink/60">CRAFTSMANSHIP</legend>
+        <p className="text-[11px] tracking-[0.3em] text-ink/60">CRAFTSMANSHIP</p>
         <Link
-          href={compareHref(pricing, tier, mode)}
+          href={compareHref(pricing, t.id, mode)}
           className="hit-area text-[11px] tracking-[0.2em] text-ink/60 underline-offset-4 transition-colors hover:text-ink hover:underline"
         >
           Compare tiers
         </Link>
       </div>
-      <div className="flex flex-col gap-2">
-        {pricing.tiers.map((t) => {
-          const price = garmentsPrice(pricing.garments, t.id, mode);
-          return (
-            <label
-              key={t.id}
-              className={`group/tier relative flex cursor-pointer items-center gap-4 border px-5 py-4 transition-colors duration-300 has-focus-visible:outline-1 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink ${
-                t.id === tier
-                  ? "border-ink bg-ink text-ivory"
-                  : "border-ink/15 hover:border-ink/50"
-              }`}
-            >
-              <input
-                type="radio"
-                name="tier"
-                value={t.id}
-                checked={t.id === tier}
-                onChange={() => onChange(t.id)}
-                className="sr-only"
-              />
-              <span
-                aria-hidden
-                className={`flex size-4 shrink-0 items-center justify-center rounded-full border ${
-                  t.id === tier ? "border-gold" : "border-ink/30"
-                }`}
-              >
-                {t.id === tier && <span className="size-2 rounded-full bg-gold" />}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className="font-display text-[1.3rem] leading-none">{t.name}</span>
-                  {t.tagline && (
-                    <span
-                      className={`text-[12px] ${t.id === tier ? "text-ivory/65" : "text-ink/55"}`}
-                    >
-                      {t.tagline}
-                    </span>
-                  )}
-                </span>
-                {t.featured && (
-                  <span
-                    className={`mt-1.5 block text-[9px] tracking-[0.3em] ${
-                      t.id === tier ? "text-gold" : "text-brown/80"
-                    }`}
-                  >
-                    OUR RECOMMENDATION
-                  </span>
-                )}
-              </span>
-              <span className="font-display text-[1.2rem] tabular-nums">
-                {price == null ? SERVICE_LABEL[mode === "full" ? "sewing" : "full"] : formatNaira(price)}
-              </span>
-            </label>
-          );
-        })}
+      <div className="flex items-center gap-4 border border-ink/15 px-5 py-4">
+        <span
+          aria-hidden
+          className={`flex size-10 shrink-0 items-center justify-center rounded-full ${METAL[t.id]} font-display text-[1rem] leading-none text-ink/80 shadow-[inset_0_-2px_5px_rgb(0_0_0/0.3)]`}
+        >
+          {NUMERAL[t.id]}
+        </span>
+        <span className="min-w-0">
+          <span className="block font-display text-[1.3rem] leading-none">{t.name}</span>
+          {t.tagline && <span className="mt-1 block text-[12px] text-ink/55">{t.tagline}</span>}
+        </span>
       </div>
-      {selected && (selected.description || selected.inclusions.length > 0) && (
-        <div key={selected.id} className="craft-swap mt-4 border-l border-gold/70 pl-4">
-          {selected.description && (
-            <p className="text-[13px] leading-relaxed text-ink/70">{selected.description}</p>
-          )}
-          {selected.inclusions.length > 0 && (
+      {(copy.description || copy.inclusions.length > 0) && (
+        <div className="mt-4 border-l border-gold/70 pl-4">
+          {copy.description && <p className="text-[13px] leading-relaxed text-ink/70">{copy.description}</p>}
+          {copy.inclusions.length > 0 && (
             <ul className="mt-2 flex flex-col gap-1.5">
-              {selected.inclusions.map((item) => (
+              {copy.inclusions.map((item) => (
                 <li key={item} className="flex gap-2 text-[13px] text-ink/75">
                   <Check className="mt-0.5 size-3.5 shrink-0 text-brown" strokeWidth={1.5} />
                   {item}
@@ -174,74 +130,59 @@ function TierPicker({
           )}
         </div>
       )}
-    </fieldset>
+    </section>
   );
 }
 
-function ServicePicker({
-  pricing,
-  tier,
+/**
+ * Sewing only, as one switch: off = we supply the fabric, on = the customer
+ * brings theirs. The price shown here (and in the header) follows it.
+ */
+function SewingToggle({
   mode,
+  price,
   onChange,
 }: {
-  pricing: ProductPricing;
-  tier: TierId;
   mode: ServiceMode;
+  price?: number;
   onChange: (m: ServiceMode) => void;
 }) {
+  const on = mode === "sewing";
   return (
-    <fieldset>
-      <legend className={LEGEND}>SERVICE</legend>
-      <div className="grid grid-cols-2 gap-2">
-        {(["full", "sewing"] as const).map((m) => {
-          const price = garmentsPrice(pricing.garments, tier, m);
-          return (
-            <label
-              key={m}
-              className={`flex cursor-pointer flex-col gap-1 border px-4 py-3.5 transition-colors duration-300 has-focus-visible:outline-1 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink ${
-                m === mode ? "border-ink" : "border-ink/15 hover:border-ink/50"
-              } ${price == null ? "cursor-not-allowed opacity-45" : ""}`}
-            >
-              <input
-                type="radio"
-                name="service"
-                value={m}
-                checked={m === mode}
-                disabled={price == null}
-                onChange={() => onChange(m)}
-                className="sr-only"
-              />
-              <span className="text-[13px]">{SERVICE_LABEL[m]}</span>
-              <span className="text-[11px] leading-snug text-ink/55">{SERVICE_HINT[m]}</span>
-              <span className="mt-1 text-[13px] tabular-nums">
-                {price == null ? "Not offered in this tier" : formatNaira(price)}
-              </span>
-            </label>
-          );
-        })}
-      </div>
-    </fieldset>
+    <div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        onClick={() => onChange(on ? "full" : "sewing")}
+        className="flex w-full items-center gap-4 border border-ink/15 px-5 py-4 text-left transition-colors duration-300 hover:border-ink/50 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-ink"
+      >
+        <span
+          aria-hidden
+          className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-300 ${on ? "bg-ink" : "bg-ink/15"}`}
+        >
+          <span
+            className={`absolute top-1 left-1 size-4 rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              on ? "translate-x-5 metal-gold" : "bg-ivory shadow-[0_1px_2px_rgb(0_0_0/0.25)]"
+            }`}
+          />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[13px]">Sewing only</span>
+          <span className="block text-[11px] leading-snug text-ink/55">
+            {on ? "You bring the fabric — same design, cut and finishing" : "Off: we source the fabric to match this design"}
+          </span>
+        </span>
+        {price != null && <span className="text-[13px] tabular-nums">{formatNaira(price)}</span>}
+      </button>
+      {on && (
+        <p className="craft-swap mt-3 border-l border-gold/70 pl-4 text-[12px] leading-relaxed text-ink/65">
+          The finished look depends on your cloth. We&rsquo;ll confirm it suits this design, and
+          how much you need, before we cut.
+        </p>
+      )}
+    </div>
   );
-}
-
-const noSubscribe = () => () => {};
-
-function useLinkedSelection(pricing: ProductPricing | undefined) {
-  const search = useSyncExternalStore(
-    noSubscribe,
-    () => window.location.search,
-    () => "",
-  );
-  if (!pricing || !search) return {};
-  const q = new URLSearchParams(search);
-  const t = q.get("tier");
-  const tier = isTierId(t) && pricing.tiers.some((x) => x.id === t) ? t : undefined;
-  const service = q.get("service");
-  const want: ServiceMode | undefined =
-    service === "sewing" ? "sewing" : service === "complete" || service === "full" ? "full" : undefined;
-  const mode =
-    want && garmentsPrice(pricing.garments, tier ?? defaultTier(pricing)!, want) != null ? want : undefined;
-  return { tier, mode };
 }
 
 /**
@@ -252,14 +193,10 @@ function useLinkedSelection(pricing: ProductPricing | undefined) {
 export function ProductConfigurator({ product }: { product: ProductWithCollection }) {
   const { fabrics, colours, sizes } = product.options;
   const pricing = product.pricing;
-  // Arriving from the pricing page (?tier=gold&service=sewing) keeps that
-  // selection, when this piece genuinely offers it.
-  const fromLink = useLinkedSelection(pricing);
-  const [tierChoice, setTier] = useState<TierId>();
-  const [modeChoice, setMode] = useState<ServiceMode>();
-  const tier = tierChoice ?? fromLink.tier ?? (pricing ? defaultTier(pricing) : undefined);
-  const mode: ServiceMode =
-    modeChoice ?? fromLink.mode ?? (pricing && !offersService(pricing, "full") ? "sewing" : "full");
+  // One tier per design; the service (and ?service= from the pricing page) is
+  // shared with the header price.
+  const tier = pricing?.tiers[0]?.id;
+  const { mode, setMode, canToggle, price: servicePrice } = useServiceMode(product);
   const [addOns, setAddOns] = useState<string[]>([]);
   const [fabric, setFabric] = useState(fabrics[0] ?? "");
   const [colour, setColour] = useState(colours[0] ?? "");
@@ -269,15 +206,6 @@ export function ProductConfigurator({ product }: { product: ProductWithCollectio
   const origin = useOrigin();
   const { whatsappNumber } = useSiteSettings();
 
-  // Switching tier keeps the service when that tier offers it.
-  const chooseTier = (t: TierId) => {
-    setTier(t);
-    if (pricing && garmentsPrice(pricing.garments, t, mode) == null) {
-      setMode(mode === "full" ? "sewing" : "full");
-    }
-  };
-
-  const sewing = pricing && tier ? offersService(pricing, "sewing") : false;
   const extras = pricing && tier ? availableAddOns(pricing, tier, mode) : [];
   const quote = pricing && tier ? buildQuote(pricing, tier, mode, addOns, quantity) : undefined;
   const tierName = pricing?.tiers.find((t) => t.id === tier)?.name;
@@ -314,15 +242,15 @@ export function ProductConfigurator({ product }: { product: ProductWithCollectio
     return () => io.disconnect();
   }, []);
 
-  const ctaLabel = product.price ? "MAKE IT YOURS" : "ENQUIRE ON WHATSAPP";
+  const ctaLabel = product.price ? "ORDER ON WHATSAPP" : "ENQUIRE ON WHATSAPP";
 
   return (
     <div className="flex flex-col gap-8">
       {pricing && tier && (
-        <TierPicker pricing={pricing} tier={tier} mode={mode} onChange={chooseTier} />
+        <TierLabel pricing={pricing} mode={mode} />
       )}
-      {pricing && tier && sewing && (
-        <ServicePicker pricing={pricing} tier={tier} mode={mode} onChange={setMode} />
+      {pricing && tier && canToggle && (
+        <SewingToggle mode={mode} price={servicePrice} onChange={setMode} />
       )}
 
       {showFabric && (

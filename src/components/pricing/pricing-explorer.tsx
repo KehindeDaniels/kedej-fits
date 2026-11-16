@@ -403,6 +403,16 @@ function ResultTile({
   }
   const priced = card.price != null;
   const single = sel.view === "selected" && tier;
+  // The same piece with the other fabric choice, in the same tier(s).
+  const other: ServiceMode = sel.service === "full" ? "sewing" : "full";
+  const alt = product.offerings.filter(
+    (o) => o.garmentTypeId === sel.type && o.service === other && card.tiers.includes(o.tier),
+  );
+  const altPrice = alt.length > 0 ? Math.min(...alt.map((o) => o.price)) : undefined;
+  const altLine =
+    altPrice == null
+      ? undefined
+      : `${other === "sewing" ? "Sewing only" : "With our fabric"} · ${formatNaira(altPrice)}`;
   return (
     <ProductCard
       product={product.source}
@@ -410,7 +420,10 @@ function ResultTile({
       showCollection
       selection={{
         href: q.size > 0 ? `${product.href}?${q}` : product.href,
-        priceLine: priced ? `${card.from ? "From " : ""}${formatNaira(card.price!)}` : product.priceLabel,
+        priceLine: priced
+          ? `${formatNaira(card.price!)}${sel.service === "sewing" ? " · sewing only" : ""}`
+          : product.priceLabel,
+        altLine,
         tiers: card.tiers,
         note: card.drivers.length > 0 ? `Includes ${card.drivers.join(" + ").toLowerCase()}` : undefined,
         enquiry:

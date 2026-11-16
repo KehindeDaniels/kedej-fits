@@ -70,7 +70,6 @@ const PAGE_PATH: Record<PageKey, string> = {
   bespoke: "/bespoke",
   pricing: "/pricing",
   about: "/about",
-  journal: "/journal",
   contact: "/contact",
 };
 

@@ -154,8 +154,9 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
     tiers: garments.length > 0 ? list("tiers", TIER_IDS) : [...TIER_IDS],
     add_ons: garments.length > 0 ? list("addOns").filter((s) => !garments.includes(s)) : [],
   };
-  if (garments.length > 0 && pricing.tiers.length === 0) {
-    return { error: "Choose at least one tier the piece is offered in." };
+  // One design, one tier (the photo shows that standard).
+  if (garments.length > 0 && pricing.tiers.length !== 1) {
+    return { error: "Choose the tier this piece is made in — one per design." };
   }
 
   const row = {

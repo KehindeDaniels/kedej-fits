@@ -244,17 +244,20 @@ function ToggleChip({
   checked,
   onChange,
   children,
+  single = false,
 }: {
   name: string;
   value: string;
   checked: boolean;
   onChange: () => void;
   children: ReactNode;
+  /** One choice only (radio) instead of any number (checkbox). */
+  single?: boolean;
 }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2 border border-ink/15 px-3 py-2 text-[13px] transition-colors has-checked:border-ink has-checked:bg-ink has-checked:text-ivory hover:border-ink/50">
+    <label className="flex cursor-pointer items-center gap-2 border border-ink/15 px-3 py-2 text-[13px] transition-colors has-checked:border-ink has-checked:bg-ink has-checked:text-ivory has-focus-visible:outline-1 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink hover:border-ink/50">
       <input
-        type="checkbox"
+        type={single ? "radio" : "checkbox"}
         name={name}
         value={value}
         checked={checked}
@@ -272,7 +275,11 @@ function ToggleChip({
  */
 function PricingFields({ rateCard, product }: { rateCard: RateCard; product?: AdminProduct }) {
   const [garments, setGarments] = useState<string[]>(product?.garments ?? []);
-  const [tiers, setTiers] = useState<string[]>(product?.tiers ?? rateCard.tiers.map((t) => t.id));
+  // One design, one tier: the photo, the tier and the price describe the same
+  // garment. Pieces saved before this rule may still hold several — the
+  // editor then has to pick one.
+  const [tier, setTier] = useState<string>(product?.tiers.length === 1 ? product.tiers[0] : "");
+  const legacyTiers = product && product.garments.length > 0 && product.tiers.length > 1;
   const [addOns, setAddOns] = useState<string[]>(product?.addOns ?? []);
   const toggle = (list: string[], set: (v: string[]) => void, v: string) =>
     set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -297,8 +304,8 @@ function PricingFields({ rateCard, product }: { rateCard: RateCard; product?: Ad
           PRICING FROM THE RATE CARD
         </h2>
         <p className="mt-1 text-xs leading-relaxed text-ink/50">
-          Choose what the piece is made of — e.g. a three-piece suit is Suit + Waistcoat. Its
-          price for each tier comes from the{" "}
+          Choose what the piece is made of — e.g. a three-piece suit is Suit + Waistcoat — and
+          the tier it is made in. Its price comes from the{" "}
           <a href="/admin/pricing" className="underline underline-offset-2 hover:text-ink">
             rate card
           </a>
@@ -326,23 +333,38 @@ function PricingFields({ rateCard, product }: { rateCard: RateCard; product?: Ad
       {chosen.length > 0 && (
         <>
           <div className="flex flex-col gap-2">
-            <span className="text-[10px] tracking-[0.25em] text-ink/45">OFFERED IN</span>
+            <span className="text-[10px] tracking-[0.25em] text-ink/45">TIER (ONE PER DESIGN)</span>
+            <p className="text-xs leading-relaxed text-ink/50">
+              The tier this design is made in — its photo should show that standard. For the same
+              style in another tier, add it as a separate piece with its own photo. Both prices
+              below are offered on the piece: with our fabric, and sewing only with the
+              customer&rsquo;s fabric.
+            </p>
+            {legacyTiers && !tier && (
+              <p className="border-l-2 border-gold pl-3 text-xs leading-relaxed text-ink/70">
+                This piece is still offered in{" "}
+                {product.tiers.length === 3 ? "all three tiers" : `${product.tiers.length} tiers`}.
+                Choose the one it is made in.
+              </p>
+            )}
             <div className="flex flex-wrap gap-2">
               {rateCard.tiers.map((t) => {
                 const full = garmentsPrice(chosen, t.id, "full");
                 const sewing = garmentsPrice(chosen, t.id, "sewing");
+                if (full == null && sewing == null) return null;
                 return (
                   <ToggleChip
                     key={t.id}
+                    single
                     name="tiers"
                     value={t.id}
-                    checked={tiers.includes(t.id)}
-                    onChange={() => toggle(tiers, setTiers, t.id)}
+                    checked={tier === t.id}
+                    onChange={() => setTier(t.id)}
                   >
                     {t.name}
                     <span className="tabular-nums opacity-70">
                       {full != null ? formatNaira(full) : "—"}
-                      {sewing != null && ` · sewing ${formatNaira(sewing)}`}
+                      {sewing != null && ` · own fabric ${formatNaira(sewing)}`}
                     </span>
                   </ToggleChip>
                 );

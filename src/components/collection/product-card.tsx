@@ -4,7 +4,7 @@ import { SaveButton } from "@/components/collection/save-button";
 import { TierMark } from "@/components/pricing/tier-mark";
 import { ProductWhatsAppLink } from "@/components/whatsapp/product-whatsapp-link";
 import { WhatsAppGlyph } from "@/components/whatsapp/whatsapp-glyph";
-import { formatProductPrice, heroMedia, productHref } from "@/lib/data/catalogue-utils";
+import { formatProductPrice, heroMedia, sewingOnlyLine, productHref } from "@/lib/data/catalogue-utils";
 import type { TierId } from "@/lib/pricing";
 import type { ProductWithCollection } from "@/types/catalogue";
 
@@ -17,6 +17,8 @@ export interface CardSelection {
   href: string;
   /** The matching offering's price line, e.g. "₦90,000" or "From ₦60,000". */
   priceLine: string;
+  /** The same piece with the other fabric choice, e.g. "or ₦195,000 with our fabric". */
+  altLine?: string;
   /** Tiers to mark — the selected one, or every matching tier. */
   tiers: TierId[];
   /** Why the price is above the tier rate, e.g. "Includes waistcoat". */
@@ -29,7 +31,7 @@ export interface CardSelection {
 /**
  * The catalogue card, used everywhere a piece is listed (collections, related
  * pieces, the pricing page). Two intents, two actions: View details for the
- * customer still deciding, Make It Yours (WhatsApp) for the one ready to
+ * customer still deciding, Order on WhatsApp for the one ready to
  * order. The tier pips beside the price use the pricing page's metals, so a
  * piece reads the same wherever it is met.
  */
@@ -46,7 +48,7 @@ export function ProductCard({
   showCollection?: boolean;
 }) {
   const href = selection?.href ?? productHref(product);
-  const cta = product.price ? "MAKE IT YOURS" : "ENQUIRE ON WHATSAPP";
+  const cta = product.price ? "ORDER ON WHATSAPP" : "ENQUIRE ON WHATSAPP";
   const allTiers = product.pricing?.tiers ?? [];
   const tiers = selection
     ? allTiers.filter((t) => selection.tiers.includes(t.id))
@@ -93,6 +95,11 @@ export function ProductCard({
         </p>
         <TierMark tiers={tiers} />
       </div>
+      {(selection ? selection.altLine : sewingOnlyLine(product)) && (
+        <p className="mt-1 text-[12px] leading-snug text-ink/60 tabular-nums">
+          {selection ? selection.altLine : sewingOnlyLine(product)}
+        </p>
+      )}
       {selection?.note && (
         <p className="mt-1.5 text-[12px] leading-snug text-ink/55">{selection.note}</p>
       )}

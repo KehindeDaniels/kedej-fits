@@ -9,9 +9,9 @@ import { ProductCard } from "@/components/collection/product-card";
 import { SaveButton } from "@/components/collection/save-button";
 import { ProductConfigurator } from "@/components/product/product-configurator";
 import { ProductGallery } from "@/components/product/product-gallery";
+import { ProductPrice } from "@/components/product/product-price";
 import {
   findMovedProduct,
-  formatProductPrice,
   getProductBySlug,
   getProducts,
   getProductsByCollection,
@@ -83,7 +83,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           </div>
 
           <p className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <span className="text-lg tabular-nums">{formatProductPrice(product)}</span>
+            <ProductPrice product={product} />
             {product.pricing && (
               <Link
                 href="/pricing"

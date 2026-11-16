@@ -137,7 +137,6 @@ export type PageKey =
   | "bespoke"
   | "pricing"
   | "about"
-  | "journal"
   | "contact";
 
 export interface PageCopyContext {
@@ -186,10 +185,6 @@ export function pageCopy(key: PageKey, ctx: PageCopyContext) {
     about: {
       title: `About ${SITE_NAME} — ${city} Menswear House`,
       description: `${SITE_NAME} is a bespoke menswear house in ${ctx.locationLine || city}, tailoring Nigerian menswear with African heritage and modern precision.`,
-    },
-    journal: {
-      title: "Journal — Style, Fabric & Fittings",
-      description: `Stories on fabric, modern African menswear and what to expect at a bespoke fitting, from the ${SITE_NAME} atelier.`,
     },
     contact: {
       title: `Contact ${SITE_NAME} — WhatsApp & Studio`,
