@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Minus, Plus } from "lucide-react";
 import { useSiteSettings } from "@/components/site-settings-provider";
 import { useOrigin } from "@/components/whatsapp/product-whatsapp-link";
 import { WhatsAppGlyph } from "@/components/whatsapp/whatsapp-glyph";
-import { productHref } from "@/lib/data/catalogue-utils";
+import { productHref, slugify } from "@/lib/data/catalogue-utils";
 import {
   SERVICE_HINT,
   SERVICE_LABEL,
@@ -15,6 +15,7 @@ import {
   defaultTier,
   formatNaira,
   garmentsPrice,
+  isTierId,
   itemName,
   offersService,
   type ProductPricing,
@@ -64,6 +65,18 @@ function OptionGroup({
   );
 }
 
+/** The pricing page, opened on this piece's garment, service and tier. */
+function compareHref(pricing: ProductPricing, tier: TierId, mode: ServiceMode) {
+  const garment = pricing.garments[0];
+  const q = new URLSearchParams({
+    category: slugify(garment.section || "Other"),
+    type: garment.slug,
+    service: mode === "sewing" ? "sewing" : "complete",
+    tier,
+  });
+  return `/pricing?${q}#tiers`;
+}
+
 /** Bronze / Silver / Gold — each row carries its own price for the chosen service. */
 function TierPicker({
   pricing,
@@ -82,7 +95,7 @@ function TierPicker({
       <div className="mb-3 flex items-baseline justify-between gap-4">
         <legend className="text-[11px] tracking-[0.3em] text-ink/60">CRAFTSMANSHIP</legend>
         <Link
-          href="/pricing#tiers"
+          href={compareHref(pricing, tier, mode)}
           className="hit-area text-[11px] tracking-[0.2em] text-ink/60 underline-offset-4 transition-colors hover:text-ink hover:underline"
         >
           Compare tiers
@@ -211,6 +224,26 @@ function ServicePicker({
   );
 }
 
+const noSubscribe = () => () => {};
+
+function useLinkedSelection(pricing: ProductPricing | undefined) {
+  const search = useSyncExternalStore(
+    noSubscribe,
+    () => window.location.search,
+    () => "",
+  );
+  if (!pricing || !search) return {};
+  const q = new URLSearchParams(search);
+  const t = q.get("tier");
+  const tier = isTierId(t) && pricing.tiers.some((x) => x.id === t) ? t : undefined;
+  const service = q.get("service");
+  const want: ServiceMode | undefined =
+    service === "sewing" ? "sewing" : service === "complete" || service === "full" ? "full" : undefined;
+  const mode =
+    want && garmentsPrice(pricing.garments, tier ?? defaultTier(pricing)!, want) != null ? want : undefined;
+  return { tier, mode };
+}
+
 /**
  * Choose the details, then order on WhatsApp — the message carries every
  * choice, the priced breakdown and the product link, so the conversation
@@ -219,10 +252,14 @@ function ServicePicker({
 export function ProductConfigurator({ product }: { product: ProductWithCollection }) {
   const { fabrics, colours, sizes } = product.options;
   const pricing = product.pricing;
-  const [tier, setTier] = useState<TierId | undefined>(pricing ? defaultTier(pricing) : undefined);
-  const [mode, setMode] = useState<ServiceMode>(
-    pricing && !offersService(pricing, "full") ? "sewing" : "full",
-  );
+  // Arriving from the pricing page (?tier=gold&service=sewing) keeps that
+  // selection, when this piece genuinely offers it.
+  const fromLink = useLinkedSelection(pricing);
+  const [tierChoice, setTier] = useState<TierId>();
+  const [modeChoice, setMode] = useState<ServiceMode>();
+  const tier = tierChoice ?? fromLink.tier ?? (pricing ? defaultTier(pricing) : undefined);
+  const mode: ServiceMode =
+    modeChoice ?? fromLink.mode ?? (pricing && !offersService(pricing, "full") ? "sewing" : "full");
   const [addOns, setAddOns] = useState<string[]>([]);
   const [fabric, setFabric] = useState(fabrics[0] ?? "");
   const [colour, setColour] = useState(colours[0] ?? "");

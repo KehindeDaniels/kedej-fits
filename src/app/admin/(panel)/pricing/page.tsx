@@ -45,8 +45,9 @@ export default async function AdminPricingPage() {
               TIERS
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-ink/50">
-              The description and inclusions appear on the pricing page and product pages only once
-              filled in. Write what genuinely differs — fabric, finishing, fittings, delivery time.
+              Descriptions and inclusions appear on the site only once filled in — leave them empty
+              until each one is confirmed. Write what genuinely differs: fabric, finishing, fittings.
+              Complete outfit and sewing only are written separately.
             </p>
             <TiersForm tiers={tiers} />
           </section>

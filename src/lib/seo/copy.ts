@@ -181,7 +181,7 @@ export function pageCopy(key: PageKey, ctx: PageCopyContext) {
     },
     pricing: {
       title: "Pricing — Bronze, Silver & Gold",
-      description: `The ${SITE_NAME} rate card: published prices for suits, kaftans, Agbada, Senator and shirts in three tiers of craftsmanship, made to order in ${city}.`,
+      description: `Explore ${SITE_NAME} pricing: starting prices for suits, kaftans and separates in Bronze, Silver and Gold, and the made-to-order designs that match, each at its own price — ${city}.`,
     },
     about: {
       title: `About ${SITE_NAME} — ${city} Menswear House`,

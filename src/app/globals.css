@@ -63,6 +63,19 @@
   --brand-brown: #332a23;
   --brand-gold: #b08d57;
 
+  /* Tier metals — the pricing page's Bronze / Silver / Gold cards. Each is a
+     light → base → deep ramp so a medallion or hairline reads as polished
+     metal rather than a flat swatch. Gold's base is the brand gold. */
+  --tier-bronze-light: #e3b48a;
+  --tier-bronze: #a8703f;
+  --tier-bronze-deep: #5e3a1d;
+  --tier-silver-light: #f2f3f5;
+  --tier-silver: #a7abb2;
+  --tier-silver-deep: #5d6168;
+  --tier-gold-light: #ecd49f;
+  --tier-gold: var(--brand-gold);
+  --tier-gold-deep: #6e5230;
+
   /* Minimum touch target — Apple HIG (Buttons, Accessibility): 44×44 pt.
      Used by the `hit-area` utility so small text links stay tappable. */
   --hit-min: 44px;
@@ -209,6 +222,29 @@
   animation-name: hero-mote;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
+}
+
+/* Polished metal fill for the pricing tiers (medallions, hairlines, the
+   selected button): a diagonal light → base → deep ramp with a soft
+   highlight, so the surface catches light like the real thing. */
+@utility metal-bronze {
+  background: radial-gradient(120% 90% at 30% 15%, rgb(255 255 255 / 0.45), transparent 45%),
+    linear-gradient(135deg, var(--tier-bronze-light), var(--tier-bronze) 48%, var(--tier-bronze-deep));
+}
+@utility metal-silver {
+  background: radial-gradient(120% 90% at 30% 15%, rgb(255 255 255 / 0.55), transparent 45%),
+    linear-gradient(135deg, var(--tier-silver-light), var(--tier-silver) 48%, var(--tier-silver-deep));
+}
+@utility metal-gold {
+  background: radial-gradient(120% 90% at 30% 15%, rgb(255 255 255 / 0.5), transparent 45%),
+    linear-gradient(135deg, var(--tier-gold-light), var(--tier-gold) 48%, var(--tier-gold-deep));
+}
+
+/* Glossy card surface: a lit top edge fading into the page, plus a 1px
+   inner highlight along the top — glass over ink, not a flat panel. */
+@utility gloss-surface {
+  background: linear-gradient(165deg, rgb(255 255 255 / 0.08) 0%, rgb(255 255 255 / 0.02) 38%, rgb(0 0 0 / 0.25) 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), inset 0 0 0 1px rgb(255 255 255 / 0.04);
 }
 
 /* Expands an inline link's tap target to at least --hit-min without moving

@@ -7,6 +7,27 @@ import { FIELD, Notice, PRIMARY } from "../ui";
 import { saveRateCard, saveTiers } from "./actions";
 
 const SMALL = "text-[10px] tracking-[0.25em] text-ink/45";
+const LIST =
+  "field-sizing-content min-h-24 resize-none border border-ink/15 bg-transparent px-3 py-2 text-[14px] leading-relaxed placeholder:text-ink/30 focus:border-ink focus:outline-none";
+
+/*
+ * Suggestions only — shown greyed out, never saved or published: the proposed
+ * copy from the pricing requirements, for the owner to confirm, edit or drop.
+ */
+const SUGGESTED: Record<string, { full: string; sewing: string }> = {
+  bronze: {
+    full: "e.g. Standard fabric selection\nProfessional tailoring\nClean classic finishing\nEssential customisation choices",
+    sewing: "e.g. Standard construction\nClean professional finish\nBasic personalisation",
+  },
+  silver: {
+    full: "e.g. Premium fabric options\nRefined tailoring and construction\nEnhanced finishing and detailing\nExpanded customisation choices",
+    sewing: "e.g. Enhanced construction\nRefined detailing\nExpanded personalisation",
+  },
+  gold: {
+    full: "e.g. Luxury and specialty fabric options\nSignature craftsmanship\nIntricate finishing and design details\nExtensive personalisation",
+    sewing: "e.g. Signature construction\nIntricate detailing\nExtensive personalisation",
+  },
+};
 const CELL =
   "w-full min-w-0 border-b border-ink/20 bg-transparent py-1.5 text-[14px] tabular-nums placeholder:text-ink/25 focus:border-ink focus:outline-none";
 
@@ -40,25 +61,50 @@ export function TiersForm({ tiers }: { tiers: PriceTier[] }) {
                 />
               </label>
               <label className="flex flex-col gap-1">
-                <span className={SMALL}>INCLUDED (ONE PER LINE)</span>
+                <span className={SMALL}>COMPLETE OUTFIT — INCLUDED (ONE PER LINE)</span>
                 <textarea
                   name={`${t.id}:inclusions`}
                   defaultValue={t.inclusions.join("\n")}
                   rows={4}
-                  placeholder={"e.g. 2 fittings\nHand-finished buttonholes"}
-                  className="field-sizing-content min-h-24 resize-none border border-ink/15 bg-transparent px-3 py-2 text-[14px] leading-relaxed focus:border-ink focus:outline-none"
+                  placeholder={SUGGESTED[t.id]?.full}
+                  className={LIST}
                 />
               </label>
+              <div className="flex flex-col gap-4 border-t border-ink/10 pt-5">
+                <p className="text-[12px] leading-relaxed text-ink/50">
+                  Sewing only — the customer brings the fabric, so leave fabric out of these.
+                </p>
+                <label className="flex flex-col gap-1">
+                  <span className={SMALL}>SEWING ONLY — WHAT THIS TIER IS</span>
+                  <textarea
+                    name={`${t.id}:sewing_description`}
+                    defaultValue={t.sewingDescription}
+                    maxLength={400}
+                    rows={2}
+                    className={`${FIELD} field-sizing-content min-h-16 resize-none leading-relaxed`}
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className={SMALL}>SEWING ONLY — INCLUDED (ONE PER LINE)</span>
+                  <textarea
+                    name={`${t.id}:sewing_inclusions`}
+                    defaultValue={t.sewingInclusions.join("\n")}
+                    placeholder={SUGGESTED[t.id]?.sewing}
+                    rows={3}
+                    className={LIST}
+                  />
+                </label>
+              </div>
               <label className="flex cursor-pointer items-center gap-2 text-[14px]">
                 <input type="radio" name="featured" value={t.id} defaultChecked={featured === t.id} className="accent-ink" />
-                Recommend this tier
+                Open the pricing page on this tier
               </label>
             </div>
           ))}
         </div>
         <label className="flex cursor-pointer items-center gap-2 text-[13px] text-ink/60">
           <input type="radio" name="featured" value="" defaultChecked={featured === ""} className="accent-ink" />
-          Recommend none
+          No preference
         </label>
         <Notice state={state} />
         <div>

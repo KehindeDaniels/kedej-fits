@@ -61,10 +61,15 @@ export function buildProductEnquiryMessage(product: {
   priceFrom?: boolean;
   /** Absolute product URL, so the team sees exactly which piece. */
   url?: string;
+  /** Chosen on the pricing page, e.g. { label: "Silver · Sewing only", price: 45000 }. */
+  selection?: { label: string; price?: number };
 }) {
-  const price = product.price
-    ? ` ${product.priceFrom ? "from" : "priced at"} ${formatNaira(product.price)}`
-    : "";
+  const sel = product.selection;
+  const price = sel
+    ? ` in ${sel.label}${sel.price ? `, priced at ${formatNaira(sel.price)}` : ""}`
+    : product.price
+      ? ` ${product.priceFrom ? "from" : "priced at"} ${formatNaira(product.price)}`
+      : "";
   const lines = [
     `Hello KEDEJ FITS, I'm interested in the ${product.name} (${product.collectionName})${price}.`,
   ];

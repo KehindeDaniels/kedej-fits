@@ -28,9 +28,15 @@ export interface PriceTier {
   id: TierId;
   name: string;
   tagline: string;
-  /** Empty until the owner writes it — hidden when empty. */
+  /** Empty until the owner writes it — hidden when empty. Complete outfit. */
   description: string;
   inclusions: string[];
+  /**
+   * Sewing-only copy. Kept separate because the customer brings the fabric:
+   * a complete-outfit inclusion like "premium fabric" must never show here.
+   */
+  sewingDescription: string;
+  sewingInclusions: string[];
   featured: boolean;
   sortOrder: number;
 }

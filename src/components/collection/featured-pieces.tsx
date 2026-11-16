@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CataloguePlate, STUDIO_SURFACE } from "@/components/collection/catalogue-plate";
 import { SaveButton } from "@/components/collection/save-button";
+import { TierMark } from "@/components/pricing/tier-mark";
 import { RailArrows, RailProgress } from "@/components/ui/rail-controls";
 import { WhatsAppGlyph } from "@/components/whatsapp/whatsapp-glyph";
 import { useRail } from "@/hooks/use-rail";
@@ -143,8 +144,9 @@ function ProductCard({ product }: { product: ProductWithCollection }) {
               {product.name}
             </Link>
           </h3>
-          <p className="mt-1.5 text-sm text-ivory/65 tabular-nums">
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ivory/65 tabular-nums">
             {formatProductPrice(product)}
+            <TierMark tiers={product.pricing?.tiers ?? []} tone="dark" />
           </p>
         </div>
         <SaveButton productId={product.id} name={product.name} />

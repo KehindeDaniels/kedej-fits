@@ -27,27 +27,46 @@ export async function saveTiers(_prev: FormState, formData: FormData): Promise<F
   // Clear the recommendation first: only one tier may hold it.
   await supabase.from("price_tiers").update({ featured: false }).neq("id", featured);
 
-  for (const id of TIER_IDS) {
-    const name = text(formData, `${id}:name`, 30);
-    if (!name) return { error: "Every tier needs a name." };
-    const inclusions = text(formData, `${id}:inclusions`, 2000)
+  const lines = (key: string) =>
+    text(formData, key, 2000)
       .split(/[\n\r]+/)
       .map((v) => v.trim().slice(0, 120))
       .filter(Boolean)
       .slice(0, 10);
-    const { error } = await supabase
-      .from("price_tiers")
-      .update({
-        name,
-        tagline: text(formData, `${id}:tagline`, 60),
-        description: text(formData, `${id}:description`, 400),
-        inclusions,
-        featured: featured === id,
-      })
-      .eq("id", id);
+
+  let sewingMissing = false;
+  for (const id of TIER_IDS) {
+    const name = text(formData, `${id}:name`, 30);
+    if (!name) return { error: "Every tier needs a name." };
+    const row = {
+      name,
+      tagline: text(formData, `${id}:tagline`, 60),
+      description: text(formData, `${id}:description`, 400),
+      inclusions: lines(`${id}:inclusions`),
+      featured: featured === id,
+    };
+    const sewing = {
+      sewing_description: text(formData, `${id}:sewing_description`, 400),
+      sewing_inclusions: lines(`${id}:sewing_inclusions`),
+    };
+    let { error } = await supabase.from("price_tiers").update({ ...row, ...sewing }).eq("id", id);
+    // Before the pricing-explorer migration the sewing-only columns don't
+    // exist: save the rest rather than nothing, and say what's missing.
+    if (error && (error.code === "42703" || error.code === "PGRST204")) {
+      ({ error } = await supabase.from("price_tiers").update(row).eq("id", id));
+      if (!error && (sewing.sewing_description || sewing.sewing_inclusions.length > 0)) {
+        sewingMissing = true;
+      }
+    }
     if (error) return { error: "Couldn't save the tiers — has the pricing migration been applied?" };
   }
   revalidateSite();
+  if (sewingMissing) {
+    return {
+      error:
+        "Saved, except the sewing-only copy — apply supabase/migrations/20261116090000_pricing_explorer.sql first.",
+    };
+  }
   return { message: "Tiers saved — the site is updated." };
 }
 

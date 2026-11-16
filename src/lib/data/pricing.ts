@@ -50,6 +50,9 @@ export function toPriceTier(row: any): PriceTier {
     tagline: row.tagline ?? "",
     description: row.description ?? "",
     inclusions: (row.inclusions ?? []).filter((s: string) => s.trim()),
+    // Absent until the pricing-explorer migration is applied.
+    sewingDescription: row.sewing_description ?? "",
+    sewingInclusions: (row.sewing_inclusions ?? []).filter((s: string) => s.trim()),
     featured: row.featured,
     sortOrder: row.sort_order ?? 0,
   };

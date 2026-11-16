@@ -25,12 +25,15 @@ export function useOrigin() {
 export function ProductWhatsAppLink({
   product,
   wornBy,
+  selection,
   className,
   children,
 }: {
   product: ProductWithCollection;
   /** Set from a client story — the message asks for the look they wore. */
   wornBy?: string;
+  /** Set from the pricing page — the message names the chosen tier and service. */
+  selection?: { label: string; price?: number };
   className?: string;
   children: ReactNode;
 }) {
@@ -46,6 +49,7 @@ export function ProductWhatsAppLink({
           price: product.price,
           priceFrom: hasPriceChoice(product),
           url,
+          selection,
         }),
     whatsappNumber,
   );
