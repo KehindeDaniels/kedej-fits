@@ -1,0 +1,33 @@
+{
+  "$comment": "Defaults for pieces added through Quick add (/admin/products/quick) and the folder import (scripts/import-catalogue.mjs). Keyed by rate-card slug: a piece takes the lists of its first garment. Everything stays editable per piece in the full editor.",
+  "fabrics": {
+    "kaftan-three-piece": ["Aso-oke", "Brocade", "Damask (Guinea)", "Cashmere", "Help me choose"],
+    "kaftan-two-piece": ["Cashmere", "Linen", "Cotton", "Voile", "Help me choose"],
+    "suit": ["Italian wool", "Wool-mohair", "Linen", "Help me choose"],
+    "waistcoat": ["Italian wool", "Wool-mohair", "Linen", "Help me choose"],
+    "pants": ["Italian wool", "Cotton", "Linen", "Help me choose"],
+    "shirt": [],
+    "default": ["Help me choose"]
+  },
+  "colours": ["Black", "Ivory", "Navy", "Brown", "Something else"],
+  "addOns": {
+    "suit": ["shirt"],
+    "shirt": ["pants"]
+  },
+  "outfits": [
+    { "label": "Three-piece suit", "garments": ["suit", "waistcoat"], "aliases": ["three-piece suit", "3-piece suit", "three piece suit", "suit and waistcoat"] },
+    { "label": "Suit", "garments": ["suit"], "aliases": ["suit", "two-piece suit", "2-piece suit"] },
+    { "label": "Agbada (three-piece)", "garments": ["kaftan-three-piece"], "aliases": ["agbada", "three-piece kaftan", "3-piece kaftan", "three piece"] },
+    { "label": "Senator / kaftan (two-piece)", "garments": ["kaftan-two-piece"], "aliases": ["senator", "kaftan", "two-piece kaftan", "2-piece kaftan", "buba", "buba and sokoto", "two piece"] },
+    { "label": "Shirt", "garments": ["shirt"], "aliases": ["shirt"] },
+    { "label": "Trousers", "garments": ["pants"], "aliases": ["trousers", "pants"] },
+    { "label": "Waistcoat", "garments": ["waistcoat"], "aliases": ["waistcoat", "vest"] }
+  ],
+  "collectionOutfit": {
+    "agbada": "kaftan-three-piece",
+    "senator": "kaftan-two-piece",
+    "kaftans": "kaftan-two-piece",
+    "suits": "suit",
+    "shirts": "shirt"
+  }
+}

@@ -4,7 +4,7 @@ import { listAdminCollections, listAdminProducts } from "@/lib/admin/catalogue";
 import { formatPrice } from "@/lib/data/catalogue-utils";
 import { getRateCard } from "@/lib/data/pricing";
 import { resolveProductPricing, startingPrice } from "@/lib/pricing";
-import { PRIMARY, PageTitle } from "../ui";
+import { PRIMARY, PageTitle, SECONDARY } from "../ui";
 
 export default async function AdminProductsPage({
   searchParams,
@@ -31,9 +31,14 @@ export default async function AdminProductsPage({
         eyebrow="CATALOGUE"
         title="Products"
         action={
-          <Link href="/admin/products/new" className={PRIMARY}>
-            + NEW PIECE
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/admin/products/new" className={SECONDARY}>
+              FULL EDITOR
+            </Link>
+            <Link href="/admin/products/quick" className={PRIMARY}>
+              + QUICK ADD
+            </Link>
+          </div>
         }
       />
 

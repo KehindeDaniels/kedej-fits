@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { pieceDefaults } from "@/lib/admin/catalogue-defaults";
 import { requireAdmin } from "@/lib/admin/dal";
 import { slugify } from "@/lib/data/catalogue-utils";
 import { TIER_IDS } from "@/lib/pricing";
@@ -255,6 +256,129 @@ export async function addProductMedia(input: {
   if (error) return { ok: false as const };
   refreshSite();
   return { ok: true as const };
+}
+
+// ---- Quick add ----------------------------------------------------------
+
+const quickPhoto = z.object({
+  path: z.string().regex(/^products\/[0-9a-f-]{36}\.(webp|jpg|png)$/),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  cutout: z.boolean(),
+});
+
+const quickSchema = z.object({
+  name: z.string().trim().min(1, "Give the piece a name.").max(80),
+  collectionId: z.uuid("Choose a collection."),
+  garments: z.array(z.string().regex(/^[a-z0-9-]{1,80}$/)).min(1, "Choose what the piece is.").max(6),
+  tier: z.enum(TIER_IDS, { message: "Choose the tier it is made in." }),
+  colour: z.string().trim().max(40),
+  description: z.string().trim().max(2000),
+  featured: z.boolean(),
+  photos: z.array(quickPhoto).min(1, "Add at least one photo.").max(12),
+});
+
+export type QuickAddInput = z.input<typeof quickSchema>;
+export type QuickAddResult =
+  | { ok: true; id: string; href: string; name: string }
+  | { ok: false; error: string };
+
+/**
+ * One call publishes a whole piece: the photos are already uploaded (signed
+ * URLs), everything not asked for — address, fabrics, colours, add-ons, SEO —
+ * is filled in from defaults and stays editable in the full editor.
+ */
+export async function quickAddProduct(input: QuickAddInput): Promise<QuickAddResult> {
+  await requireAdmin();
+  const parsed = quickSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
+  const d = parsed.data;
+  const supabase = createServiceClient();
+
+  const [{ data: collection }, { data: rateCard }] = await Promise.all([
+    supabase.from("collections").select("slug").eq("id", d.collectionId).maybeSingle(),
+    supabase.from("rate_card").select("slug"),
+  ]);
+  if (!collection) return { ok: false, error: "That collection no longer exists." };
+  const known = new Set((rateCard ?? []).map((r) => r.slug));
+  if (!d.garments.every((g) => known.has(g))) {
+    return { ok: false, error: "That garment isn't on the rate card any more — reload the page." };
+  }
+
+  const { fabrics, colours, addOns } = pieceDefaults(d.garments, d.colour);
+  const { count } = await supabase
+    .from("products")
+    .select("id", { count: "exact", head: true })
+    .eq("collection_id", d.collectionId);
+
+  // The owner never sees the address: pick a free one.
+  const base = slugify(d.name) || "piece";
+  let slug = base;
+  let id: string | undefined;
+  for (let n = 2; n < 50 && !id; n++) {
+    const { data, error } = await supabase
+      .from("products")
+      .insert({
+        slug,
+        name: d.name,
+        collection_id: d.collectionId,
+        description: d.description,
+        price: null,
+        featured: d.featured,
+        available: true,
+        whatsapp_enabled: true,
+        sort_order: (count ?? 0) + 1,
+        fabrics,
+        colours,
+        garments: d.garments,
+        tiers: [d.tier],
+        add_ons: addOns,
+      })
+      .select("id")
+      .single();
+    if (data) id = data.id;
+    else if (uniqueViolation(error)) slug = `${base}-${n}`;
+    else break;
+  }
+  if (!id) {
+    await removeFiles(d.photos.map((p) => p.path));
+    return { ok: false, error: "Couldn't publish the piece — try again." };
+  }
+
+  const { error: mediaError } = await supabase.from("product_media").insert(
+    d.photos.map((p, i) => ({
+      product_id: id,
+      path: p.path,
+      alt: i === 0 ? d.name : `${d.name} — photo ${i + 1}`,
+      type: i === 0 ? "hero" : "gallery",
+      cutout: p.cutout,
+      width: p.width,
+      height: p.height,
+      sort_order: i,
+    })),
+  );
+  if (mediaError) {
+    // Don't leave a piece without photos on the site.
+    await supabase.from("products").delete().eq("id", id);
+    await removeFiles(d.photos.map((p) => p.path));
+    return { ok: false, error: "Couldn't save the photos — try again." };
+  }
+
+  refreshSite();
+  return { ok: true, id, href: `/collections/${collection.slug}/${slug}`, name: d.name };
+}
+
+/**
+ * Photos uploaded in Quick add and then removed (or the page abandoned)
+ * before publishing. Only deletes files no piece uses.
+ */
+export async function discardCatalogueUploads(paths: string[]) {
+  await requireAdmin();
+  const list = paths.filter((p) => quickPhoto.shape.path.safeParse(p).success).slice(0, 24);
+  if (list.length === 0) return;
+  const { data } = await createServiceClient().from("product_media").select("path").in("path", list);
+  const used = new Set((data ?? []).map((m) => m.path));
+  await removeFiles(list.filter((p) => !used.has(p)));
 }
 
 export async function deleteProduct(formData: FormData) {

@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# catalogue photo folders for scripts/import-catalogue.mjs
+/catalogue-import/
