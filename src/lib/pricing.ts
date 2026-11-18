@@ -9,6 +9,11 @@
  * so a product page, the pricing page and the WhatsApp message can never
  * disagree. Nothing here invents a number: a tier or service the rate card
  * leaves blank is simply not offered.
+ *
+ * A piece may carry its own complete-outfit price (`customFull`), but only
+ * inside its tier's range: from the tier's rate up to just under the next
+ * tier's rate (no ceiling above Gold). One out of range is ignored, never
+ * clamped. Sewing only is always the rate card.
  */
 
 export const TIER_IDS = ["bronze", "silver", "gold"] as const;
@@ -65,6 +70,8 @@ export interface ProductPricing {
   tiers: PriceTier[];
   garments: RateCardItem[];
   addOns: RateCardItem[];
+  /** The piece's own complete-outfit price — set only when inside its tier's range. */
+  customFull?: number;
 }
 
 export interface QuoteLine {
@@ -105,6 +112,48 @@ export function garmentsPrice(
   return sum;
 }
 
+/**
+ * The complete-outfit prices a piece in this tier may be given: from the
+ * tier's rate up to just under the next tier's. No next tier → no ceiling.
+ */
+export function customPriceRange(
+  garments: RateCardItem[],
+  tier: TierId,
+): { min: number; max?: number } | undefined {
+  const min = garmentsPrice(garments, tier, "full");
+  if (min == null) return undefined;
+  const next = TIER_IDS.slice(TIER_IDS.indexOf(tier) + 1)
+    .map((t) => garmentsPrice(garments, t, "full"))
+    .find((p) => p != null);
+  return next != null && next > min ? { min, max: next - 1 } : { min };
+}
+
+/** Why a custom price can't be used, or undefined when it can. */
+export function customPriceError(
+  garments: RateCardItem[],
+  tier: TierId,
+  price: number,
+): string | undefined {
+  const range = customPriceRange(garments, tier);
+  if (!range) return "This piece has no complete-outfit price to customise.";
+  if (price >= range.min && (range.max == null || price <= range.max)) return undefined;
+  return range.max == null
+    ? `Custom price must be ${formatNaira(range.min)} or more.`
+    : `Custom price must be between ${formatNaira(range.min)} and ${formatNaira(range.max)}.`;
+}
+
+/** What this piece costs in a tier and service — its custom price for the complete outfit, if set. */
+export function piecePrice(
+  pricing: ProductPricing,
+  tier: TierId,
+  mode: ServiceMode,
+): number | undefined {
+  if (mode === "full" && pricing.customFull != null && tier === pricing.tiers[0]?.id) {
+    return pricing.customFull;
+  }
+  return garmentsPrice(pricing.garments, tier, mode);
+}
+
 export function offersService(pricing: ProductPricing, mode: ServiceMode, tier?: TierId) {
   const tiers = tier ? [tier] : pricing.tiers.map((t) => t.id);
   return tiers.some((t) => garmentsPrice(pricing.garments, t, mode) != null);
@@ -113,7 +162,7 @@ export function offersService(pricing: ProductPricing, mode: ServiceMode, tier?:
 /** Lowest complete-outfit price across the tiers offered — the "From" price. */
 export function startingPrice(pricing: ProductPricing): number | undefined {
   const prices = pricing.tiers
-    .map((t) => garmentsPrice(pricing.garments, t.id, "full"))
+    .map((t) => piecePrice(pricing, t.id, "full"))
     .filter((p): p is number => p != null);
   return prices.length > 0 ? Math.min(...prices) : undefined;
 }
@@ -121,7 +170,7 @@ export function startingPrice(pricing: ProductPricing): number | undefined {
 export function priceRange(pricing: ProductPricing): { low: number; high: number } | undefined {
   const prices = pricing.tiers.flatMap((t) =>
     (["full", "sewing"] as const)
-      .map((m) => garmentsPrice(pricing.garments, t.id, m))
+      .map((m) => piecePrice(pricing, t.id, m))
       .filter((p): p is number => p != null),
   );
   return prices.length > 0 ? { low: Math.min(...prices), high: Math.max(...prices) } : undefined;
@@ -149,7 +198,7 @@ export function buildQuote(
   addOnSlugs: string[],
   quantity = 1,
 ): Quote | undefined {
-  const base = garmentsPrice(pricing.garments, tier, mode);
+  const base = piecePrice(pricing, tier, mode);
   if (base == null) return undefined;
   const tierName = pricing.tiers.find((t) => t.id === tier)?.name ?? tier;
   const lines: QuoteLine[] = [
@@ -170,7 +219,7 @@ export function buildQuote(
 
 /** Resolve a product's stored links against the rate card. */
 export function resolveProductPricing(
-  links: { garments: string[]; tiers: string[]; addOns: string[] },
+  links: { garments: string[]; tiers: string[]; addOns: string[]; customPrice?: number | null },
   rateCard: RateCardItem[],
   tiers: PriceTier[],
 ): ProductPricing | undefined {
@@ -191,7 +240,10 @@ export function resolveProductPricing(
   const addOns = links.addOns
     .map((s) => bySlug.get(s))
     .filter((a): a is RateCardItem => !!a && !links.garments.includes(a.slug));
-  return { tiers: [tier], garments, addOns };
+  const custom = links.customPrice;
+  const customFull =
+    custom != null && customPriceError(garments, tier.id, custom) == null ? custom : undefined;
+  return { tiers: [tier], garments, addOns, ...(customFull != null && { customFull }) };
 }
 
 /** Rate card rows grouped under their section headings, in order. */
