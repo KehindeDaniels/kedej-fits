@@ -1,4 +1,4 @@
-import { garmentsPrice, type ServiceMode } from "@/lib/pricing";
+import { piecePrice, type ServiceMode } from "@/lib/pricing";
 import type { Collection, Product, ProductMedia, ProductWithCollection } from "@/types/catalogue";
 
 /* Pure catalogue helpers, safe for client components. */
@@ -31,7 +31,7 @@ export function servicePrices(product: Pick<Product, "pricing">) {
   const tier = p?.tiers[0]?.id;
   if (!p || !tier) return out;
   for (const mode of ["full", "sewing"] as const) {
-    const price = garmentsPrice(p.garments, tier, mode);
+    const price = piecePrice(p, tier, mode);
     if (price != null) out[mode] = price;
   }
   return out;

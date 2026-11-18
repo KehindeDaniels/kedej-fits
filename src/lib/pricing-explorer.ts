@@ -9,7 +9,7 @@
  *   orderable piece can be had at exactly that amount (see `rateClaim`).
  * - the **offering price** — what one catalogue piece actually costs in one
  *   tier and service. It is the same number the piece's own page shows
- *   (lib/pricing.ts `garmentsPrice`), so the pricing page and the product
+ *   (lib/pricing.ts `piecePrice`), so the pricing page and the product
  *   page can never disagree. A piece made of more than one garment costs
  *   more than the tier's rate, and says why (`drivers`).
  *
@@ -24,8 +24,8 @@
 import { slugify } from "@/lib/data/catalogue-utils";
 import {
   TIER_IDS,
-  garmentsPrice,
   isTierId,
+  piecePrice,
   type PriceTier,
   type RateCardItem,
   type ServiceMode,
@@ -151,7 +151,7 @@ function offeringsFor(product: ProductWithCollection): Offering[] {
   const drivers = rest.map((g) => g.name);
   return pricing.tiers.flatMap((t) =>
     SERVICES.flatMap((service) => {
-      const price = garmentsPrice(pricing.garments, t.id, service);
+      const price = piecePrice(pricing, t.id, service);
       return price == null
         ? []
         : [{ garmentTypeId: primary.slug, service, tier: t.id, price, drivers }];

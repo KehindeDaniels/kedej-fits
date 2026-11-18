@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
-import { garmentsPrice, type ServiceMode } from "@/lib/pricing";
+import { garmentsPrice, piecePrice, type ServiceMode } from "@/lib/pricing";
 import type { Product } from "@/types/catalogue";
 
 /*
@@ -46,6 +46,6 @@ export function useServiceMode(product: Pick<Product, "id" | "pricing">) {
     setMode: (m: ServiceMode) => setChoice(product.id, m),
     /** Both are offered, so the toggle is worth showing. */
     canToggle: offers("full") && offers("sewing"),
-    price: tier && pricing ? garmentsPrice(pricing.garments, tier, mode) : undefined,
+    price: tier && pricing ? piecePrice(pricing, tier, mode) : undefined,
   };
 }
