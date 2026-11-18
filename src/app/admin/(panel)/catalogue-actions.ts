@@ -6,7 +6,8 @@ import { z } from "zod";
 import { pieceDefaults } from "@/lib/admin/catalogue-defaults";
 import { requireAdmin } from "@/lib/admin/dal";
 import { slugify } from "@/lib/data/catalogue-utils";
-import { TIER_IDS } from "@/lib/pricing";
+import { getRateCard } from "@/lib/data/pricing";
+import { TIER_IDS, customPriceError, isTierId, type RateCardItem } from "@/lib/pricing";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { revalidateSite } from "@/lib/seo/revalidate";
 import { CATALOGUE_BUCKET } from "@/lib/supabase/env";
@@ -99,29 +100,63 @@ async function removeFiles(paths: (string | null | undefined)[]) {
 
 // ---- Products -----------------------------------------------------------
 
+/** A naira amount typed by hand: "₦185,000" → 185000, empty → null. */
+const nairaInput = z
+  .string()
+  .trim()
+  .transform((v) => v.replace(/[₦,\s]/g, ""))
+  .refine((v) => v === "" || /^\d{1,9}$/.test(v), "Enter the price as a number, e.g. 185000.")
+  .transform((v) => (v === "" ? null : Number(v)));
+
 const productSchema = z.object({
   name: z.string().trim().min(1, "Give the piece a name.").max(80),
   slug: z.string().trim().max(80),
   collectionId: z.uuid("Choose a collection."),
   description: z.string().trim().max(2000),
-  price: z
-    .string()
-    .trim()
-    .transform((v) => v.replace(/[₦,\s]/g, ""))
-    .refine((v) => v === "" || /^\d{1,9}$/.test(v), "Enter the price as a number, e.g. 185000.")
-    .transform((v) => (v === "" ? null : Number(v))),
+  price: nairaInput,
+  customPrice: nairaInput,
 });
+
+const missingColumn = (error: { code?: string } | null) =>
+  error?.code === "42703" || error?.code === "PGRST204";
+
+/**
+ * A custom complete-outfit price must sit inside the piece's tier range on
+ * the current rate card. Returns the error to show, or undefined.
+ */
+async function checkCustomPrice(garments: string[], tier: string | undefined, price: number) {
+  if (!isTierId(tier)) return "Choose the tier this piece is made in — one per design.";
+  const { items } = await getRateCard();
+  const chosen = garments
+    .map((slug) => items.find((i) => i.slug === slug))
+    .filter((i): i is RateCardItem => i !== undefined);
+  if (chosen.length !== garments.length) {
+    return "That garment isn't on the rate card any more — reload the page.";
+  }
+  return customPriceError(chosen, tier, price);
+}
 
 async function savePricing(
   id: string,
-  pricing: { garments: string[]; tiers: string[]; add_ons: string[] },
+  pricing: { garments: string[]; tiers: string[]; add_ons: string[]; custom_price: number | null },
 ) {
-  const { error } = await createServiceClient().from("products").update(pricing).eq("id", id);
+  const products = createServiceClient().from("products");
+  const { error } = await products.update(pricing).eq("id", id);
   if (!error) return undefined;
-  if (error.code === "42703" || error.code === "PGRST204") {
-    return pricing.garments.length > 0
-      ? "Saved, but rate-card pricing needs the pricing migration applied first."
-      : undefined;
+  if (missingColumn(error)) {
+    // Before the custom-price migration: keep the rate-card links working.
+    const { custom_price, ...links } = pricing;
+    const retry = await createServiceClient().from("products").update(links).eq("id", id);
+    if (!retry.error) {
+      return custom_price != null
+        ? "Saved, but the custom price needs the custom-price migration applied first."
+        : undefined;
+    }
+    if (missingColumn(retry.error)) {
+      return pricing.garments.length > 0
+        ? "Saved, but rate-card pricing needs the pricing migration applied first."
+        : undefined;
+    }
   }
   return "Saved, but the rate-card links couldn't be saved — try again.";
 }
@@ -137,6 +172,7 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
     collectionId: text(formData, "collectionId"),
     description: text(formData, "description"),
     price: text(formData, "price"),
+    customPrice: text(formData, "customPrice"),
   });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { name, collectionId, description, price } = parsed.data;
@@ -150,14 +186,20 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
       .filter((v) => (allowed ? allowed.includes(v) : /^[a-z0-9-]{1,80}$/.test(v)))
       .slice(0, 6);
   const garments = list("garments");
+  const customPrice = garments.length > 0 ? parsed.data.customPrice : null;
   const pricing = {
     garments,
     tiers: garments.length > 0 ? list("tiers", TIER_IDS) : [...TIER_IDS],
     add_ons: garments.length > 0 ? list("addOns").filter((s) => !garments.includes(s)) : [],
+    custom_price: customPrice,
   };
   // One design, one tier (the photo shows that standard).
   if (garments.length > 0 && pricing.tiers.length !== 1) {
     return { error: "Choose the tier this piece is made in — one per design." };
+  }
+  if (customPrice != null) {
+    const customError = await checkCustomPrice(garments, pricing.tiers[0], customPrice);
+    if (customError) return { error: customError };
   }
 
   const row = {
@@ -276,6 +318,7 @@ const quickSchema = z.object({
   description: z.string().trim().max(2000),
   featured: z.boolean(),
   photos: z.array(quickPhoto).min(1, "Add at least one photo.").max(12),
+  customPrice: z.number().int().min(0).max(999_999_999).nullable(),
 });
 
 export type QuickAddInput = z.input<typeof quickSchema>;
@@ -303,6 +346,10 @@ export async function quickAddProduct(input: QuickAddInput): Promise<QuickAddRes
   const known = new Set((rateCard ?? []).map((r) => r.slug));
   if (!d.garments.every((g) => known.has(g))) {
     return { ok: false, error: "That garment isn't on the rate card any more — reload the page." };
+  }
+  if (d.customPrice != null) {
+    const customError = await checkCustomPrice(d.garments, d.tier, d.customPrice);
+    if (customError) return { ok: false, error: customError };
   }
 
   const { fabrics, colours, addOns } = pieceDefaults(d.garments, d.colour);
@@ -333,12 +380,20 @@ export async function quickAddProduct(input: QuickAddInput): Promise<QuickAddRes
         garments: d.garments,
         tiers: [d.tier],
         add_ons: addOns,
+        // Only sent when set, so Quick add works before the custom-price migration.
+        ...(d.customPrice != null && { custom_price: d.customPrice }),
       })
       .select("id")
       .single();
     if (data) id = data.id;
     else if (uniqueViolation(error)) slug = `${base}-${n}`;
-    else break;
+    else if (missingColumn(error) && d.customPrice != null) {
+      await removeFiles(d.photos.map((p) => p.path));
+      return {
+        ok: false,
+        error: "The custom price needs the custom-price migration applied first — leave it empty for now.",
+      };
+    } else break;
   }
   if (!id) {
     await removeFiles(d.photos.map((p) => p.path));

@@ -7,6 +7,7 @@ import { defaultOutfitFor, outfitKey, type Outfit } from "@/lib/admin/catalogue-
 import { formatNaira, garmentsPrice, type RateCard, type TierId } from "@/lib/pricing";
 import { discardCatalogueUploads, quickAddProduct } from "../../catalogue-actions";
 import { FIELD, LABEL, Notice, PRIMARY, SECONDARY } from "../../ui";
+import { CustomPriceField, parseNaira } from "../custom-price-field";
 
 interface Photo {
   key: string;
@@ -43,6 +44,7 @@ export function QuickAddForm({
   const [tier, setTier] = useState<TierId | "">(recommendedTier ?? "");
   const [colour, setColour] = useState("");
   const [description, setDescription] = useState("");
+  const [customPrice, setCustomPrice] = useState("");
   const [featured, setFeatured] = useState(false);
   const [error, setError] = useState<string>();
   const [published, setPublished] = useState<{ id: string; href: string; name: string }>();
@@ -54,7 +56,8 @@ export function QuickAddForm({
     .map((slug) => rateCard.items.find((i) => i.slug === slug))
     .filter((i) => i !== undefined);
   const priceFor = (t: TierId) => garmentsPrice(items, t, "full") ?? garmentsPrice(items, t, "sewing");
-  const price = tier ? priceFor(tier) : undefined;
+  const custom = parseNaira(customPrice);
+  const price = tier ? (custom ?? priceFor(tier)) : undefined;
   const uploading = photos.some((p) => p.status === "uploading");
   const ready = photos.filter((p) => p.status === "ready");
 
@@ -102,11 +105,13 @@ export function QuickAddForm({
     garments.length === 0 && "what it is",
     !tier && "a tier",
   ].filter(Boolean) as string[];
+  const customInvalid = customPrice.trim() !== "" && custom === undefined;
 
   const publish = () => {
     setError(undefined);
     if (missing.length > 0 || !tier) return setError(`Still needed: ${missing.join(", ")}.`);
     if (uploading) return setError("Wait for the photos to finish uploading.");
+    if (customInvalid) return setError("Enter the custom price as a number, e.g. 185000.");
     startTransition(async () => {
       const result = await quickAddProduct({
         name,
@@ -116,6 +121,7 @@ export function QuickAddForm({
         colour,
         description,
         featured,
+        customPrice: custom ?? null,
         photos: ready.map((p) => ({ path: p.path!, width: p.width!, height: p.height!, cutout: Boolean(p.cutout) })),
       });
       if (!result.ok) return setError(result.error);
@@ -131,6 +137,7 @@ export function QuickAddForm({
     setName("");
     setColour("");
     setDescription("");
+    setCustomPrice("");
     setFeatured(false);
     setOutfitChosen(false);
     setError(undefined);
@@ -282,6 +289,14 @@ export function QuickAddForm({
             );
           })}
         </div>
+        <div className="mt-6">
+          <CustomPriceField
+            garments={items}
+            tier={tier || undefined}
+            value={customPrice}
+            onChange={setCustomPrice}
+          />
+        </div>
       </Step>
 
       <details className="group border-t border-ink/10 pt-6">
@@ -329,7 +344,7 @@ export function QuickAddForm({
             {price !== undefined && tier ? (
               <>
                 <span className="font-display text-xl text-ink tabular-nums">{formatNaira(price)}</span>
-                <span className="ml-2">{rateCard.tiers.find((t) => t.id === tier)?.name} · from the rate card</span>
+                <span className="ml-2">{rateCard.tiers.find((t) => t.id === tier)?.name} · {custom !== undefined ? "custom price" : "from the rate card"}</span>
               </>
             ) : missing.length > 0 ? (
               `Still needed: ${missing.join(", ")}`

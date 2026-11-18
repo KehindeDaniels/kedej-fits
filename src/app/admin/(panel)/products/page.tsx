@@ -21,7 +21,11 @@ export default async function AdminProductsPage({
   const priceLabel = (p: (typeof products)[number]) => {
     const pricing = resolveProductPricing(p, rateCard.items, rateCard.tiers);
     const from = pricing && startingPrice(pricing);
-    return from ? `Rate card · from ${formatPrice(from)}` : formatPrice(p.price ?? undefined);
+    if (!from) return formatPrice(p.price ?? undefined);
+    if (pricing.customFull != null) return `Rate card · ${formatPrice(from)} (custom)`;
+    // Saved inside the range, but the rate card has moved since: the rate is shown.
+    const stale = p.customPrice != null ? " · custom price out of range" : "";
+    return `Rate card · from ${formatPrice(from)}${stale}`;
   };
   const shown = filter ? products.filter((p) => p.collectionId === filter) : products;
 

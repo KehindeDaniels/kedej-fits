@@ -9,6 +9,7 @@ import { generateProductDescription, generateProductTitle } from "@/lib/seo/copy
 import {
   formatNaira,
   garmentsPrice,
+  isTierId,
   type RateCard,
   type RateCardItem,
 } from "@/lib/pricing";
@@ -20,6 +21,7 @@ import {
 } from "../catalogue-actions";
 import { SeoFields, readForm } from "../seo-fields";
 import { FIELD, LABEL, Notice, PRIMARY, SECONDARY, Toggle } from "../ui";
+import { CustomPriceField } from "./custom-price-field";
 
 /** Starting lists for a new piece — edit freely per piece. */
 const DEFAULT_OPTIONS = {
@@ -281,6 +283,7 @@ function PricingFields({ rateCard, product }: { rateCard: RateCard; product?: Ad
   const [tier, setTier] = useState<string>(product?.tiers.length === 1 ? product.tiers[0] : "");
   const legacyTiers = product && product.garments.length > 0 && product.tiers.length > 1;
   const [addOns, setAddOns] = useState<string[]>(product?.addOns ?? []);
+  const [customPrice, setCustomPrice] = useState(product?.customPrice?.toString() ?? "");
   const toggle = (list: string[], set: (v: string[]) => void, v: string) =>
     set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
@@ -369,6 +372,15 @@ function PricingFields({ rateCard, product }: { rateCard: RateCard; product?: Ad
                   </ToggleChip>
                 );
               })}
+            </div>
+            <div className="mt-4">
+              <CustomPriceField
+                name="customPrice"
+                garments={chosen}
+                tier={isTierId(tier) ? tier : undefined}
+                value={customPrice}
+                onChange={setCustomPrice}
+              />
             </div>
           </div>
 
