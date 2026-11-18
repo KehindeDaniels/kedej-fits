@@ -97,3 +97,9 @@ test("an out-of-range custom price is ignored, never clamped", () => {
   assert.equal(p.customFull, undefined);
   assert.equal(piecePrice(p, "silver", "full"), 195000);
 });
+
+test("a piece with no complete-outfit price has no custom range", () => {
+  const sewingOnly: RateCardItem = { ...kaftan3, slug: "sewing-only", prices: { full: {}, sewing: kaftan3.prices.sewing } };
+  assert.equal(customPriceRange([sewingOnly], "silver"), undefined);
+  assert.equal(customPriceRange([], "silver"), undefined);
+});

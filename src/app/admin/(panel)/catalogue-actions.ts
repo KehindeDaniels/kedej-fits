@@ -231,8 +231,9 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
   if (uniqueViolation(error)) return { error: `Another piece already uses “${slug}”.` };
   if (error) return { error: "Couldn't save the piece — try again." };
   await rememberSlug("product", id, before?.slug, slug);
+  // A pricing problem is reported after the rest of the save has run, so
+  // photo edits and the site refresh are never dropped because of it.
   const pricingError = await savePricing(id, pricing);
-  if (pricingError) return { error: pricingError };
 
   // Photo settings.
   const { data: media } = await supabase
@@ -263,6 +264,7 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
   }
 
   refreshSite();
+  if (pricingError) return { error: pricingError };
   return { message: "Saved — the site is updated." };
 }
 

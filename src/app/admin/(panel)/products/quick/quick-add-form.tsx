@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRef, useState, useTransition, type ReactNode } from "react";
 import { uploadCataloguePhoto } from "@/lib/admin/upload-catalogue-photo";
 import { defaultOutfitFor, outfitKey, type Outfit } from "@/lib/admin/catalogue-defaults";
-import { formatNaira, garmentsPrice, type RateCard, type TierId } from "@/lib/pricing";
+import { customPriceRange, formatNaira, garmentsPrice, type RateCard, type TierId } from "@/lib/pricing";
 import { discardCatalogueUploads, quickAddProduct } from "../../catalogue-actions";
 import { FIELD, LABEL, Notice, PRIMARY, SECONDARY } from "../../ui";
 import { CustomPriceField, parseNaira } from "../custom-price-field";
@@ -56,7 +56,10 @@ export function QuickAddForm({
     .map((slug) => rateCard.items.find((i) => i.slug === slug))
     .filter((i) => i !== undefined);
   const priceFor = (t: TierId) => garmentsPrice(items, t, "full") ?? garmentsPrice(items, t, "sewing");
-  const custom = parseNaira(customPrice);
+  // Only counts while the field is showing: a price typed for another outfit
+  // or tier must never be sent once the field has gone.
+  const customShown = !!tier && items.length > 0 && customPriceRange(items, tier) !== undefined;
+  const custom = customShown ? parseNaira(customPrice) : undefined;
   const price = tier ? (custom ?? priceFor(tier)) : undefined;
   const uploading = photos.some((p) => p.status === "uploading");
   const ready = photos.filter((p) => p.status === "ready");
@@ -105,7 +108,7 @@ export function QuickAddForm({
     garments.length === 0 && "what it is",
     !tier && "a tier",
   ].filter(Boolean) as string[];
-  const customInvalid = customPrice.trim() !== "" && custom === undefined;
+  const customInvalid = customShown && customPrice.trim() !== "" && custom === undefined;
 
   const publish = () => {
     setError(undefined);
