@@ -86,11 +86,12 @@ export const getRateCard = cache(async (): Promise<RateCard> => {
 
 /** Each product's rate-card links, by product id. Empty when the migration is missing. */
 export const getProductPriceLinks = cache(async () => {
-  const links = new Map<string, { garments: string[]; tiers: string[]; addOns: string[] }>();
+  const links = new Map<
+    string,
+    { garments: string[]; tiers: string[]; addOns: string[]; customPrice: number | null }
+  >();
   if (!isSupabaseConfigured || !process.env.SUPABASE_SECRET_KEY) return links;
-  const { data, error } = await createServiceClient()
-    .from("products")
-    .select("id, garments, tiers, add_ons");
+  const { data, error } = await selectPriceLinks();
   if (error) {
     if (error.code !== "42703") console.error("[pricing] failed to load product links", error);
     return links;
@@ -100,7 +101,33 @@ export const getProductPriceLinks = cache(async () => {
       garments: row.garments ?? [],
       tiers: row.tiers ?? [],
       addOns: row.add_ons ?? [],
+      customPrice: row.custom_price ?? null,
     });
   }
   return links;
 });
+
+/**
+ * Every product's rate-card links. Falls back to the columns without
+ * `custom_price` until its migration is applied, so rate-card prices keep working.
+ */
+export async function selectPriceLinks(ids?: string[]) {
+  const run = (columns: string) => {
+    const q = createServiceClient().from("products").select(columns);
+    return ids ? q.in("id", ids) : q;
+  };
+  const first = await run("id, garments, tiers, add_ons, custom_price");
+  if (first.error?.code !== "42703") return first as PriceLinkResult;
+  return (await run("id, garments, tiers, add_ons")) as PriceLinkResult;
+}
+
+type PriceLinkResult = {
+  data: {
+    id: string;
+    garments: string[] | null;
+    tiers: string[] | null;
+    add_ons: string[] | null;
+    custom_price?: number | null;
+  }[];
+  error: null;
+} | { data: null; error: { code: string } };

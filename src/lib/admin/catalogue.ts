@@ -2,6 +2,7 @@ import "server-only";
 
 import { createServiceClient } from "@/lib/supabase/admin";
 import { catalogueMediaUrl } from "@/lib/supabase/env";
+import { selectPriceLinks } from "@/lib/data/pricing";
 
 /*
  * Admin reads for the catalogue — includes hidden pieces and every photo.
@@ -41,6 +42,8 @@ export interface AdminProduct {
   garments: string[];
   tiers: string[];
   addOns: string[];
+  /** Own complete-outfit price within the tier's range; null = the rate card's. */
+  customPrice: number | null;
 }
 
 export interface AdminCollection {
@@ -102,21 +105,27 @@ function toAdminProduct(row: any): AdminProduct {
     garments: [],
     tiers: ["bronze", "silver", "gold"],
     addOns: [],
+    customPrice: null,
   };
 }
 
 /** Rate-card links live in their own query so admin works before the pricing migration. */
 async function withPriceLinks(products: AdminProduct[]) {
   if (products.length === 0) return products;
-  const { data, error } = await createServiceClient()
-    .from("products")
-    .select("id, garments, tiers, add_ons")
-    .in("id", products.map((p) => p.id));
+  const { data, error } = await selectPriceLinks(products.map((p) => p.id));
   if (error) return products;
   const byId = new Map(data.map((r) => [r.id, r]));
   return products.map((p) => {
     const r = byId.get(p.id);
-    return r ? { ...p, garments: r.garments ?? [], tiers: r.tiers ?? [], addOns: r.add_ons ?? [] } : p;
+    return r
+      ? {
+          ...p,
+          garments: r.garments ?? [],
+          tiers: r.tiers ?? [],
+          addOns: r.add_ons ?? [],
+          customPrice: r.custom_price ?? null,
+        }
+      : p;
   });
 }
 
