@@ -31,17 +31,19 @@ export default async function Home() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <OrganizationJsonLd />
-      <CinematicHero />
-      <CollectionCraftSection />
-      <FeaturedCollections
-        collections={featuredCollections}
-        totalCount={allCollections.length}
-      />
-      <FeaturedPieces products={featuredProducts} />
-      <Testimonials stories={stories} pieces={pieceNames} />
-      <BespokeCTA />
-      <WhatsAppCTA />
+      <main className="flex flex-1 flex-col">
+        <OrganizationJsonLd />
+        <CinematicHero />
+        <CollectionCraftSection />
+        <FeaturedCollections
+          collections={featuredCollections}
+          totalCount={allCollections.length}
+        />
+        <FeaturedPieces products={featuredProducts} />
+        <Testimonials stories={stories} pieces={pieceNames} />
+        <BespokeCTA />
+        <WhatsAppCTA />
+      </main>
       <Footer />
     </div>
   );

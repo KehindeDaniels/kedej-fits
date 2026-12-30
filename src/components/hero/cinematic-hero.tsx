@@ -14,6 +14,8 @@ import { Navigation } from "@/components/layout/navigation";
 export function CinematicHero() {
   return (
     <>
+      {/* The page's one h1: both heroes show this line, and both are in the DOM. */}
+      <h1 className="sr-only">KEDEJ FITS bespoke Nigerian menswear. African Heritage. Modern Expression.</h1>
       <div className="hidden md:block">
         <Navigation overPhoto />
       </div>

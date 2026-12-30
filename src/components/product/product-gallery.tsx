@@ -30,6 +30,9 @@ export function ProductGallery({ media, name }: { media: ProductMedia[]; name: s
       {/* Phones */}
       <div className="relative lg:hidden">
         <div
+          role="group"
+          aria-label={`Photos of ${name}`}
+          tabIndex={media.length > 1 ? 0 : undefined}
           onScroll={(e) => {
             const reel = e.currentTarget;
             setSlide(Math.round(reel.scrollLeft / reel.clientWidth));

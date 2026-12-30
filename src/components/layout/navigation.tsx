@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BagLink } from "@/components/bag/bag-link";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { NAV_LINKS } from "@/components/layout/nav-links";
 
@@ -19,6 +20,7 @@ interface NavigationProps {
  * homepage's mobile header: brand left, search and menu right. */
 export function Navigation({ overPhoto = false }: NavigationProps) {
   return (
+    <>
     <header
       className={`absolute inset-x-0 top-0 z-40 ${overPhoto ? "" : "mix-blend-difference"}`}
     >
@@ -64,6 +66,7 @@ export function Navigation({ overPhoto = false }: NavigationProps) {
           >
             BOOK A FITTING
           </Link>
+          <BagLink className="max-md:-mr-[3vw]" />
           <MobileMenu
             links={NAV_LINKS}
             triggerClassName="-mr-1.5 flex size-11 items-center justify-center xl:hidden"
@@ -73,5 +76,8 @@ export function Navigation({ overPhoto = false }: NavigationProps) {
         </div>
       </nav>
     </header>
+    {/* Where "Skip to content" (app/layout.tsx) lands. */}
+    <span id="content" tabIndex={-1} />
+    </>
   );
 }

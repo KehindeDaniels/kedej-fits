@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
@@ -36,13 +36,26 @@ export function MobileMenu({
 }: MobileMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const mounted = useMounted();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsOpen(false);
+      if (e.key === "Escape") return setIsOpen(false);
+      if (e.key !== "Tab") return;
+      // Keep Tab inside the open menu.
+      const items = panelRef.current?.querySelectorAll<HTMLElement>("a, button");
+      if (!items?.length) return;
+      const edge = e.shiftKey ? items[0] : items[items.length - 1];
+      if (document.activeElement !== edge) return;
+      e.preventDefault();
+      (e.shiftKey ? items[items.length - 1] : items[0]).focus();
     };
+    closeRef.current?.focus();
+    const trigger = triggerRef.current;
     document.addEventListener("keydown", onKeyDown);
 
     const { overflow } = document.body.style;
@@ -51,12 +64,14 @@ export function MobileMenu({
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = overflow;
+      trigger?.focus({ preventScroll: true });
     };
   }, [isOpen]);
 
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
         aria-label="Open menu"
         aria-expanded={isOpen}
@@ -79,11 +94,13 @@ export function MobileMenu({
             role="dialog"
             aria-modal="true"
             aria-label="Site menu"
-            className={`fixed inset-0 z-50 overflow-hidden lg:hidden ${isOpen ? "" : "pointer-events-none"}`}
+            // Off screen when closed: out of the tab order and hidden from assistive tech.
+            inert={!isOpen}
+            className={`fixed inset-0 z-50 overflow-hidden xl:hidden ${isOpen ? "" : "pointer-events-none"}`}
           >
-            <button
-              type="button"
-              aria-label="Close menu"
+            {/* Pointer shortcut only; the close button and Escape do the same. */}
+            <div
+              aria-hidden
               onClick={() => setIsOpen(false)}
               className={`absolute inset-0 bg-ink/50 transition-opacity duration-300 ${
                 isOpen ? "opacity-100" : "opacity-0"
@@ -91,15 +108,18 @@ export function MobileMenu({
             />
 
             <div
+              ref={panelRef}
               className={`absolute inset-y-0 right-0 flex w-[85%] max-w-sm flex-col bg-ivory px-6 py-5 text-ink shadow-xl transition-transform duration-300 ease-out sm:px-8 ${
                 isOpen ? "translate-x-0" : "translate-x-full"
               }`}
             >
               <div className="flex items-center justify-end">
                 <button
+                  ref={closeRef}
                   type="button"
                   aria-label="Close menu"
                   onClick={() => setIsOpen(false)}
+                  className="-mr-2.5 flex size-11 items-center justify-center"
                 >
                   <X className="size-6" strokeWidth={1.5} />
                 </button>

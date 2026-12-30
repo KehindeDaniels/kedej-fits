@@ -1,22 +1,17 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight } from "lucide-react";
+import { BagLink } from "@/components/bag/bag-link";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { NAV_LINKS } from "@/components/layout/nav-links";
-import { useHeroEntrance } from "@/hooks/use-hero-entrance";
 import { HeroAtmosphere } from "@/components/hero/hero-atmosphere";
 
 const CATEGORIES = ["NATIVE", "SUITS", "SENATOR"];
 
 
 export function MobileHero() {
-  const heroRef = useHeroEntrance<HTMLElement>();
-
   return (
     <section
-      ref={heroRef}
       className="
         relative
         isolate
@@ -38,7 +33,7 @@ export function MobileHero() {
         src="/images/hero/hero-background.png"
         alt=""
         fill
-        priority
+        preload
         sizes="100vw"
         className="
           object-cover
@@ -237,6 +232,7 @@ export function MobileHero() {
             text-ivory
           "
         >
+          <BagLink className="-mr-[3vw]" />
           <MobileMenu
             links={NAV_LINKS}
             triggerClassName="-mr-1.5 flex size-11 items-center justify-center"
@@ -293,7 +289,8 @@ export function MobileHero() {
             HEADLINE
            ======================================================= */}
 
-        <h1
+        <p
+          aria-hidden
           data-hero="headline"
           className="
             max-w-[95vw]
@@ -311,7 +308,7 @@ export function MobileHero() {
           <span className="block">Modern</span>
 
           <span className="block italic text-gold">Expression.</span>
-        </h1>
+        </p>
 
         {/* =======================================================
             CATEGORIES

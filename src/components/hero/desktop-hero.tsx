@@ -1,9 +1,6 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight } from "lucide-react";
-import { useHeroEntrance } from "@/hooks/use-hero-entrance";
 import { HeroAtmosphere } from "@/components/hero/hero-atmosphere";
 
 const CATEGORIES = ["NATIVE", "SUITS", "SENATOR"];
@@ -15,11 +12,8 @@ const CATEGORIES = ["NATIVE", "SUITS", "SENATOR"];
  * a scaled-down version of this one.
  */
 export function DesktopHero() {
-  const heroRef = useHeroEntrance<HTMLElement>();
-
   return (
     <section
-      ref={heroRef}
       className="
         relative
         isolate
@@ -40,7 +34,7 @@ export function DesktopHero() {
         src="/images/hero/hero-background.png"
         alt="Sunlit architectural stone stairway and wall"
         fill
-        priority
+        preload
         sizes="100vw"
         data-parallax="16"
         className="
@@ -253,7 +247,8 @@ export function DesktopHero() {
         {/* =======================================================
             HEADLINE
            ======================================================= */}
-        <h1
+        <p
+          aria-hidden
           data-hero="headline"
           className="
             font-display
@@ -266,7 +261,7 @@ export function DesktopHero() {
           <span className="block">Heritage.</span>
           <span className="block">Modern</span>
           <span className="block italic text-gold">Expression.</span>
-        </h1>
+        </p>
 
         {/* Categories */}
         <p

@@ -53,87 +53,89 @@ export async function CollectionPage({ slug, params = {} }: { slug: string; para
 
   return (
     <div className="flex flex-1 flex-col bg-ivory text-ink">
-      {!isFiltered(query) && (
-        <JsonLd data={buildCollectionJsonLd(collection, items, seo.description, query.page)} />
-      )}
-      <Navigation overPhoto />
-
-      <CollectionHero
-        above={
-          <Breadcrumbs
-            trail={buildCollectionBreadcrumbs(collection)}
-            tone="on-photo"
-            className="mb-8"
-          />
-        }
-        eyebrow={`THE ${collection.name.toUpperCase()} COLLECTION`}
-        title={collection.headline ?? collection.name}
-        intro={collection.description}
-        image={collection.heroImage}
-        backdrop={collection.backdrop}
-        monogram={collection.name.charAt(0)}
-        below={
-          pieces > 0 && (
-            <p className="mt-8 text-[11px] tracking-[0.34em] text-ivory/60 tabular-nums lg:hidden">
-              {pad(pieces)} {pieces === 1 ? "PIECE" : "PIECES"}
-            </p>
-          )
-        }
-        aside={
-          pieces > 0 && (
-            <div className="text-right">
-              <p className="font-display text-5xl leading-none tabular-nums">
-                {pad(pieces)}
-              </p>
-              <p className="mt-2 text-[11px] tracking-[0.34em] text-ivory/70">
-                {pieces === 1 ? "PIECE" : "PIECES"}
-              </p>
-              <span aria-hidden className="mt-6 ml-auto block h-px w-10 bg-ivory/40" />
-              <p className="mt-6 ml-auto max-w-[20ch] text-[11px] leading-[1.9] tracking-[0.3em] text-ivory/55">
-                MADE TO ORDER, CUT TO YOUR MEASURE
-              </p>
-            </div>
-          )
-        }
-      />
-
-      <CollectionNav collections={collections} active={collection.slug} />
-
-      <div className="mx-auto w-full max-w-[1600px] px-6 py-12 sm:px-10 md:py-16 xl:px-16">
-        {pieces > 0 ? (
-          <CatalogueResults
-            path={path}
-            listing={listing}
-            heading={`${collection.name} pieces`}
-            whatsappNumber={whatsappNumber}
-          />
-        ) : (
-          <div className="mx-auto max-w-xl py-16 text-center md:py-24">
-            <p className="text-[11px] tracking-[0.34em] text-ink/60">IN THE ATELIER</p>
-            <h2 className="mt-5 font-display text-4xl leading-tight md:text-5xl">
-              New {collection.name} pieces are being finished.
-            </h2>
-            <p className="mx-auto mt-5 max-w-[40ch] font-display text-[1.15rem] leading-snug text-ink/65">
-              Every piece is made to order — tell us what you have in mind and
-              we&rsquo;ll make it for you.
-            </p>
-            <a
-              href={buildWhatsAppUrl(enquiry, whatsappNumber)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-9 inline-flex min-h-12 items-center justify-center gap-3 bg-ink px-7 text-[11px] tracking-[0.24em] text-ivory transition-colors duration-300 hover:bg-brown focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ink"
-            >
-              <WhatsAppGlyph className="size-4 text-[#25D366]" />
-              DESCRIBE IT ON WHATSAPP
-            </a>
-          </div>
+      <main className="flex flex-1 flex-col">
+        {!isFiltered(query) && (
+          <JsonLd data={buildCollectionJsonLd(collection, items, seo.description, query.page)} />
         )}
-      </div>
+        <Navigation overPhoto />
 
-      <CreateLookCTA
-        noun={collection.singular ? `Perfect ${collection.singular}` : "Next Look"}
-        message={enquiry}
-      />
+        <CollectionHero
+          above={
+            <Breadcrumbs
+              trail={buildCollectionBreadcrumbs(collection)}
+              tone="on-photo"
+              className="mb-8"
+            />
+          }
+          eyebrow={`THE ${collection.name.toUpperCase()} COLLECTION`}
+          title={collection.headline ?? collection.name}
+          intro={collection.description}
+          image={collection.heroImage}
+          backdrop={collection.backdrop}
+          monogram={collection.name.charAt(0)}
+          below={
+            pieces > 0 && (
+              <p className="mt-8 text-[11px] tracking-[0.34em] text-ivory/60 tabular-nums lg:hidden">
+                {pad(pieces)} {pieces === 1 ? "PIECE" : "PIECES"}
+              </p>
+            )
+          }
+          aside={
+            pieces > 0 && (
+              <div className="text-right">
+                <p className="font-display text-5xl leading-none tabular-nums">
+                  {pad(pieces)}
+                </p>
+                <p className="mt-2 text-[11px] tracking-[0.34em] text-ivory/70">
+                  {pieces === 1 ? "PIECE" : "PIECES"}
+                </p>
+                <span aria-hidden className="mt-6 ml-auto block h-px w-10 bg-ivory/40" />
+                <p className="mt-6 ml-auto max-w-[20ch] text-[11px] leading-[1.9] tracking-[0.3em] text-ivory/55">
+                  MADE TO ORDER, CUT TO YOUR MEASURE
+                </p>
+              </div>
+            )
+          }
+        />
+
+        <CollectionNav collections={collections} active={collection.slug} />
+
+        <div className="mx-auto w-full max-w-[1600px] px-6 py-12 sm:px-10 md:py-16 xl:px-16">
+          {pieces > 0 ? (
+            <CatalogueResults
+              path={path}
+              listing={listing}
+              heading={`${collection.name} pieces`}
+              whatsappNumber={whatsappNumber}
+            />
+          ) : (
+            <div className="mx-auto max-w-xl py-16 text-center md:py-24">
+              <p className="text-[11px] tracking-[0.34em] text-ink/60">IN THE ATELIER</p>
+              <h2 className="mt-5 font-display text-4xl leading-tight md:text-5xl">
+                New {collection.name} pieces are being finished.
+              </h2>
+              <p className="mx-auto mt-5 max-w-[40ch] font-display text-[1.15rem] leading-snug text-ink/65">
+                Every piece is made to order — tell us what you have in mind and
+                we&rsquo;ll make it for you.
+              </p>
+              <a
+                href={buildWhatsAppUrl(enquiry, whatsappNumber)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-9 inline-flex min-h-12 items-center justify-center gap-3 bg-ink px-7 text-[11px] tracking-[0.24em] text-ivory transition-colors duration-300 hover:bg-brown focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ink"
+              >
+                <WhatsAppGlyph className="size-4 text-[#25D366]" />
+                DESCRIBE IT ON WHATSAPP
+              </a>
+            </div>
+          )}
+        </div>
+
+        <CreateLookCTA
+          noun={collection.singular ? `Perfect ${collection.singular}` : "Next Look"}
+          message={enquiry}
+        />
+      </main>
       <Footer />
     </div>
   );
