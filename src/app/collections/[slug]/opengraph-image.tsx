@@ -6,8 +6,9 @@ type Props = { params: Promise<{ slug: string }> };
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
-export async function generateImageMetadata({ params }: { params: { slug: string } }) {
-  const collection = await getCollectionBySlug(params.slug);
+// Next also calls this once at build time, without a slug.
+export async function generateImageMetadata({ params }: { params?: { slug?: string } }) {
+  const collection = params?.slug ? await getCollectionBySlug(params.slug) : undefined;
   return [
     {
       id: "share",

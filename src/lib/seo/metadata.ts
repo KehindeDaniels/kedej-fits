@@ -138,7 +138,7 @@ export function listingIndexing(query: CatalogueQuery) {
 
 export async function collectionPageMetadata(
   slug: string,
-  params: RawParams = {},
+  params: RawParams,
 ): Promise<Metadata> {
   const collection = await getCollectionBySlug(slug);
   if (!collection) return noIndexMetadata();

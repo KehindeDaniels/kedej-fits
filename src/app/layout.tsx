@@ -4,7 +4,7 @@ import { ScrollReveal } from "@/components/motion/scroll-reveal";
 import { SiteSettingsProvider } from "@/components/site-settings-provider";
 import { WebAnalytics } from "@/components/web-analytics";
 import { getSiteSettings } from "@/lib/data/site-settings";
-import { LOCALE, SITE_NAME, SITE_TAGLINE, getSiteUrl, robotsFor } from "@/lib/seo/config";
+import { LOCALE, SITE_NAME, SITE_TAGLINE, getSiteUrl, isIndexingAllowed, robotsFor } from "@/lib/seo/config";
 import "./globals.css";
 
 const instrumentSerif = Instrument_Serif({
@@ -31,7 +31,9 @@ export const metadata: Metadata = {
   description:
     "African heritage, modern expression. Premium bespoke Nigerian menswear, tailored and ordered through WhatsApp.",
   applicationName: SITE_NAME,
-  robots: robotsFor(true),
+  // Said only when it is "no": a page without the tag is indexable, and an
+  // "index" here would contradict the "noindex" Next adds to a 404.
+  robots: isIndexingAllowed() ? undefined : robotsFor(false),
   openGraph: { type: "website", siteName: SITE_NAME, locale: LOCALE },
   twitter: { card: "summary_large_image" },
 };

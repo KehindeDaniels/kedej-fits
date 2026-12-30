@@ -22,13 +22,6 @@ const LABEL = "text-[11px] tracking-[0.3em] text-ink/70";
 const FIELD =
   "min-h-11 w-full rounded-none border-b border-ink/20 bg-transparent text-[13px] text-ink transition-colors focus-visible:border-ink focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
-/*
- * A plain listing is a static page and a narrowed one is rendered on request,
- * so the first filter swaps this component for a new copy of itself. This
- * carries what the visitor was doing (field, caret, open panel) across.
- */
-let resume: { path: string; field?: string; text?: string; open: boolean } | null = null;
-
 /**
  * Search, filters and sort for a listing. It is an ordinary GET form: without
  * JavaScript it submits to the same addresses this component navigates to.
@@ -51,7 +44,6 @@ export function CatalogueFilters({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
-  const panelRef = useRef<HTMLDetailsElement>(null);
   const timer = useRef(0);
   const state = catalogueQueryString(query);
   const inUse = activeFilterCount(query);
@@ -67,13 +59,6 @@ export function CatalogueFilters({
     const next = parseCatalogueQuery(raw, facets);
     // Same choices, different page: nothing to do.
     if (catalogueQueryString(next) === catalogueQueryString({ ...query, page: 1 })) return;
-    const focused = document.activeElement;
-    resume = {
-      path,
-      open: panelRef.current?.open ?? false,
-      ...((focused instanceof HTMLInputElement || focused instanceof HTMLSelectElement) &&
-        form.contains(focused) && { field: focused.name, text: focused.value }),
-    };
     startTransition(() => router.push(catalogueUrl(path, next), { scroll: false }));
   };
 
@@ -94,18 +79,6 @@ export function CatalogueFilters({
       const want = String(query[key] ?? "");
       if (el.value.trim() !== want) el.value = want;
     }
-    if (resume?.path === path) {
-      if (resume.open && panelRef.current) panelRef.current.open = true;
-      const el = resume.field ? form.elements.namedItem(resume.field) : null;
-      if (
-        (el instanceof HTMLInputElement || el instanceof HTMLSelectElement) &&
-        document.activeElement !== el
-      ) {
-        if (el instanceof HTMLInputElement && resume.text) el.value = resume.text;
-        el.focus({ preventScroll: true });
-      }
-    }
-    resume = null;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `state` is the query, as a string
   }, [state, path]);
 
@@ -167,7 +140,7 @@ export function CatalogueFilters({
         </div>
 
         {(offered.length > 0 || hasPrices) && (
-          <details ref={panelRef} className="group mt-3">
+          <details className="group mt-3">
             <summary
               className={`${LABEL} inline-flex min-h-11 cursor-pointer list-none items-center gap-3 transition-colors hover:text-ink [&::-webkit-details-marker]:hidden`}
             >

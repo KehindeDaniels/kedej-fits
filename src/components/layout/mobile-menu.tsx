@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
@@ -36,6 +36,8 @@ export function MobileMenu({
 }: MobileMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const mounted = useMounted();
+  // The homepage has two headers, so two menus.
+  const id = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -75,7 +77,7 @@ export function MobileMenu({
         type="button"
         aria-label="Open menu"
         aria-expanded={isOpen}
-        aria-controls="mobile-menu"
+        aria-controls={id}
         onClick={() => setIsOpen(true)}
         className={triggerClassName}
       >
@@ -90,7 +92,7 @@ export function MobileMenu({
       {mounted &&
         createPortal(
           <div
-            id="mobile-menu"
+            id={id}
             role="dialog"
             aria-modal="true"
             aria-label="Site menu"

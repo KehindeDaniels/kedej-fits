@@ -116,7 +116,7 @@ function TierLabel({
         </span>
         <span className="min-w-0">
           <span className="block font-display text-[1.3rem] leading-none">{t.name}</span>
-          {t.tagline && <span className="mt-1 block text-[12px] text-ink/55">{t.tagline}</span>}
+          {t.tagline && <span className="mt-1 block text-[12px] text-ink/65">{t.tagline}</span>}
         </span>
       </div>
       {(copy.description || copy.inclusions.length > 0) && (
@@ -173,7 +173,7 @@ function SewingToggle({
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-[13px]">Sewing only</span>
-          <span className="block text-[11px] leading-snug text-ink/55">
+          <span className="block text-[11px] leading-snug text-ink/65">
             {on ? "You bring the fabric — same design, cut and finishing" : "Off: we source the fabric to match this design"}
           </span>
         </span>
@@ -331,7 +331,7 @@ export function ProductConfigurator({ product }: { product: ProductWithCollectio
           onChange={(e) => setNotes(e.target.value)}
           rows={3}
           placeholder="Measurements, occasion, date you need it by…"
-          className="field-sizing-content min-h-24 resize-none border-b border-ink/20 bg-transparent py-2 font-display text-[1.05rem] outline-none placeholder:text-ink/35 focus:border-ink"
+          className="field-sizing-content min-h-24 resize-none border-b border-ink/20 bg-transparent py-2 font-display text-[1.05rem] outline-none placeholder:text-ink/65 focus:border-ink"
         />
       </label>
 
@@ -343,7 +343,7 @@ export function ProductConfigurator({ product }: { product: ProductWithCollectio
               <li key={line.label} className="flex items-start justify-between gap-6 text-[13px]">
                 <span>
                   {line.label}
-                  {line.detail && <span className="block text-[11px] text-ink/55">{line.detail}</span>}
+                  {line.detail && <span className="block text-[11px] text-ink/65">{line.detail}</span>}
                 </span>
                 <span className="tabular-nums">{formatNaira(line.amount)}</span>
               </li>

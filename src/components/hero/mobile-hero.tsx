@@ -189,7 +189,6 @@ export function MobileHero() {
 
         <Link
           href="/"
-          aria-label="KEDEJ FITS home"
           className="
             block
             text-ivory
@@ -218,6 +217,7 @@ export function MobileHero() {
             "
           >
             BESPOKE MENSWEAR
+            <span className="sr-only">, home</span>
           </span>
         </Link>
 

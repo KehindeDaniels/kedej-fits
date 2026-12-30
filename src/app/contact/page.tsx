@@ -81,28 +81,26 @@ export default async function ContactPage() {
             {rows.map((row) => {
               const Icon = row.icon;
               return (
-              <div key={row.label} className="relative flex items-center gap-4 py-6">
-                <Icon aria-hidden className="size-5 text-ink/60" strokeWidth={1.5} />
-                <div>
-                  <dt className="text-xs tracking-[0.2em] text-ink/70">{row.label.toUpperCase()}</dt>
-                  <dd className="mt-1 text-lg">
-                    {row.href ? (
-                      <a
-                        href={row.href}
-                        {...(row.href.startsWith("http") && {
-                          target: "_blank",
-                          rel: "noopener noreferrer",
-                        })}
-                        // The whole row is the target, not just the words.
-                        className="transition-opacity after:absolute after:inset-0 hover:opacity-70"
-                      >
-                        {row.value}
-                      </a>
-                    ) : (
-                      row.value
-                    )}
-                  </dd>
-                </div>
+              <div key={row.label} className="relative grid grid-cols-[auto_1fr] items-center gap-x-4 py-6">
+                <Icon aria-hidden className="row-span-2 size-5 text-ink/60" strokeWidth={1.5} />
+                <dt className="text-xs tracking-[0.2em] text-ink/70">{row.label.toUpperCase()}</dt>
+                <dd className="mt-1 text-lg">
+                  {row.href ? (
+                    <a
+                      href={row.href}
+                      {...(row.href.startsWith("http") && {
+                        target: "_blank",
+                        rel: "noopener noreferrer",
+                      })}
+                      // The whole row is the target, not just the words.
+                      className="transition-opacity after:absolute after:inset-0 hover:opacity-70"
+                    >
+                      {row.value}
+                    </a>
+                  ) : (
+                    row.value
+                  )}
+                </dd>
               </div>
             );
           })}

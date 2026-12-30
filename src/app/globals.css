@@ -270,7 +270,7 @@
   [data-hero="model"],
   [data-hero="headline"] > *,
   [data-hero="reveal"] {
-    animation: craft-fade 300ms ease-out backwards;
+    animation: craft-fade 300ms ease-out 0ms backwards !important;
   }
 }
 

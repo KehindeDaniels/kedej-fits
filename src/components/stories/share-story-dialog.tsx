@@ -26,7 +26,7 @@ import {
 } from "@/lib/whatsapp";
 
 const FIELD =
-  "w-full border-b border-ink/20 bg-transparent py-3 font-display text-[1.15rem] text-ink transition-colors placeholder:text-ink/35 focus:border-ink focus:outline-none aria-invalid:border-[#9b3b2f]";
+  "w-full border-b border-ink/20 bg-transparent py-3 font-display text-[1.15rem] text-ink transition-colors placeholder:text-ink/65 focus:border-ink focus:outline-none aria-invalid:border-[#9b3b2f]";
 const LABEL = "text-[11px] tracking-[0.3em] text-ink/60";
 
 interface Photo {

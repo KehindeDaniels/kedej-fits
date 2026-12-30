@@ -150,7 +150,7 @@ function ProductCard({ product }: { product: ProductListItem }) {
             <TierMark tiers={product.pricing?.tiers ?? []} tone="dark" />
           </p>
           {sewingOnlyLine(product) && (
-            <p className="mt-1 text-[12px] text-ivory/55 tabular-nums">{sewingOnlyLine(product)}</p>
+            <p className="mt-1 text-[12px] text-ivory/60 tabular-nums">{sewingOnlyLine(product)}</p>
           )}
         </div>
         <SaveButton productId={product.id} name={product.name} />

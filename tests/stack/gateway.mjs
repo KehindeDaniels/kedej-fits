@@ -9,9 +9,9 @@
  */
 import http from "node:http";
 import { readFileSync } from "node:fs";
+import { ADMIN } from "../e2e/env.mjs";
 
 export const PORT = 54391;
-export const ADMIN = { email: "admin@example.com", password: "test-only-password" };
 const REST = { host: "127.0.0.1", port: 54390 };
 
 const photo = readFileSync(new URL("../../public/images/collections/suits/fabric.webp", import.meta.url));

@@ -38,7 +38,6 @@ export function Navigation({ overPhoto = false }: NavigationProps) {
       <nav className="flex items-start justify-between px-[6.5vw] pt-[3.2vh] text-white md:items-center md:px-19 md:pt-10 xl:grid xl:grid-cols-[1fr_auto_1fr]">
         <Link
           href="/"
-          aria-label="KEDEJ FITS home"
           className="flex shrink-0 flex-col leading-none justify-self-start"
         >
           <span className="font-display text-[1.7rem] leading-none tracking-[0.14em] md:text-3xl md:tracking-[0.18em]">
@@ -46,6 +45,7 @@ export function Navigation({ overPhoto = false }: NavigationProps) {
           </span>
           <span className="mt-1.5 text-[11px] tracking-[0.2em] text-white/80 md:mt-1 md:tracking-[0.35em] md:text-white/70">
             BESPOKE MENSWEAR
+            <span className="sr-only">, home</span>
           </span>
         </Link>
 

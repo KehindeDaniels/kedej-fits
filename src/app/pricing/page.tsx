@@ -78,7 +78,7 @@ export default async function PricingPage() {
             </p>
             <ol
               data-reveal="fade"
-              className="mt-12 flex flex-wrap gap-x-8 gap-y-3 text-[11px] tracking-[0.28em] text-ivory/50"
+              className="mt-12 flex flex-wrap gap-x-8 gap-y-3 text-[11px] tracking-[0.28em] text-ivory/60"
             >
               {["GARMENT", "SERVICE", "TIER", "YOUR FIT"].map((step, i) => (
                 <li key={step} className="flex items-center gap-3">

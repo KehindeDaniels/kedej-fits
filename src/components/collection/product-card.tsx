@@ -76,7 +76,7 @@ export function ProductCard({
       </div>
 
       {showCollection && (
-        <p className="mt-5 text-[10px] tracking-[0.3em] text-ink/55">
+        <p className="mt-5 text-[10px] tracking-[0.3em] text-ink/65">
           {product.collection.name.toUpperCase()}
         </p>
       )}
@@ -101,7 +101,7 @@ export function ProductCard({
         </p>
       )}
       {selection?.note && (
-        <p className="mt-1.5 text-[12px] leading-snug text-ink/55">{selection.note}</p>
+        <p className="mt-1.5 text-[12px] leading-snug text-ink/65">{selection.note}</p>
       )}
 
       <div className="mt-auto grid gap-2 pt-5">

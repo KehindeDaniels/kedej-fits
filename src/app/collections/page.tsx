@@ -48,7 +48,7 @@ export default async function CollectionsPage() {
           }}
           backdrop="/images/collections/suits/backdrop.webp"
           below={
-            <p className="mt-8 text-[11px] tracking-[0.34em] text-ivory/55">
+            <p className="mt-8 text-[11px] tracking-[0.34em] text-ivory/60">
               CRAFTED FOR EVERY OCCASION
             </p>
           }

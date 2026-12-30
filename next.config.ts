@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-import { PARAM_KEYS } from "./src/lib/catalogue/query";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseHost = supabaseUrl ? new URL(supabaseUrl) : null;
@@ -45,24 +44,6 @@ const nextConfig: NextConfig = {
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }],
       },
     ];
-  },
-  async redirects() {
-    // The internal listing route has one public address (see rewrites).
-    return [{ source: "/browse/:slug", destination: "/collections/:slug", permanent: true }];
-  },
-  async rewrites() {
-    // /collections/<slug> is a static page. Only with a listing parameter does
-    // it need rendering on request, by app/browse. Other parameters (utm_…)
-    // keep hitting the static page.
-    return {
-      beforeFiles: PARAM_KEYS.map((key) => ({
-        source: "/collections/:slug",
-        has: [{ type: "query" as const, key }],
-        destination: "/browse/:slug",
-      })),
-      afterFiles: [],
-      fallback: [],
-    };
   },
 };
 

@@ -43,7 +43,7 @@ export function TierMark({
         ))}
       </span>
       <span
-        className={`text-[10px] tracking-[0.2em] ${tone === "light" ? "text-ink/55" : "text-ivory/55"}`}
+        className={`text-[10px] tracking-[0.2em] ${tone === "light" ? "text-ink/65" : "text-ivory/60"}`}
       >
         {/* Screen readers hear "Available in Bronze to Gold tiers"; the eye sees the short label. */}
         <span className="sr-only">Available in{" "}</span>

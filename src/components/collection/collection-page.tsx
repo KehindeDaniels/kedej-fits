@@ -22,12 +22,8 @@ import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/**
- * Collection page = the products inside one world. Served by two routes with
- * the same address: app/collections/[slug] (static, no parameters) and
- * app/browse/[slug] (on request, with them). See next.config.ts.
- */
-export async function CollectionPage({ slug, params = {} }: { slug: string; params?: RawParams }) {
+/** Collection page = the products inside one world. */
+export async function CollectionPage({ slug, params }: { slug: string; params: RawParams }) {
   const collection = await getCollectionBySlug(slug);
   if (!collection) {
     // A renamed collection keeps working at its old address (308); anything else is a real 404.
@@ -90,7 +86,7 @@ export async function CollectionPage({ slug, params = {} }: { slug: string; para
                   {pieces === 1 ? "PIECE" : "PIECES"}
                 </p>
                 <span aria-hidden className="mt-6 ml-auto block h-px w-10 bg-ivory/40" />
-                <p className="mt-6 ml-auto max-w-[20ch] text-[11px] leading-[1.9] tracking-[0.3em] text-ivory/55">
+                <p className="mt-6 ml-auto max-w-[20ch] text-[11px] leading-[1.9] tracking-[0.3em] text-ivory/60">
                   MADE TO ORDER, CUT TO YOUR MEASURE
                 </p>
               </div>

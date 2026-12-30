@@ -184,7 +184,7 @@ export function DesktopHero() {
           {CATEGORIES.map((category, i) => (
             <li
               key={category}
-              className={i === 0 ? "text-ivory" : "text-ivory/40"}
+              className={i === 0 ? "text-ivory" : "text-ivory/60"}
               aria-current={i === 0 ? "step" : undefined}
             >
               {String(i + 1).padStart(2, "0")}

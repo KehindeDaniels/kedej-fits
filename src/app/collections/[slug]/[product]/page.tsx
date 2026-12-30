@@ -87,7 +87,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               {product.pricing && (
                 <Link
                   href="/pricing"
-                  className="hit-area text-[11px] tracking-[0.2em] text-ink/55 underline-offset-4 transition-colors hover:text-ink hover:underline"
+                  className="hit-area text-[11px] tracking-[0.2em] text-ink/65 underline-offset-4 transition-colors hover:text-ink hover:underline"
                 >
                   How our pricing works
                 </Link>

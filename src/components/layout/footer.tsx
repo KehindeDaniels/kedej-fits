@@ -56,7 +56,7 @@ export async function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto flex max-w-[1600px] flex-col gap-2 pt-6 text-[11px] tracking-[0.15em] text-ivory/50 md:flex-row md:items-center md:justify-between">
+      <div className="mx-auto flex max-w-[1600px] flex-col gap-2 pt-6 text-[11px] tracking-[0.15em] text-ivory/60 md:flex-row md:items-center md:justify-between">
         <p>{settings.locationLine.toUpperCase()}</p>
         <p>© {new Date().getFullYear()} KEDEJ FITS. All rights reserved.</p>
       </div>
