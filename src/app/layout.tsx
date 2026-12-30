@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Instrument_Serif, Inter } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { ScrollReveal } from "@/components/motion/scroll-reveal";
 import { SiteSettingsProvider } from "@/components/site-settings-provider";
 import { getSiteSettings } from "@/lib/data/site-settings";
@@ -47,6 +48,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <SiteSettingsProvider settings={settings}>
           <ScrollReveal>{children}</ScrollReveal>
         </SiteSettingsProvider>
+        <Analytics />
       </body>
     </html>
   );
