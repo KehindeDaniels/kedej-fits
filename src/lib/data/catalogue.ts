@@ -39,6 +39,8 @@ import {
   isMissingColumn,
   isMissingFunction,
   isMissingTable,
+  knownMissing,
+  rememberMissing,
 } from "@/lib/supabase/cached";
 import { catalogueMediaUrl } from "@/lib/supabase/env";
 import type { Collection, ProductListItem, ProductWithCollection } from "@/types/catalogue";
@@ -78,6 +80,19 @@ const RELATED_LIMIT = 4;
 const DEEP_OFFSET = 10 * PAGE_SIZE;
 /** Pieces the pricing page compares; beyond this it says so and links to the collections. */
 export const EXPLORER_LIMIT = 240;
+
+/** Reads `columns`, or the older set on a database without the latest migration. */
+async function withFallback<T extends { error: { code?: string } | null }>(
+  run: (columns: string) => PromiseLike<T>,
+  columns: string,
+  older: string,
+): Promise<T> {
+  if (knownMissing(columns)) return run(older);
+  const first = await run(columns);
+  if (!isMissingColumn(first.error)) return first;
+  rememberMissing(columns);
+  return run(older);
+}
 
 // ---- Collections ------------------------------------------------------------
 
@@ -144,17 +159,23 @@ const listTags = (collectionId?: string) => [
   TAG.collections,
 ];
 
+const FACETS = "catalogue_facets";
+
 /**
  * Filter choices, or null on a database without the catalogue-scale migration
  * (listings then use the bounded in-memory path).
  */
 const loadFacets = cache(async (collectionId?: string): Promise<CatalogueFacets | null> => {
+  if (knownMissing(FACETS)) return null;
   const { data, error } = await createPublicReadClient([...listTags(collectionId), TAG.pricing]).rpc(
-    "catalogue_facets",
+    FACETS,
     collectionId ? { p_collection: collectionId } : {},
     { get: true },
   );
-  if (isMissingFunction(error)) return null;
+  if (isMissingFunction(error)) {
+    rememberMissing(FACETS);
+    return null;
+  }
   if (error) throw new DataUnavailableError("Catalogue filters", error);
   const list = (v: FacetValue[]) => [...v].sort(compareFacets);
   return {
@@ -177,8 +198,10 @@ const loadLegacyPieces = cache(async (collectionId?: string) => {
     if (collectionId) select = select.eq("collection_id", collectionId);
     return select.order("sort_order").order("id").limit(MAX_ROWS);
   };
-  const [first, rateCard] = await Promise.all([run(FULL_LIST_COLUMNS), getRateCard()]);
-  const { data, error } = isMissingColumn(first.error) ? await run(LEGACY_LIST_COLUMNS) : first;
+  const [{ data, error }, rateCard] = await Promise.all([
+    withFallback(run, FULL_LIST_COLUMNS, LEGACY_LIST_COLUMNS),
+    getRateCard(),
+  ]);
   if (error) throw new DataUnavailableError("Pieces", error);
   if (data.length === MAX_ROWS) {
     console.warn("[catalogue] listing truncated at 1,000 — apply the catalogue-scale migration");
@@ -330,8 +353,10 @@ async function listCards(
     for (const { column, ascending } of ORDER.featured) select = select.order(column, { ascending });
     return firstPhotoOnly(select).limit(limit);
   };
-  const [first, rateCard] = await Promise.all([run(LIST_COLUMNS), getRateCard()]);
-  const { data, error } = isMissingColumn(first.error) ? await run(LEGACY_LIST_COLUMNS) : first;
+  const [{ data, error }, rateCard] = await Promise.all([
+    withFallback(run, LIST_COLUMNS, LEGACY_LIST_COLUMNS),
+    getRateCard(),
+  ]);
   if (error) throw new DataUnavailableError("Pieces", error);
   return data.map((row) => toListItem(row, rateCard));
 }
@@ -394,8 +419,10 @@ const loadProduct = cache(async (column: "id" | "slug", value: string, tag: stri
       .select(columns)
       .eq(column, value)
       .limit(1);
-  const [first, rateCard] = await Promise.all([run(PRODUCT_COLUMNS), getRateCard()]);
-  const { data, error } = isMissingColumn(first.error) ? await run(PRODUCT_COLUMNS_LEGACY) : first;
+  const [{ data, error }, rateCard] = await Promise.all([
+    withFallback(run, PRODUCT_COLUMNS, PRODUCT_COLUMNS_LEGACY),
+    getRateCard(),
+  ]);
   if (error) throw new DataUnavailableError("Piece", error);
   return data[0] ? toProduct(data[0], rateCard) : undefined;
 });

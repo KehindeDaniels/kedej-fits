@@ -111,8 +111,8 @@ export function MobileMenu({
 
             <div
               ref={panelRef}
-              className={`absolute inset-y-0 right-0 flex w-[85%] max-w-sm flex-col bg-ivory px-6 py-5 text-ink shadow-xl transition-transform duration-300 ease-out sm:px-8 ${
-                isOpen ? "translate-x-0" : "translate-x-full"
+              className={`absolute inset-y-0 right-0 flex w-[85%] max-w-sm flex-col bg-ivory px-6 py-5 text-ink transition-transform duration-300 ease-out sm:px-8 ${
+                isOpen ? "translate-x-0 shadow-xl" : "translate-x-full"
               }`}
             >
               <div className="flex items-center justify-end">

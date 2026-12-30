@@ -59,3 +59,15 @@ export const isMissingTable = (e: { code?: string } | null) =>
   e?.code === "42P01" || e?.code === "PGRST205";
 export const isMissingFunction = (e: { code?: string } | null) =>
   e?.code === "PGRST202" || e?.code === "42883";
+
+/*
+ * Failed reads are never cached, so a database still waiting for a migration
+ * would be asked for the missing part on every request. Remember for a while
+ * that it isn't there; once applied, it is picked up within this time.
+ */
+const RECHECK_MS = 5 * 60_000;
+const missing = new Map<string, number>();
+export const knownMissing = (what: string) => (missing.get(what) ?? 0) > Date.now();
+export const rememberMissing = (what: string) => void missing.set(what, Date.now() + RECHECK_MS);
+/** For tests, which migrate a database while the code is running. */
+export const forgetMissing = () => missing.clear();

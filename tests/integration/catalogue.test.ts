@@ -17,7 +17,7 @@ const { getCurrentRateCard } = await import("../../src/lib/data/pricing.ts");
 const { displayPrice } = await import("../../src/lib/data/catalogue-utils.ts");
 const { resolveProductPricing, startingPrice, TIER_IDS } = await import("../../src/lib/pricing.ts");
 const q = await import("../../src/lib/catalogue/query.ts");
-const { DataUnavailableError } = await import("../../src/lib/supabase/cached.ts");
+const { DataUnavailableError, forgetMissing } = await import("../../src/lib/supabase/cached.ts");
 
 const SUITS = "c0000000-0000-4000-8000-000000000001";
 const AGBADA = "c0000000-0000-4000-8000-000000000002";
@@ -89,6 +89,7 @@ describe("before the migration", () => {
     await sql(migration(SCALE_MIGRATION));
     await sql(migration(SCALE_MIGRATION));
     await reloadSchema();
+    forgetMissing();
     assert.deepEqual(await rows(stamps), touched, "back-filling must not move updated_at (sitemap lastmod)");
     assert.deepEqual((await Promise.all(asks.map(ask))).map(shape), legacy);
   });
