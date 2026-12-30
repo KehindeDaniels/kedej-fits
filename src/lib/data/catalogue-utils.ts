@@ -1,9 +1,9 @@
 import { piecePrice, type ServiceMode } from "@/lib/pricing";
-import type { Collection, Product, ProductMedia, ProductWithCollection } from "@/types/catalogue";
+import type { Collection, Product, ProductListItem, ProductMedia } from "@/types/catalogue";
 
 /* Pure catalogue helpers, safe for client components. */
 
-export function productHref(product: Pick<ProductWithCollection, "slug" | "collection">) {
+export function productHref(product: Pick<ProductListItem, "slug" | "collection">) {
   return `/collections/${product.collection.slug}/${product.slug}`;
 }
 
@@ -37,10 +37,18 @@ export function servicePrices(product: Pick<Product, "pricing">) {
   return out;
 }
 
-/** The main price: with our fabric, or sewing only when that is all that's offered. */
-export function formatProductPrice(product: Pick<Product, "price" | "pricing">) {
+/**
+ * The one price a piece is listed at: with our fabric, or sewing only when that
+ * is all that's offered. Undefined for "price on request". The database keeps
+ * the same number in `products.list_price` for sorting and filtering.
+ */
+export function displayPrice(product: Pick<Product, "price" | "pricing">): number | undefined {
   const sp = servicePrices(product);
-  return formatPrice(sp.full ?? sp.sewing ?? product.price);
+  return (sp.full ?? sp.sewing ?? product.price) || undefined;
+}
+
+export function formatProductPrice(product: Pick<Product, "price" | "pricing">) {
+  return formatPrice(displayPrice(product));
 }
 
 /** "Sewing only · ₦175,000" — when the piece can also be sewn from the customer's cloth. */

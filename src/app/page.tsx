@@ -11,7 +11,7 @@ import {
   getCollections,
   getFeaturedCollections,
   getFeaturedProducts,
-  getProducts,
+  getPieceNames,
 } from "@/lib/data/catalogue";
 import { getApprovedStories } from "@/lib/data/stories";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -20,12 +20,12 @@ import { OrganizationJsonLd } from "@/lib/seo/organization";
 export const generateMetadata = (): Promise<Metadata> => pageMetadata("home");
 
 export default async function Home() {
-  const [featuredCollections, allCollections, featuredProducts, products, stories] =
+  const [featuredCollections, allCollections, featuredProducts, pieceNames, stories] =
     await Promise.all([
       getFeaturedCollections(),
       getCollections(),
       getFeaturedProducts(),
-      getProducts(),
+      getPieceNames(),
       getApprovedStories({ limit: 6 }),
     ]);
 
@@ -39,7 +39,7 @@ export default async function Home() {
         totalCount={allCollections.length}
       />
       <FeaturedPieces products={featuredProducts} />
-      <Testimonials stories={stories} pieces={products.map((p) => p.name)} />
+      <Testimonials stories={stories} pieces={pieceNames} />
       <BespokeCTA />
       <WhatsAppCTA />
       <Footer />

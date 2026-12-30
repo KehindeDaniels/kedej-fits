@@ -239,7 +239,7 @@ function TierCard({
   const facts = [
     service === "full" ? "Fabric sourced by us, tailored for you" : "Tailoring for the fabric you bring",
     "Made to order",
-    claim.designs > 0
+    claim.designs
       ? `${claim.designs} catalogue ${claim.designs === 1 ? "design" : "designs"} in ${tier.name}`
       : null,
     "Order directly on WhatsApp",
@@ -476,7 +476,7 @@ export function PricingExplorer({ data }: { data: ExplorerData }) {
   const allResults = sel.view === "selected" ? matchingResults(data, { ...sel, view: "all" }) : results;
   const tiered = !!type && !type.named;
   const hasCopy = tiers.some((t) => t.copy[sel.service].description || t.copy[sel.service].inclusions.length);
-  const baseRates = type && !type.named
+  const baseRates = type && !type.named && !data.truncated
     ? tiers.filter((t) => rateClaim(data, type, sel.service, t.id)?.label === "Base rate")
     : [];
 

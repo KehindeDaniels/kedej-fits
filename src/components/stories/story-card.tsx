@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CataloguePlate } from "@/components/collection/catalogue-plate";
 import { StoryWhatsAppLink } from "@/components/stories/story-whatsapp-link";
-import { formatPrice, productHref } from "@/lib/data/catalogue-utils";
+import { formatProductPrice, productHref } from "@/lib/data/catalogue-utils";
 import type { ClientStoryWithProduct } from "@/types/story";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -38,7 +38,7 @@ export function StoryCard({
         >
           <CataloguePlate
             image={cover}
-            backdrop={product?.collection.backdrop}
+            backdrop={story.backdrop}
             fallbackName={story.name}
             sizes={sizes}
             className="aspect-[4/5]"
@@ -61,7 +61,7 @@ export function StoryCard({
             </span>
             {product && (
               <span className="text-xs text-ivory/75 tabular-nums">
-                {formatPrice(product.price)}
+                {formatProductPrice(product)}
               </span>
             )}
           </p>

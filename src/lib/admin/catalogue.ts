@@ -2,6 +2,7 @@ import "server-only";
 
 import { createServiceClient } from "@/lib/supabase/admin";
 import { catalogueMediaUrl } from "@/lib/supabase/env";
+import { isUuid } from "@/lib/data/catalogue";
 import { selectPriceLinks } from "@/lib/data/pricing";
 
 /*
@@ -129,14 +130,79 @@ async function withPriceLinks(products: AdminProduct[]) {
   });
 }
 
-export async function listAdminProducts(): Promise<AdminProduct[]> {
-  const { data, error } = await createServiceClient()
-    .from("products")
-    .select(PRODUCT_COLUMNS)
+export const ADMIN_PAGE_SIZE = 60;
+
+/** One page of pieces, hidden ones included, optionally within a collection or by name. */
+export async function listAdminProducts({
+  collectionId,
+  name,
+  page = 1,
+}: { collectionId?: string; name?: string; page?: number } = {}): Promise<{
+  products: AdminProduct[];
+  total: number;
+}> {
+  const from = (page - 1) * ADMIN_PAGE_SIZE;
+  let select = createServiceClient().from("products").select(PRODUCT_COLUMNS, { count: "exact" });
+  if (collectionId) select = select.eq("collection_id", collectionId);
+  // % _ and \ are wildcards in a LIKE pattern; match them literally.
+  if (name) select = select.ilike("name", `%${name.replace(/[\\%_]/g, "\\$&")}%`);
+  const { data, error, count } = await select
     .order("sort_order")
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .order("id")
+    .range(from, from + ADMIN_PAGE_SIZE - 1);
+  if (error?.code === "PGRST103") return { products: [], total: 0 };
   if (error) throw error;
-  return withPriceLinks(data.map(toAdminProduct));
+  return { products: await withPriceLinks(data.map(toAdminProduct)), total: count ?? data.length };
+}
+
+const CHOICE_LIMIT = 500;
+
+/**
+ * Pieces a testimonial can be linked to: the first 500 by name, always
+ * including the one already linked and the one the client says they wore.
+ */
+export async function listPieceChoices(story: {
+  productId: string | null;
+  submittedPiece: string | null;
+}): Promise<{ id: string; label: string; name: string }[]> {
+  const base = () =>
+    createServiceClient().from("products").select("id, name, collections!inner (name)");
+  const [list, linked, worn] = await Promise.all([
+    base().eq("available", true).order("name").order("id").limit(CHOICE_LIMIT),
+    story.productId && isUuid(story.productId) ? base().eq("id", story.productId).limit(1) : null,
+    story.submittedPiece
+      ? base().eq("available", true).eq("name", story.submittedPiece).limit(5)
+      : null,
+  ]);
+  if (list.error) throw list.error;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped Supabase rows
+  const rows: any[] = [...(linked?.data ?? []), ...(worn?.data ?? []), ...list.data];
+  return [...new Map(rows.map((p) => [p.id, p])).values()].map((p) => ({
+    id: p.id,
+    name: p.name,
+    label: `${p.name} — ${p.collections.name}`,
+  }));
+}
+
+export async function pieceExists(id: string) {
+  if (!isUuid(id)) return false;
+  const { data } = await createServiceClient().from("products").select("id").eq("id", id).limit(1);
+  return Boolean(data?.length);
+}
+
+/** How many pieces (hidden ones included) are priced with each garment. Counted by the database. */
+export async function getGarmentUsage(slugs: string[]): Promise<Record<string, number>> {
+  const counts = await Promise.all(
+    slugs.map(async (slug) => {
+      const { count } = await createServiceClient()
+        .from("products")
+        .select("id", { count: "exact", head: true })
+        .or(`garments.cs.{${slug}},add_ons.cs.{${slug}}`);
+      return [slug, count ?? 0] as const;
+    }),
+  );
+  return Object.fromEntries(counts);
 }
 
 export async function getAdminProduct(id: string): Promise<AdminProduct | null> {

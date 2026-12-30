@@ -12,9 +12,9 @@ import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductPrice } from "@/components/product/product-price";
 import {
   findMovedProduct,
+  getPrerenderedProductPaths,
   getProductBySlug,
-  getProducts,
-  getProductsByCollection,
+  getRelatedProducts,
   productHref,
 } from "@/lib/data/catalogue";
 import { getSiteSettings } from "@/lib/data/site-settings";
@@ -23,9 +23,9 @@ import { noIndexMetadata, productMetadata } from "@/lib/seo/metadata";
 
 type Params = Promise<{ slug: string; product: string }>;
 
-export async function generateStaticParams() {
-  const products = await getProducts();
-  return products.map((p) => ({ slug: p.collection.slug, product: p.slug }));
+/** The first pieces are built ahead; the rest on their first visit, then served static. */
+export function generateStaticParams() {
+  return getPrerenderedProductPaths();
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
@@ -40,7 +40,7 @@ export default async function ProductPage({ params }: { params: Params }) {
   const { slug, product: productSlug } = await params;
   const product = await getProductBySlug(productSlug);
   if (!product || !product.available) {
-    // A renamed piece keeps working at its old address (301); anything else is a real 404.
+    // A renamed piece keeps working at its old address (308); anything else is a real 404.
     const moved = product ? undefined : await findMovedProduct(productSlug);
     if (moved?.available) permanentRedirect(productHref(moved));
     notFound();
@@ -48,11 +48,10 @@ export default async function ProductPage({ params }: { params: Params }) {
   // A piece moved to another collection keeps working at its old address.
   if (product.collection.slug !== slug) permanentRedirect(productHref(product));
 
-  const [{ locationLine }, siblings] = await Promise.all([
+  const [{ locationLine }, related] = await Promise.all([
     getSiteSettings(),
-    getProductsByCollection(product.collection),
+    getRelatedProducts(product),
   ]);
-  const related = siblings.filter((p) => p.id !== product.id).slice(0, 4);
 
   return (
     <div className="flex flex-1 flex-col bg-ivory text-ink">

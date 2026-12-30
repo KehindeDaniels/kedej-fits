@@ -1,10 +1,11 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin/dal";
 import { deleteStoryMedia, syncStoryMedia } from "@/lib/admin/stories";
-import { getProductById } from "@/lib/data/catalogue";
+import { pieceExists } from "@/lib/admin/catalogue";
+import { TAG } from "@/lib/catalogue/cache-tags";
 import { createServiceClient } from "@/lib/supabase/admin";
 
 export interface ReviewState {
@@ -46,17 +47,14 @@ export async function reviewStory(_prev: ReviewState, formData: FormData): Promi
       .from("client_stories")
       .update({ status: "rejected", reviewed_at: new Date().toISOString(), reviewed_by: admin.id })
       .eq("id", id);
-    if (wasPublished) {
-      revalidatePath("/");
-      revalidatePath("/testimonials");
-    }
+    if (wasPublished) updateTag(TAG.stories);
     revalidatePath("/admin", "layout");
     redirect("/admin/stories");
   }
 
   // ---- Presentation edits. Their words (`story`) are never changed here.
   const productId = String(formData.get("productId") ?? "") || null;
-  if (productId && !(await getProductById(productId))) {
+  if (productId && !(await pieceExists(productId))) {
     return { error: "Choose a piece from the catalogue." };
   }
 
@@ -121,10 +119,7 @@ export async function reviewStory(_prev: ReviewState, formData: FormData): Promi
     return { error: "Saved, but the photos couldn't be moved — try publishing again." };
   }
 
-  if (wasPublished || nextStatus === "approved") {
-    revalidatePath("/");
-    revalidatePath("/testimonials");
-  }
+  if (wasPublished || nextStatus === "approved") updateTag(TAG.stories);
   revalidatePath("/admin", "layout");
 
   return {

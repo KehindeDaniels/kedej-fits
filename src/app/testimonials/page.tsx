@@ -5,13 +5,13 @@ import { Footer } from "@/components/layout/footer";
 import { CollectionHero } from "@/components/collection/collection-hero";
 import { CreateLookCTA } from "@/components/collection/create-look-cta";
 import { Testimonials } from "@/components/stories/testimonials";
-import { getProducts } from "@/lib/data/catalogue";
+import { getPieceNames } from "@/lib/data/catalogue";
 import { getApprovedStories } from "@/lib/data/stories";
 
 export const generateMetadata = (): Promise<Metadata> => pageMetadata("testimonials");
 
 export default async function TestimonialsPage() {
-  const [stories, products] = await Promise.all([getApprovedStories(), getProducts()]);
+  const [stories, pieces] = await Promise.all([getApprovedStories(), getPieceNames()]);
   const cover = stories[0]?.media[0];
 
   return (
@@ -35,7 +35,7 @@ export default async function TestimonialsPage() {
             position: "50% 0%",
           }
         }
-        backdrop={stories[0]?.product?.collection.backdrop ?? "/images/collections/native/backdrop.webp"}
+        backdrop={stories[0]?.backdrop ?? "/images/collections/native/backdrop.webp"}
         below={
           <p className="mt-8 text-[11px] tracking-[0.34em] text-ivory/55">
             EVERY PIECE MADE TO MEASURE
@@ -46,7 +46,7 @@ export default async function TestimonialsPage() {
       <Testimonials
         variant="page"
         stories={stories}
-        pieces={products.map((p) => p.name)}
+        pieces={pieces}
       />
 
       <CreateLookCTA />

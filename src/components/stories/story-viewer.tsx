@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { CataloguePlate } from "@/components/collection/catalogue-plate";
 import { StoryWhatsAppLink } from "@/components/stories/story-whatsapp-link";
 import { WhatsAppGlyph } from "@/components/whatsapp/whatsapp-glyph";
-import { formatPrice, productHref } from "@/lib/data/catalogue-utils";
+import { formatProductPrice, productHref } from "@/lib/data/catalogue-utils";
 import type { ClientStoryWithProduct } from "@/types/story";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -140,7 +140,7 @@ function StoryLayout({
               ) : (
                 <CataloguePlate
                   image={item}
-                  backdrop={product?.collection.backdrop}
+                  backdrop={story.backdrop}
                   fallbackName={story.name}
                   sizes="(min-width: 768px) 58vw, 100vw"
                   className="h-full"
@@ -207,7 +207,7 @@ function StoryLayout({
                   {product.name}
                 </Link>
                 <span className="text-sm text-ivory/75 tabular-nums">
-                  {formatPrice(product.price)}
+                  {formatProductPrice(product)}
                 </span>
               </p>
               <p className="mt-1 text-[11px] tracking-[0.3em] text-ivory/50">

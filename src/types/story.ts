@@ -1,4 +1,4 @@
-import type { CatalogueImage, ProductWithCollection } from "@/types/catalogue";
+import type { CatalogueImage, ProductListItem } from "@/types/catalogue";
 
 /*
  * Client testimonials, shaped after the brief's `testimonials`
@@ -32,5 +32,7 @@ export interface ClientStory {
 }
 
 export interface ClientStoryWithProduct extends ClientStory {
-  product?: ProductWithCollection;
+  product?: ProductListItem;
+  /** Scene behind cut-out photos, from the piece's collection. */
+  backdrop?: string;
 }

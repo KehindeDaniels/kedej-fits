@@ -15,7 +15,7 @@ import {
   productHref,
 } from "@/lib/data/catalogue-utils";
 import { ProductWhatsAppLink } from "@/components/whatsapp/product-whatsapp-link";
-import type { ProductWithCollection } from "@/types/catalogue";
+import type { ProductListItem } from "@/types/catalogue";
 
 const ITEM =
   "w-[72%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2.3)] md:w-[calc((100%-2.5rem)/3.2)] lg:w-[calc((100%-1.25rem)/2.25)] xl:w-[calc((100%-2.5rem)/3)]";
@@ -24,7 +24,7 @@ const CARD_SIZES =
   "(min-width: 1280px) 22vw, (min-width: 1024px) 30vw, (min-width: 768px) 30vw, (min-width: 640px) 43vw, 72vw";
 
 
-export function FeaturedPieces({ products }: { products: ProductWithCollection[] }) {
+export function FeaturedPieces({ products }: { products: ProductListItem[] }) {
   const { ref: railRef, step, state: rail } = useRail<HTMLUListElement>();
 
   if (products.length === 0) return null;
@@ -110,7 +110,7 @@ export function FeaturedPieces({ products }: { products: ProductWithCollection[]
   );
 }
 
-function ProductCard({ product }: { product: ProductWithCollection }) {
+function ProductCard({ product }: { product: ProductListItem }) {
   const href = productHref(product);
   const media = heroMedia(product);
   const cta = product.price ? "ORDER ON WHATSAPP" : "ENQUIRE ON WHATSAPP";

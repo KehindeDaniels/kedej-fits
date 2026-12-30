@@ -1,0 +1,27 @@
+# A throwaway database for the integration and end-to-end tests: Postgres and
+# PostgREST, the two parts of Supabase the catalogue uses. gateway.mjs stands in
+# for the rest. Data lives in memory and is gone when it stops.
+name: kedej-test
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+    command: postgres -c shared_buffers=256MB -c track_io_timing=on
+    tmpfs: /var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -U postgres -h 127.0.0.1
+      interval: 1s
+      retries: 60
+  rest:
+    image: postgrest/postgrest:v13.0.7
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["127.0.0.1:54390:3000"]
+    environment:
+      PGRST_DB_URI: postgres://postgres@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      # The gateway drops credentials, so every request acts as the server does.
+      PGRST_DB_ANON_ROLE: service_role
+      # Supabase's own response cap. Unbounded reads fail here as they would live.
+      PGRST_DB_MAX_ROWS: 1000

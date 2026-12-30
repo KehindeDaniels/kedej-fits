@@ -37,7 +37,9 @@ export function buildConfiguredEnquiryMessage(piece: {
   lines.push(`Quantity: ${options.quantity}`);
   if (quote) {
     lines.push(``);
-    for (const line of quote.lines) lines.push(`${line.label}: ${formatNaira(line.amount)}`);
+    for (const line of quote.lines) {
+      lines.push(`${line.label}${line.detail ? ` (${line.detail})` : ""}: ${formatNaira(line.amount)}`);
+    }
     lines.push(
       quote.quantity > 1
         ? `Total: ${formatNaira(quote.total)} (${quote.quantity} × ${formatNaira(quote.unit)})`

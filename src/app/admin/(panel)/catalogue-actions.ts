@@ -6,10 +6,15 @@ import { z } from "zod";
 import { pieceDefaults } from "@/lib/admin/catalogue-defaults";
 import { requireAdmin } from "@/lib/admin/dal";
 import { slugify } from "@/lib/data/catalogue-utils";
-import { getRateCard } from "@/lib/data/pricing";
+import { getCurrentRateCard } from "@/lib/data/pricing";
 import { TIER_IDS, customPriceError, isTierId, type RateCardItem } from "@/lib/pricing";
 import { createServiceClient } from "@/lib/supabase/admin";
-import { revalidateSite } from "@/lib/seo/revalidate";
+import {
+  collectionChangeTags,
+  productChangeTags,
+  type ProductState,
+} from "@/lib/catalogue/cache-tags";
+import { refreshTags } from "@/lib/seo/revalidate";
 import { CATALOGUE_BUCKET } from "@/lib/supabase/env";
 
 export interface FormState {
@@ -20,8 +25,30 @@ export interface FormState {
 const EXTENSION = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png" } as const;
 const MEDIA_TYPES = ["hero", "gallery", "detail", "fabric", "model"] as const;
 
-/** Every public page shows catalogue data, so refresh the whole site. */
-const refreshSite = revalidateSite;
+/** What decides which pages show a piece. Null when it doesn't exist. */
+async function productState(id: string): Promise<ProductState | null> {
+  const { data, error } = await createServiceClient()
+    .from("products")
+    .select("id, slug, name, collection_id, available, featured")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return (
+    data && {
+      id: data.id,
+      slug: data.slug,
+      name: data.name,
+      collectionId: data.collection_id,
+      available: data.available,
+      featured: data.featured,
+    }
+  );
+}
+
+/** Refresh the pages that showed the piece before the save, and those that show it now. */
+async function refreshProduct(id: string, before: ProductState | null) {
+  refreshTags(productChangeTags(before, await productState(id)));
+}
 
 const text = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
 const checked = (formData: FormData, key: string) => formData.get(key) === "on";
@@ -126,7 +153,7 @@ const missingColumn = (error: { code?: string } | null) =>
  */
 async function checkCustomPrice(garments: string[], tier: string | undefined, price: number) {
   if (!isTierId(tier)) return "Choose the tier this piece is made in — one per design.";
-  const { items } = await getRateCard();
+  const { items } = await getCurrentRateCard();
   const chosen = garments
     .map((slug) => items.find((i) => i.slug === slug))
     .filter((i): i is RateCardItem => i !== undefined);
@@ -222,15 +249,16 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
     if (uniqueViolation(error)) return { error: `Another piece already uses “${slug}”.` };
     if (error || !data) return { error: "Couldn't create the piece — try again." };
     await savePricing(data.id, pricing);
-    refreshSite();
+    await refreshProduct(data.id, null);
     redirect(`/admin/products/${data.id}?created=1`);
   }
 
-  const { data: before } = await supabase.from("products").select("slug").eq("id", id).maybeSingle();
+  const before = await productState(id);
+  if (!before) return { error: "That piece no longer exists." };
   const { error } = await supabase.from("products").update(row).eq("id", id);
   if (uniqueViolation(error)) return { error: `Another piece already uses “${slug}”.` };
   if (error) return { error: "Couldn't save the piece — try again." };
-  await rememberSlug("product", id, before?.slug, slug);
+  await rememberSlug("product", id, before.slug, slug);
   // A pricing problem is reported after the rest of the save has run, so
   // photo edits and the site refresh are never dropped because of it.
   const pricingError = await savePricing(id, pricing);
@@ -263,7 +291,7 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
     await removeFiles(removed.map((m) => m.path));
   }
 
-  refreshSite();
+  await refreshProduct(id, before);
   if (pricingError) return { error: pricingError };
   return { message: "Saved — the site is updated." };
 }
@@ -298,7 +326,7 @@ export async function addProductMedia(input: {
     sort_order: next,
   });
   if (error) return { ok: false as const };
-  refreshSite();
+  await refreshProduct(input.productId, null);
   return { ok: true as const };
 }
 
@@ -421,7 +449,7 @@ export async function quickAddProduct(input: QuickAddInput): Promise<QuickAddRes
     return { ok: false, error: "Couldn't save the photos — try again." };
   }
 
-  refreshSite();
+  await refreshProduct(id, null);
   return { ok: true, id, href: `/collections/${collection.slug}/${slug}`, name: d.name };
 }
 
@@ -442,11 +470,14 @@ export async function deleteProduct(formData: FormData) {
   await requireAdmin();
   const id = text(formData, "id");
   const supabase = createServiceClient();
-  const { data: media } = await supabase.from("product_media").select("path").eq("product_id", id);
+  const [before, { data: media }] = await Promise.all([
+    productState(id),
+    supabase.from("product_media").select("path").eq("product_id", id),
+  ]);
   await supabase.from("products").delete().eq("id", id);
   await forgetRedirects(id);
   await removeFiles((media ?? []).map((m) => m.path));
-  refreshSite();
+  refreshTags(productChangeTags(before, null));
   redirect("/admin/products");
 }
 
@@ -508,7 +539,7 @@ export async function saveCollection(_prev: FormState, formData: FormData): Prom
     const { data, error } = await supabase.from("collections").insert(row).select("id").single();
     if (uniqueViolation(error)) return { error: `Another collection already uses “${slug}”.` };
     if (error || !data) return { error: "Couldn't create the collection — try again." };
-    refreshSite();
+    refreshTags(collectionChangeTags(true));
     redirect(`/admin/collections/${data.id}?created=1`);
   }
 
@@ -528,7 +559,7 @@ export async function saveCollection(_prev: FormState, formData: FormData): Prom
     before?.backdrop_path !== backdropPath ? before?.backdrop_path : null,
   ]);
 
-  refreshSite();
+  refreshTags(collectionChangeTags(before?.slug !== slug));
   return { message: "Saved — the site is updated." };
 }
 
@@ -551,6 +582,6 @@ export async function deleteCollection(_prev: FormState, formData: FormData): Pr
   await supabase.from("collections").delete().eq("id", id);
   await forgetRedirects(id);
   await removeFiles([data?.hero_image_path, data?.backdrop_path]);
-  refreshSite();
+  refreshTags(collectionChangeTags(true));
   redirect("/admin/collections");
 }

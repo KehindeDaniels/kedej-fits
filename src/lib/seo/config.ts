@@ -8,7 +8,8 @@ export const SITE_NAME = "KEDEJ FITS";
 export const SITE_TAGLINE = "Bespoke Nigerian Menswear";
 export const LOCALE = "en_NG";
 
-const PRODUCTION_FALLBACK_URL = "https://kedejfits.com";
+/** The address the live site is served from today. Change it when a custom domain is connected. */
+const PRODUCTION_FALLBACK_URL = "https://kedej-fits.vercel.app";
 
 /**
  * Canonical origin, no trailing slash. Set NEXT_PUBLIC_SITE_URL on every
@@ -56,14 +57,16 @@ export function absoluteUrl(pathOrUrl: string): string {
   return /^https?:\/\//i.test(pathOrUrl) ? pathOrUrl : `${getSiteUrl()}${pathOrUrl}`;
 }
 
-/** Robots meta for a page: indexable only if the page and the deployment both allow it. */
-export function robotsFor(index: boolean) {
-  const allowed = index && isIndexingAllowed();
-  return allowed
-    ? {
-        index: true,
-        follow: true,
-        googleBot: { index: true, follow: true, "max-image-preview": "large" as const },
-      }
-    : { index: false, follow: false };
+/**
+ * Robots meta for a page. `follow` without `index` keeps a page out of results
+ * while its links still count; a deployment that isn't indexable gets neither.
+ */
+export function robotsFor(index: boolean, follow = index) {
+  if (!isIndexingAllowed()) return { index: false, follow: false };
+  if (!index) return { index: false, follow };
+  return {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large" as const },
+  };
 }

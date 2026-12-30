@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/lib/admin/dal";
 import { getSiteSettings } from "@/lib/data/site-settings";
-import { getRateCard } from "@/lib/data/pricing";
+import { getCurrentRateCard } from "@/lib/data/pricing";
 import { getSiteUrl } from "@/lib/seo/config";
 import { listAdminCollections } from "@/lib/admin/catalogue";
 import { BackLink, PageTitle } from "../../ui";
@@ -11,7 +11,7 @@ export default async function NewProductPage() {
   const [collections, { locationLine }, rateCard] = await Promise.all([
     listAdminCollections(),
     getSiteSettings(),
-    getRateCard(),
+    getCurrentRateCard(),
   ]);
 
   return (

@@ -1,10 +1,10 @@
 import { SITE_NAME, absoluteUrl, canonicalUrl, getSiteUrl } from "@/lib/seo/config";
 import { cityOf, resolveProductSeo } from "@/lib/seo/copy";
 import { clean } from "@/lib/seo/text";
-import { collectionHref, hasPriceChoice, productHref } from "@/lib/data/catalogue-utils";
-import { priceRange } from "@/lib/pricing";
+import { collectionHref, displayPrice, hasPriceChoice, productHref } from "@/lib/data/catalogue-utils";
+import { PAGE_SIZE } from "@/lib/catalogue/query";
 import { instagramUrl, tiktokUrl, type SiteSettings } from "@/lib/site-settings";
-import type { Collection, ProductWithCollection } from "@/types/catalogue";
+import type { Collection, ProductListItem, ProductWithCollection } from "@/types/catalogue";
 
 /*
  * Structured data (schema.org JSON-LD). Rules this file holds to:
@@ -142,12 +142,13 @@ export function buildProductJsonLd(product: ProductWithCollection, locationLine:
     { ...product, priceFrom: hasPriceChoice(product), fabrics: product.options.fabrics },
     locationLine,
   );
-  const availability = product.available
-    ? "https://schema.org/InStock"
-    : "https://schema.org/OutOfStock";
-  // Rate-card pieces have a published price per tier: an AggregateOffer
-  // states the real low–high range rather than picking one.
-  const range = product.pricing && hasPriceChoice(product) ? priceRange(product.pricing) : undefined;
+  // Nothing is held in stock: every piece is cut after it is ordered. A piece
+  // that isn't taking orders says so on the page too.
+  const availability =
+    product.available && product.whatsappEnabled
+      ? "https://schema.org/MadeToOrder"
+      : "https://schema.org/OutOfStock";
+  const price = displayPrice(product);
   return compact({
     "@type": "Product",
     "@id": `${url}#product`,
@@ -158,43 +159,34 @@ export function buildProductJsonLd(product: ProductWithCollection, locationLine:
     image: product.media.map((m) => absoluteUrl(m.url)),
     category: product.collection.name,
     brand: { "@type": "Brand", name: SITE_NAME },
-    // An Offer only when a price is published. "Price on request" pieces have
+    // One Offer, at the price the page opens on (each design has one tier and
+    // one price). Only when a price is published: "Price on request" pieces have
     // no price to state, so they carry no Offer rather than a made-up one.
     // Orders are taken over WhatsApp; the Offer points at the product page,
     // where that conversation starts.
-    offers: range
+    offers: price
       ? {
-          "@type": "AggregateOffer",
+          "@type": "Offer",
           url,
-          lowPrice: range.low,
-          highPrice: range.high,
+          price,
           priceCurrency: product.currency,
-          offerCount: product.pricing!.tiers.length,
           availability,
+          itemCondition: "https://schema.org/NewCondition",
           seller: { "@id": orgId() },
         }
-      : product.price
-        ? {
-            "@type": "Offer",
-            url,
-            price: product.price,
-            priceCurrency: product.currency,
-            availability,
-            seller: { "@id": orgId() },
-          }
-        : undefined,
+      : undefined,
   });
 }
 
 // ---- Collections --------------------------------------------------------
 
-function itemList(items: { name: string; path: string }[]) {
+function itemList(items: { name: string; path: string }[], offset = 0) {
   return {
     "@type": "ItemList",
     numberOfItems: items.length,
     itemListElement: items.map((item, i) => ({
       "@type": "ListItem",
-      position: i + 1,
+      position: offset + i + 1,
       url: canonicalUrl(item.path),
       name: item.name,
     })),
@@ -203,18 +195,22 @@ function itemList(items: { name: string; path: string }[]) {
 
 export function buildCollectionJsonLd(
   collection: Collection,
-  products: ProductWithCollection[],
+  products: ProductListItem[],
   description: string,
+  page = 1,
 ): Json {
-  const url = canonicalUrl(collectionHref(collection));
+  const url = `${canonicalUrl(collectionHref(collection))}${page > 1 ? `?page=${page}` : ""}`;
   return {
     "@type": "CollectionPage",
     "@id": `${url}#collection`,
-    name: collection.headline ?? collection.name,
+    name: `${collection.name} Collection`,
     description,
     url,
     isPartOf: { "@id": siteId() },
-    mainEntity: itemList(products.map((p) => ({ name: p.name, path: productHref(p) }))),
+    mainEntity: itemList(
+      products.map((p) => ({ name: p.name, path: productHref(p) })),
+      (page - 1) * PAGE_SIZE,
+    ),
   };
 }
 

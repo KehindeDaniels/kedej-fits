@@ -1,143 +1,24 @@
 import type { Metadata } from "next";
-import { notFound, permanentRedirect } from "next/navigation";
-import { Breadcrumbs } from "@/components/layout/breadcrumbs";
-import { Navigation } from "@/components/layout/navigation";
-import { Footer } from "@/components/layout/footer";
-import { CollectionHero } from "@/components/collection/collection-hero";
-import { CollectionNav } from "@/components/collection/collection-nav";
-import { CreateLookCTA } from "@/components/collection/create-look-cta";
-import { ProductGrid } from "@/components/collection/product-grid";
-import { WhatsAppGlyph } from "@/components/whatsapp/whatsapp-glyph";
-import {
-  collectionHref,
-  findMovedCollection,
-  getCollectionBySlug,
-  getCollections,
-  getProductsByCollection,
-} from "@/lib/data/catalogue";
-import { getSiteSettings } from "@/lib/data/site-settings";
-import { resolveCollectionSeo } from "@/lib/seo/copy";
-import { JsonLd, buildCollectionBreadcrumbs, buildCollectionJsonLd } from "@/lib/seo/jsonld";
-import { collectionMetadata, noIndexMetadata } from "@/lib/seo/metadata";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { CollectionPage } from "@/components/collection/collection-page";
+import { getCollections } from "@/lib/data/catalogue";
+import { collectionPageMetadata } from "@/lib/seo/metadata";
 
-const pad = (n: number) => String(n).padStart(2, "0");
+type Params = Promise<{ slug: string }>;
 
 export async function generateStaticParams() {
   const collections = await getCollections();
   return collections.map((collection) => ({ slug: collection.slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const { slug } = await params;
-  const collection = await getCollectionBySlug(slug);
-  return collection ? collectionMetadata(collection) : noIndexMetadata();
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  return collectionPageMetadata((await params).slug);
 }
 
-/** Collection page = the products inside one world. */
-export default async function CollectionDetailPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  const collection = await getCollectionBySlug(slug);
-  if (!collection) {
-    // A renamed collection keeps working at its old address (301); anything else is a real 404.
-    const moved = await findMovedCollection(slug);
-    if (moved) permanentRedirect(collectionHref(moved));
-    notFound();
-  }
-
-  const [collections, products, { whatsappNumber, locationLine }] = await Promise.all([
-    getCollections(),
-    getProductsByCollection(collection),
-    getSiteSettings(),
-  ]);
-  const seo = resolveCollectionSeo(collection, locationLine, products.length);
-  const enquiry = `Hello KEDEJ FITS, I'm interested in your ${collection.name} collection. I'd like to talk about a piece made for me.`;
-
-  return (
-    <div className="flex flex-1 flex-col bg-ivory text-ink">
-      <JsonLd data={buildCollectionJsonLd(collection, products, seo.description)} />
-      <Navigation overPhoto />
-
-      <CollectionHero
-        above={
-          <Breadcrumbs
-            trail={buildCollectionBreadcrumbs(collection)}
-            tone="on-photo"
-            className="mb-8"
-          />
-        }
-        eyebrow={`THE ${collection.name.toUpperCase()} COLLECTION`}
-        title={collection.headline ?? collection.name}
-        intro={collection.description}
-        image={collection.heroImage}
-        backdrop={collection.backdrop}
-        monogram={collection.name.charAt(0)}
-        below={
-          products.length > 0 && (
-            <p className="mt-8 text-[11px] tracking-[0.34em] text-ivory/60 tabular-nums lg:hidden">
-              {pad(products.length)} {products.length === 1 ? "PIECE" : "PIECES"}
-            </p>
-          )
-        }
-        aside={
-          products.length > 0 && (
-            <div className="text-right">
-              <p className="font-display text-5xl leading-none tabular-nums">
-                {pad(products.length)}
-              </p>
-              <p className="mt-2 text-[11px] tracking-[0.34em] text-ivory/70">
-                {products.length === 1 ? "PIECE" : "PIECES"}
-              </p>
-              <span aria-hidden className="mt-6 ml-auto block h-px w-10 bg-ivory/40" />
-              <p className="mt-6 ml-auto max-w-[20ch] text-[11px] leading-[1.9] tracking-[0.3em] text-ivory/55">
-                MADE TO ORDER, CUT TO YOUR MEASURE
-              </p>
-            </div>
-          )
-        }
-      />
-
-      <CollectionNav collections={collections} active={collection.slug} />
-
-      <div className="mx-auto w-full max-w-[1600px] px-6 py-12 sm:px-10 md:py-16 xl:px-16">
-        {products.length > 0 ? (
-          <ProductGrid products={products} />
-        ) : (
-          <div className="mx-auto max-w-xl py-16 text-center md:py-24">
-            <p className="text-[11px] tracking-[0.34em] text-ink/60">IN THE ATELIER</p>
-            <h2 className="mt-5 font-display text-4xl leading-tight md:text-5xl">
-              New {collection.name} pieces are being finished.
-            </h2>
-            <p className="mx-auto mt-5 max-w-[40ch] font-display text-[1.15rem] leading-snug text-ink/65">
-              Every piece is made to order — tell us what you have in mind and
-              we&rsquo;ll make it for you.
-            </p>
-            <a
-              href={buildWhatsAppUrl(enquiry, whatsappNumber)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-9 inline-flex min-h-12 items-center justify-center gap-3 bg-ink px-7 text-[11px] tracking-[0.24em] text-ivory transition-colors duration-300 hover:bg-brown focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ink"
-            >
-              <WhatsAppGlyph className="size-4 text-[#25D366]" />
-              DESCRIBE IT ON WHATSAPP
-            </a>
-          </div>
-        )}
-      </div>
-
-      <CreateLookCTA
-        noun={collection.singular ? `Perfect ${collection.singular}` : "Next Look"}
-        message={enquiry}
-      />
-      <Footer />
-    </div>
-  );
+/**
+ * A collection's own address: prerendered. The same address with search, filter
+ * or page parameters is rewritten to app/browse/[slug] (next.config.ts), so
+ * reading them never makes this page dynamic.
+ */
+export default async function CollectionDetailPage({ params }: { params: Params }) {
+  return <CollectionPage slug={(await params).slug} />;
 }

@@ -3,14 +3,15 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { requireAdmin } from "@/lib/admin/dal";
 import { getStoryForReview } from "@/lib/admin/stories";
-import { getProducts } from "@/lib/data/catalogue";
+import { listPieceChoices } from "@/lib/admin/catalogue";
 import { ReviewForm } from "./review-form";
 
 export default async function ReviewStoryPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
   const { id } = await params;
-  const [story, products] = await Promise.all([getStoryForReview(id), getProducts()]);
+  const story = await getStoryForReview(id);
   if (!story) notFound();
+  const products = await listPieceChoices(story);
 
   return (
     <>
@@ -23,11 +24,7 @@ export default async function ReviewStoryPage({ params }: { params: Promise<{ id
       </Link>
       <ReviewForm
         story={story}
-        products={products.map((p) => ({
-          id: p.id,
-          label: `${p.name} — ${p.collection.name}`,
-          name: p.name,
-        }))}
+        products={products}
       />
     </>
   );

@@ -207,7 +207,7 @@ export function ProductConfigurator({ product }: { product: ProductWithCollectio
   const { whatsappNumber } = useSiteSettings();
 
   const extras = pricing && tier ? availableAddOns(pricing, tier, mode) : [];
-  const quote = pricing && tier ? buildQuote(pricing, tier, mode, addOns, quantity) : undefined;
+  const quote = pricing && tier ? buildQuote(product.name, pricing, tier, mode, addOns, quantity) : undefined;
   const tierName = pricing?.tiers.find((t) => t.id === tier)?.name;
   // A customer bringing their own cloth isn't choosing ours.
   const showFabric = fabrics.length > 0 && mode === "full";

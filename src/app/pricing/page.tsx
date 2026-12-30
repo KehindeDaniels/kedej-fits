@@ -6,7 +6,7 @@ import { Footer } from "@/components/layout/footer";
 import { Navigation } from "@/components/layout/navigation";
 import { PricingExplorer } from "@/components/pricing/pricing-explorer";
 import { WhatsAppGlyph } from "@/components/whatsapp/whatsapp-glyph";
-import { formatProductPrice, getCollections, getProducts, productHref } from "@/lib/data/catalogue";
+import { formatProductPrice, getCollections, getExplorerProducts, productHref } from "@/lib/data/catalogue";
 import { getRateCard } from "@/lib/data/pricing";
 import { getSiteSettings } from "@/lib/data/site-settings";
 import { buildExplorerData } from "@/lib/pricing-explorer";
@@ -21,9 +21,9 @@ export const generateMetadata = (): Promise<Metadata> => pageMetadata("pricing")
  * match, each at its own price. See lib/pricing-explorer.ts for the rules.
  */
 export default async function PricingPage() {
-  const [{ tiers, items }, products, collections, { whatsappNumber }] = await Promise.all([
+  const [{ tiers, items }, { products, truncated }, collections, { whatsappNumber }] = await Promise.all([
     getRateCard(),
-    getProducts(),
+    getExplorerProducts(),
     getCollections(),
     getSiteSettings(),
   ]);
@@ -34,6 +34,7 @@ export default async function PricingPage() {
     collections,
     priceLabel: formatProductPrice,
     href: productHref,
+    truncated,
   });
   const askHref = buildWhatsAppUrl(
     "Hello KEDEJ FITS, I've been exploring your pricing and I'd like help choosing a piece and tier.",
