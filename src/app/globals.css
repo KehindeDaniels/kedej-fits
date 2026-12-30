@@ -222,15 +222,15 @@
    then the headline and the rest rise behind them. Plain CSS, so it starts with
    the first paint instead of waiting for (and flashing before) any script.
    `backwards` only: once landed, scroll parallax owns the transform. */
+/* The figures move but do not fade: a figure that starts invisible holds back
+   the page's largest paint for the length of the fade. */
 @keyframes hero-drift {
   from {
-    opacity: 0;
     transform: translateX(-6%);
   }
 }
 @keyframes hero-drift-right {
   from {
-    opacity: 0;
     transform: translateX(6%);
   }
 }

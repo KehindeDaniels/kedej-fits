@@ -1,6 +1,32 @@
+import { getImageProps } from "next/image";
+import { preload } from "react-dom";
 import { DesktopHero } from "@/components/hero/desktop-hero";
 import { MobileHero } from "@/components/hero/mobile-hero";
 import { Navigation } from "@/components/layout/navigation";
+
+/**
+ * The figure that is each layout's largest paint. Both layouts are in the DOM,
+ * so an eager image would download on both; a preload scoped to the breakpoint
+ * starts only the one being shown, and the lazy <Image> then reuses it.
+ * `src` and `sizes` must match that figure's <Image>.
+ */
+const LEAD_FIGURES = [
+  { src: "/images/hero/model-suit-standing.png", sizes: "78vw", media: "(width < 48rem)" },
+  { src: "/images/hero/model-agbada-sitting.png", sizes: "32vw", media: "(width >= 48rem)" },
+];
+
+function preloadLeadFigures() {
+  for (const { src, sizes, media } of LEAD_FIGURES) {
+    const { props } = getImageProps({ src, sizes, alt: "", fill: true });
+    preload(props.src, {
+      as: "image",
+      imageSrcSet: props.srcSet,
+      imageSizes: props.sizes,
+      fetchPriority: "high",
+      media,
+    });
+  }
+}
 
 /**
  * Shared responsive shell — renders both art-directed variants (see
@@ -12,6 +38,7 @@ import { Navigation } from "@/components/layout/navigation";
  * mobile-hero.tsx has its own header scoped to the mobile hero.
  */
 export function CinematicHero() {
+  preloadLeadFigures();
   return (
     <>
       {/* The page's one h1: both heroes show this line, and both are in the DOM. */}
