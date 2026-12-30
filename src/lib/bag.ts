@@ -136,7 +136,7 @@ export function bagSummary(lines: PricedLine[]) {
 /** One WhatsApp message for the whole bag. */
 export function buildBagMessage(lines: PricedLine[], href: (piece: ProductListItem) => string): string {
   const { orderable, total, hasUnpriced } = bagSummary(lines);
-  const out = ["Hello KEDEJ FITS, I'd like to order these pieces:"];
+  const out = ["Hello KAYDEJ FITS, I'd like to order these pieces:"];
   orderable.forEach(({ line, piece, choices, quote, total: amount }, i) => {
     out.push("", `${i + 1}. ${piece!.name} × ${line.quantity}`);
     if (choices) out.push(choices);

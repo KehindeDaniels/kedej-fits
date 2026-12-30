@@ -503,7 +503,7 @@ export function PricingExplorer({ data }: { data: ExplorerData }) {
     .filter(Boolean)
     .join(" · ");
   const enquiryHref = buildWhatsAppUrl(
-    `Hello KEDEJ FITS, I'm on your pricing page looking at ${
+    `Hello KAYDEJ FITS, I'm on your pricing page looking at ${
       type ? `a ${type.label.toLowerCase()}` : category.label
     }${tiered ? ` (${selectedTier ? `${selectedTier.name}, ` : ""}${SERVICE_TITLE[sel.service].toLowerCase()})` : ""}. Could we talk about a custom piece?`,
     whatsappNumber,
@@ -687,7 +687,7 @@ export function PricingExplorer({ data }: { data: ExplorerData }) {
 
                 <div className="mt-8 flex flex-col gap-3 text-[13px] leading-relaxed text-ivory/60 md:max-w-[72ch]">
                   <p>
-                    Rates from the KEDEJ FITS rate card for this garment and service. Each design
+                    Rates from the KAYDEJ FITS rate card for this garment and service. Each design
                     carries its own price, which is higher where it includes more pieces.
                   </p>
                   {baseRates.length > 0 && (

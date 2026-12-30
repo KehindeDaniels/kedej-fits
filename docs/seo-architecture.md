@@ -1,6 +1,6 @@
 # SEO architecture
 
-How search and sharing metadata is produced for KEDEJ FITS. Read this before
+How search and sharing metadata is produced for KAYDEJ FITS. Read this before
 changing titles, structured data, the sitemap or share images.
 
 ## Data flow
@@ -40,7 +40,7 @@ breadcrumbs and sitemap entry are all derived from its row.
   environment. Unset: Vercel production uses the project's production address (custom
   domain if attached, else `*.vercel.app`), previews use their own URL,
   development uses localhost, other hosts fall back to the live
-  address (`PRODUCTION_FALLBACK_URL` in `config.ts`, today `https://kedej-fits.vercel.app`).
+  address (`PRODUCTION_FALLBACK_URL` in `config.ts`, `https://kaydejfits.com`).
 - `SITE_NOINDEX=1` — staging. `robots.txt` disallows everything, pages are
   `noindex`, the sitemap is empty. Vercel previews are treated the same way.
 
@@ -48,12 +48,14 @@ breadcrumbs and sitemap entry are all derived from its row.
 
 Editor's SEO field → generated copy (`copy.ts`) → site default (root layout).
 Editors only ever see two optional fields per product/collection: SEO title and
-meta description. The admin panel shows exactly what will be published when
-they are left empty.
+meta description. When they are left empty, the admin panel previews the generated copy with the
+same functions. One difference is known: for a piece priced from the rate card,
+the previewed description says "Price on request" and the published one states
+the price.
 
 ## Titles and descriptions
 
-- Title ≤ 60 characters including ` | KEDEJ FITS`. The brand suffix is added
+- Title ≤ 60 characters including ` | KAYDEJ FITS`. The brand suffix is added
   only when it fits (`formatTitle`).
 - Descriptions aim for 120–160 characters and end on a sentence boundary.
 - Products: a real description (≥ 90 chars) is used as-is; otherwise copy is
@@ -154,8 +156,8 @@ indexed, and nothing here promises a ranking.
 
 ## Moving to a custom domain
 
-On 30 December 2026 `kedejfits.com` did not resolve, so nothing on the site
-points to it. Once the domain is owned:
+`kaydejfits.com` was connected on 30 December 2026 (steps 1 and 2): DNS is at
+Namecheap, and `www` redirects to the bare domain (308). The full sequence:
 
 1. Vercel → Project → Domains: add the domain and its `www` form. Make one
    primary and redirect the other to it.

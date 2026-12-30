@@ -45,3 +45,6 @@ next-env.d.ts
 
 # catalogue photo folders for scripts/import-catalogue.mjs
 /catalogue-import/
+
+# working notes and briefs, kept on this computer only
+/notes/

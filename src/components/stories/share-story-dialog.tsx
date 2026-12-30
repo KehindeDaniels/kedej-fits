@@ -331,7 +331,7 @@ export function ShareStoryDialog({
               Leave a testimonial.
             </h2>
             <p className="mt-5 max-w-[34ch] font-display text-[1.15rem] leading-snug text-ink/65">
-              Have you worn KEDEJ FITS? Share your photos and tell us about your
+              Have you worn KAYDEJ FITS? Share your photos and tell us about your
               experience — no account needed.
             </p>
 
@@ -436,7 +436,7 @@ export function ShareStoryDialog({
                       aria-invalid={!!errors.consent}
                       className="mt-1 size-4 shrink-0 cursor-pointer accent-ink"
                     />
-                    I&rsquo;m happy for KEDEJ FITS to feature my photos and story on
+                    I&rsquo;m happy for KAYDEJ FITS to feature my photos and story on
                     its website.
                   </label>
                   {errors.consent && <FieldError>{errors.consent}</FieldError>}

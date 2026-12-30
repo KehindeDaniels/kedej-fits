@@ -39,7 +39,7 @@ export function summarise(text: string, max = DESCRIPTION_MAX): string {
 }
 
 /**
- * "Name | KEDEJ FITS" when it fits within the title target, otherwise just
+ * "Name | KAYDEJ FITS" when it fits within the title target, otherwise just
  * "Name" — never a title that gets cut off in results. Titles that already
  * carry the brand are left alone.
  */

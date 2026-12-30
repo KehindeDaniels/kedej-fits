@@ -103,7 +103,7 @@ export function SeoFields({
           className={`${COUNTER_FIELD} mt-1`}
         />
         <Counter length={shownTitle.length} guide={TITLE_GUIDE} custom={Boolean(customTitle)} />
-        <span className="mt-1 text-xs text-ink/40">“| KEDEJ FITS” is added when it fits.</span>
+        <span className="mt-1 text-xs text-ink/40">“| KAYDEJ FITS” is added when it fits.</span>
       </label>
 
       <label className="flex flex-col">

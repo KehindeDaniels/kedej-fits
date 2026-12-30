@@ -8,7 +8,7 @@ import { buildWhatsAppUrl } from "@/lib/whatsapp";
 /** Closing conversion band for the collection pages: book a fitting, or talk now. */
 export async function CreateLookCTA({
   noun = "Next Look",
-  message = "Hello KEDEJ FITS, I'd like to talk about a bespoke piece.",
+  message = "Hello KAYDEJ FITS, I'd like to talk about a bespoke piece.",
 }: {
   /** Completes "Let's Create Your …" */
   noun?: string;

@@ -5,7 +5,7 @@ import { getStoryCounts } from "@/lib/admin/stories";
 import { signOut } from "../auth-actions";
 
 export const metadata: Metadata = {
-  title: "Admin — KEDEJ FITS",
+  title: "Admin — KAYDEJ FITS",
   robots: { index: false, follow: false },
 };
 
@@ -18,7 +18,7 @@ export default async function AdminPanelLayout({ children }: { children: React.R
       <header className="sticky top-0 z-20 bg-[#0c0a08] text-ivory">
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-x-8 gap-y-3 px-6 py-4 sm:px-10">
           <Link href="/admin/stories" className="flex items-baseline gap-3">
-            <span className="font-display text-xl tracking-[0.18em]">KEDEJ FITS</span>
+            <span className="font-display text-xl tracking-[0.18em]">KAYDEJ FITS</span>
             <span className="text-[10px] tracking-[0.35em] text-ivory/55">ADMIN</span>
           </Link>
 

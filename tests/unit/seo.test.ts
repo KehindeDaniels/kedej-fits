@@ -44,7 +44,7 @@ test("canonical URLs have one form", () => {
 
 test("without configuration, production falls back to an address that exists", () => {
   delete env.NEXT_PUBLIC_SITE_URL;
-  assert.equal(getSiteUrl(), "https://kedej-fits.vercel.app");
+  assert.equal(getSiteUrl(), "https://kaydejfits.com");
 });
 
 test("previews and staging are never indexable", () => {

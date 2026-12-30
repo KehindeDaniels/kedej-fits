@@ -19,7 +19,7 @@ export default async function ContactPage() {
       label: "WhatsApp",
       value: formatWhatsAppNumber(settings.whatsappNumber),
       href: buildWhatsAppUrl(
-        "Hello, I'd like to know more about KEDEJ FITS.",
+        "Hello, I'd like to know more about KAYDEJ FITS.",
         settings.whatsappNumber,
       ),
     },

@@ -45,7 +45,7 @@ export async function CollectionPage({ slug, params }: { slug: string; params: R
   // The collection's size, whatever is filtered.
   const pieces = listing.facets.total;
   const seo = resolveCollectionSeo(collection, locationLine, pieces);
-  const enquiry = `Hello KEDEJ FITS, I'm interested in your ${collection.name} collection. I'd like to talk about a piece made for me.`;
+  const enquiry = `Hello KAYDEJ FITS, I'm interested in your ${collection.name} collection. I'd like to talk about a piece made for me.`;
 
   return (
     <div className="flex flex-1 flex-col bg-ivory text-ink">

@@ -16,7 +16,7 @@ const FOOTER_LINKS = [
 export async function Footer() {
   const settings = await getSiteSettings();
   const social = [
-    { label: "WhatsApp", href: buildWhatsAppUrl("Hello KEDEJ FITS", settings.whatsappNumber) },
+    { label: "WhatsApp", href: buildWhatsAppUrl("Hello KAYDEJ FITS", settings.whatsappNumber) },
     { label: "Instagram", href: instagramUrl(settings.instagram) },
     { label: "TikTok", href: tiktokUrl(settings.tiktok) },
   ].filter((s) => s.href);
@@ -25,7 +25,7 @@ export async function Footer() {
     <footer className="bg-ink px-6 py-14 text-ivory sm:px-10 xl:px-16">
       <div className="mx-auto flex max-w-[1600px] flex-col gap-10 border-b border-ivory/15 pb-10 md:flex-row md:items-start md:justify-between">
         <div className="flex flex-col gap-1">
-          <span className="font-display text-2xl tracking-[0.18em]">KEDEJ FITS</span>
+          <span className="font-display text-2xl tracking-[0.18em]">KAYDEJ FITS</span>
           <span className="text-[11px] tracking-[0.35em] text-ivory/60">BESPOKE MENSWEAR</span>
         </div>
 
@@ -58,7 +58,7 @@ export async function Footer() {
 
       <div className="mx-auto flex max-w-[1600px] flex-col gap-2 pt-6 text-[11px] tracking-[0.15em] text-ivory/60 md:flex-row md:items-center md:justify-between">
         <p>{settings.locationLine.toUpperCase()}</p>
-        <p>© {new Date().getFullYear()} KEDEJ FITS. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} KAYDEJ FITS. All rights reserved.</p>
       </div>
     </footer>
   );

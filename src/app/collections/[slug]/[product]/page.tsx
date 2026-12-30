@@ -139,7 +139,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
         <CreateLookCTA
           noun={product.collection.singular ? `Perfect ${product.collection.singular}` : "Next Look"}
-          message={`Hello KEDEJ FITS, I'm interested in something like the ${product.name}. Could we talk about a bespoke piece?`}
+          message={`Hello KAYDEJ FITS, I'm interested in something like the ${product.name}. Could we talk about a bespoke piece?`}
         />
       </main>
       <Footer />

@@ -37,7 +37,7 @@ export default async function PricingPage() {
     truncated,
   });
   const askHref = buildWhatsAppUrl(
-    "Hello KEDEJ FITS, I've been exploring your pricing and I'd like help choosing a piece and tier.",
+    "Hello KAYDEJ FITS, I've been exploring your pricing and I'd like help choosing a piece and tier.",
     whatsappNumber,
   );
 

@@ -12,7 +12,7 @@ export async function generateImageMetadata({ params }: { params?: { product?: s
   return [
     {
       id: "share",
-      alt: `${product?.name ?? "Piece"} — KEDEJ FITS`,
+      alt: `${product?.name ?? "Piece"} — KAYDEJ FITS`,
       size: OG_SIZE,
       contentType: OG_CONTENT_TYPE,
     },

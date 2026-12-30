@@ -20,7 +20,7 @@ const STEPS = [
 export default async function BespokePage() {
   const { whatsappNumber } = await getSiteSettings();
   const whatsAppHref = buildWhatsAppUrl(
-    "Hello, I'd like to start a bespoke enquiry with KEDEJ FITS.",
+    "Hello, I'd like to start a bespoke enquiry with KAYDEJ FITS.",
     whatsappNumber,
   );
 

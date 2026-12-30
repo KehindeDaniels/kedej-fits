@@ -17,7 +17,7 @@ export default function AboutPage() {
           <div className="relative flex h-[70vh] min-h-125 w-full items-end overflow-hidden bg-ink">
             <Image
               src="/images/hero/hero-scene.png"
-              alt="KEDEJ FITS — bespoke menswear, Lagos"
+              alt="KAYDEJ FITS — bespoke menswear, Lagos"
               fill
               preload
               sizes="100vw"
@@ -26,7 +26,7 @@ export default function AboutPage() {
             <h1 className="relative z-10 px-6 pb-16 font-display text-5xl leading-tight text-ink sm:text-6xl md:px-10 md:pb-20 md:text-7xl">
               About
               <br />
-              KEDEJ FITS
+              KAYDEJ FITS
             </h1>
           </div>
         </div>
@@ -35,7 +35,7 @@ export default function AboutPage() {
           <p className="text-xs tracking-[0.3em] text-ink/60">OUR STORY</p>
           <div className="flex flex-col gap-6 text-lg leading-relaxed text-ink/80">
             <p>
-              KEDEJ FITS was founded in Lagos in 2020, out of a simple
+              KAYDEJ FITS was founded in Lagos in 2020, out of a simple
               conviction: that Nigerian menswear could be tailored with the
               same precision, restraint, and confidence as any fashion house
               in the world — without losing what makes it Nigerian.

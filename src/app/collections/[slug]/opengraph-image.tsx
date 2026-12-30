@@ -12,7 +12,7 @@ export async function generateImageMetadata({ params }: { params?: { slug?: stri
   return [
     {
       id: "share",
-      alt: `${collection?.name ?? "Collection"} — KEDEJ FITS`,
+      alt: `${collection?.name ?? "Collection"} — KAYDEJ FITS`,
       size: OG_SIZE,
       contentType: OG_CONTENT_TYPE,
     },

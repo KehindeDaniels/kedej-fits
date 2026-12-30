@@ -25,7 +25,7 @@ export async function WhatsAppCTA() {
         </p>
 
         <a
-          href={buildWhatsAppUrl("Hello KEDEJ FITS, I'd like to talk about a piece.", whatsappNumber)}
+          href={buildWhatsAppUrl("Hello KAYDEJ FITS, I'd like to talk about a piece.", whatsappNumber)}
           target="_blank"
           rel="noopener noreferrer"
           data-reveal="fade"

@@ -203,7 +203,7 @@ export function MobileHero() {
               tracking-[0.14em]
             "
           >
-            KEDEJ FITS
+            KAYDEJ FITS
           </span>
 
           <span

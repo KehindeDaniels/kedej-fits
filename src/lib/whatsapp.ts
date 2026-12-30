@@ -28,7 +28,7 @@ export function buildConfiguredEnquiryMessage(piece: {
   options: PieceOptions;
 }) {
   const { options, quote } = piece;
-  const lines = [`Hello KEDEJ FITS, I'd like to order the ${piece.name} (${piece.collectionName}).`];
+  const lines = [`Hello KAYDEJ FITS, I'd like to order the ${piece.name} (${piece.collectionName}).`];
   if (piece.selection) lines.push(`Tier: ${piece.selection}`);
   lines.push(``);
   if (options.fabric) lines.push(`Fabric: ${options.fabric}`);
@@ -73,7 +73,7 @@ export function buildProductEnquiryMessage(product: {
       ? ` ${product.priceFrom ? "from" : "priced at"} ${formatNaira(product.price)}`
       : "";
   const lines = [
-    `Hello KEDEJ FITS, I'm interested in the ${product.name} (${product.collectionName})${price}.`,
+    `Hello KAYDEJ FITS, I'm interested in the ${product.name} (${product.collectionName})${price}.`,
   ];
   if (product.url) lines.push(``, `Product: ${product.url}`);
   lines.push(``, `I'd like to discuss availability and customisation.`);
@@ -87,7 +87,7 @@ export function buildLookEnquiryMessage(look: {
   url?: string;
 }) {
   const lines = [
-    `Hello KEDEJ FITS, I saw the ${look.productName} worn by ${look.wornBy} on your site and I'd like this look.`,
+    `Hello KAYDEJ FITS, I saw the ${look.productName} worn by ${look.wornBy} on your site and I'd like this look.`,
     `I'd like to know more about price, availability and fitting.`,
   ];
   if (look.url) lines.push(``, `Product: ${look.url}`);
@@ -97,7 +97,7 @@ export function buildLookEnquiryMessage(look: {
 /** From a testimonial not linked to a catalogue piece — the look itself is the request. */
 export function buildTestimonialLookMessage(look: { wornBy: string; url?: string }) {
   const lines = [
-    `Hello KEDEJ FITS, I saw ${look.wornBy}'s look in your client testimonials and I'd like something like it.`,
+    `Hello KAYDEJ FITS, I saw ${look.wornBy}'s look in your client testimonials and I'd like something like it.`,
     `Could we talk about price, fabric and fitting?`,
   ];
   if (look.url) lines.push(``, `Look: ${look.url}`);
@@ -113,7 +113,7 @@ export function buildStorySubmissionMessage(story: {
   instagram?: string;
 }) {
   const lines = [
-    `Hello KEDEJ FITS, I'd like to leave a testimonial for your website.`,
+    `Hello KAYDEJ FITS, I'd like to leave a testimonial for your website.`,
     ``,
     `Name: ${story.name}`,
   ];
@@ -131,7 +131,7 @@ export function buildStorySubmissionMessage(story: {
 /** Optional heads-up after a client has uploaded their story on the site. */
 export function buildStoryNotificationMessage(story: { name: string; piece?: string }) {
   const wearing = story.piece ? `, wearing the ${story.piece}` : "";
-  return `Hello KEDEJ FITS, I've just left a testimonial on your website (${story.name}${wearing}). Looking forward to seeing it!`;
+  return `Hello KAYDEJ FITS, I've just left a testimonial on your website (${story.name}${wearing}). Looking forward to seeing it!`;
 }
 
 export function buildWhatsAppUrl(message: string, number: string) {

@@ -41,7 +41,7 @@ export function SettingsForm({ settings }: { settings: SiteSettings }) {
                 {" "}
                 It will be used as <span className="text-ink tabular-nums">+{normalised}</span> —{" "}
                 <a
-                  href={buildWhatsAppUrl("Test from the KEDEJ FITS admin", normalised)}
+                  href={buildWhatsAppUrl("Test from the KAYDEJ FITS admin", normalised)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="underline underline-offset-4 hover:text-ink"

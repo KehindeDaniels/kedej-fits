@@ -4,12 +4,12 @@
  * here — never write the domain anywhere else.
  */
 
-export const SITE_NAME = "KEDEJ FITS";
+export const SITE_NAME = "KAYDEJ FITS";
 export const SITE_TAGLINE = "Bespoke Nigerian Menswear";
 export const LOCALE = "en_NG";
 
-/** The address the live site is served from today. Change it when a custom domain is connected. */
-const PRODUCTION_FALLBACK_URL = "https://kedej-fits.vercel.app";
+/** The address the live site is served from. */
+const PRODUCTION_FALLBACK_URL = "https://kaydejfits.com";
 
 /**
  * Canonical origin, no trailing slash. Set NEXT_PUBLIC_SITE_URL on every

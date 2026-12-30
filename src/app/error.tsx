@@ -20,7 +20,7 @@ export default function PageError({ retry }: { error: Error; retry: () => void }
             TRY AGAIN
           </button>
           <a
-            href={buildWhatsAppUrl("Hello KEDEJ FITS", whatsappNumber)}
+            href={buildWhatsAppUrl("Hello KAYDEJ FITS", whatsappNumber)}
             target="_blank"
             rel="noopener noreferrer"
             className={`${NOTICE_ACTION} border border-ivory/30 hover:border-ivory`}

@@ -41,7 +41,7 @@ export function Navigation({ overPhoto = false }: NavigationProps) {
           className="flex shrink-0 flex-col leading-none justify-self-start"
         >
           <span className="font-display text-[1.7rem] leading-none tracking-[0.14em] md:text-3xl md:tracking-[0.18em]">
-            KEDEJ FITS
+            KAYDEJ FITS
           </span>
           <span className="mt-1.5 text-[11px] tracking-[0.2em] text-white/80 md:mt-1 md:tracking-[0.35em] md:text-white/70">
             BESPOKE MENSWEAR

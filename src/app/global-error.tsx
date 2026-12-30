@@ -7,7 +7,7 @@ export default function GlobalError({ retry }: { error: Error; retry: () => void
   return (
     <html lang="en">
       <body className="flex min-h-svh flex-col justify-center bg-ink px-6 text-ivory sm:px-10">
-        <title>Something went wrong | KEDEJ FITS</title>
+        <title>Something went wrong | KAYDEJ FITS</title>
         <main>
           <h1 className="max-w-[16ch] text-4xl leading-tight">We couldn&rsquo;t load this page.</h1>
           <p className="mt-5 max-w-[44ch] text-[15px] leading-relaxed text-ivory/75">

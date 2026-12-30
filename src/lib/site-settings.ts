@@ -16,7 +16,7 @@ export interface SiteSettings {
 /** Used until settings are saved in /admin/settings (or if they can't load). */
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   whatsappNumber: "2348052463881",
-  email: "hello@kedejfits.com",
+  email: "hello@kaydejfits.com",
   phone: "",
   instagram: "kedejfits",
   tiktok: "",

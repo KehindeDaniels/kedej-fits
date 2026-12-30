@@ -120,8 +120,8 @@ export function CatalogueResults({
               <a
                 href={buildWhatsAppUrl(
                   query.q
-                    ? `Hello KEDEJ FITS, I was looking for “${query.q}” on your site. Is that something you could make for me?`
-                    : "Hello KEDEJ FITS, I couldn't find quite what I'm looking for on your site. Could we talk about a piece made for me?",
+                    ? `Hello KAYDEJ FITS, I was looking for “${query.q}” on your site. Is that something you could make for me?`
+                    : "Hello KAYDEJ FITS, I couldn't find quite what I'm looking for on your site. Could we talk about a piece made for me?",
                   whatsappNumber,
                 )}
                 target="_blank"

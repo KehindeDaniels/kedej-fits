@@ -28,7 +28,7 @@ export function productImageAlt(
   const base = SHOT[media.type](product.name);
   const context = mentions(product.name, product.collection.name, product.collection.singular)
     ? ""
-    : ` — ${product.collection.name} by KEDEJ FITS`;
+    : ` — ${product.collection.name} by KAYDEJ FITS`;
   const form = media.cutout && (media.type === "hero" || media.type === "gallery")
     ? " on a tailor's form"
     : "";
@@ -42,5 +42,5 @@ export function collectionImageAlt(collection: { name: string; heroImage?: { alt
   const custom = clean(collection.heroImage?.alt);
   return custom && custom.toLowerCase() !== collection.name.toLowerCase()
     ? custom
-    : `${collection.name} collection by KEDEJ FITS`;
+    : `${collection.name} collection by KAYDEJ FITS`;
 }

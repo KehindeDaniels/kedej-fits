@@ -158,7 +158,7 @@ export function Testimonials({
               Be the first to share your experience.
             </p>
             <p className="mx-auto mt-4 max-w-[38ch] font-display text-[1.1rem] leading-snug text-ink/60">
-              Send us your photos and a few words about your KEDEJ FITS piece.
+              Send us your photos and a few words about your KAYDEJ FITS piece.
             </p>
           </div>
         )
@@ -173,7 +173,7 @@ export function Testimonials({
         <span aria-hidden="true" data-reveal="line" className="block h-px bg-ink/15" />
         <div className="flex flex-col items-start gap-6 pt-10 md:flex-row md:items-center md:justify-between">
           <p data-reveal="words" className="font-display text-[1.6rem] leading-tight md:text-[2rem]">
-            Worn KEDEJ FITS?{" "}
+            Worn KAYDEJ FITS?{" "}
             <span className="text-ink/60">Tell us about your experience.</span>
           </p>
           {shareButton("flex w-full shrink-0 md:inline-flex md:w-auto")}
