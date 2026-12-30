@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { ShareStoryDialog } from "@/components/stories/share-story-dialog";
 import { StoryCard } from "@/components/stories/story-card";
 import { StoryViewer } from "@/components/stories/story-viewer";
+import type { ShareStoryDialog } from "@/components/stories/share-story-dialog";
 import type { ClientStoryWithProduct } from "@/types/story";
 
 /* Staggered drop per column, so the grid reads as an editorial spread
@@ -37,6 +37,10 @@ export function Testimonials({
 }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [sharing, setSharing] = useState(false);
+  // The form brings the upload and validation libraries with it — more script
+  // than the rest of the page — so it is fetched when someone opens it.
+  const [Dialog, setDialog] = useState<ComponentType<Parameters<typeof ShareStoryDialog>[0]>>();
+  const [formState, setFormState] = useState<"idle" | "loading" | "failed">("idle");
   const isPage = variant === "page";
 
   useEffect(() => {
@@ -47,10 +51,24 @@ export function Testimonials({
     return () => cancelAnimationFrame(frame);
   }, [stories]);
 
+  const share = async () => {
+    if (Dialog) return setSharing(true);
+    setFormState("loading");
+    try {
+      const { ShareStoryDialog } = await import("@/components/stories/share-story-dialog");
+      setDialog(() => ShareStoryDialog);
+      setSharing(true);
+      setFormState("idle");
+    } catch {
+      setFormState("failed");
+    }
+  };
+
   const shareButton = (className: string) => (
     <button
       type="button"
-      onClick={() => setSharing(true)}
+      onClick={share}
+      aria-busy={formState === "loading"}
       className={`group min-h-12 items-center justify-center gap-4 border border-ink/30 px-7 text-[11px] tracking-[0.28em] transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-ivory focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ink ${className}`}
     >
       LEAVE A TESTIMONIAL
@@ -160,6 +178,10 @@ export function Testimonials({
           </p>
           {shareButton("flex w-full shrink-0 md:inline-flex md:w-auto")}
         </div>
+        <p role="status" className="mt-4 text-sm text-ink/70 empty:mt-0">
+          {formState === "failed" &&
+            "The form didn’t load. Check your connection and try again."}
+        </p>
       </div>
 
       <StoryViewer
@@ -168,7 +190,7 @@ export function Testimonials({
         onNavigate={setOpenIndex}
         onClose={() => setOpenIndex(null)}
       />
-      <ShareStoryDialog open={sharing} onClose={() => setSharing(false)} pieces={pieces} />
+      {Dialog && <Dialog open={sharing} onClose={() => setSharing(false)} pieces={pieces} />}
     </section>
   );
 }

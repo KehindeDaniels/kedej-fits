@@ -57,3 +57,20 @@ test("a damaged bag doesn't break the site", async ({ page }) => {
   await page.goto("/bag");
   await expect(page.getByText("Your bag is empty.")).toBeVisible();
 });
+
+test("the testimonial form loads when asked for, and says so when it can't", async ({ page }) => {
+  await page.goto("/testimonials");
+  const open = page.getByRole("button", { name: "LEAVE A TESTIMONIAL" }).last();
+  await page.waitForLoadState("networkidle");
+  await page.route("**/_next/static/chunks/**", (route) => route.abort());
+  await open.click();
+  await expect(page.getByText("The form didn’t load.")).toBeVisible();
+
+  await page.unroute("**/_next/static/chunks/**");
+  await page.reload();
+  await open.click();
+  await expect(page.getByRole("dialog", { name: "Leave a testimonial." })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(open).toBeFocused();
+});
