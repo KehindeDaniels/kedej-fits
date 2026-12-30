@@ -13,7 +13,7 @@ import { SITE_NAME, SITE_TAGLINE, absoluteUrl } from "@/lib/seo/config";
  *
  * Cost control: the source photo is downscaled and re-encoded once, the
  * result is cached with the route (statically generated, regenerated when an
- * admin saves via revalidatePath), and a missing or unreadable photo degrades
+ * admin saves, by cache tag), and a missing or unreadable photo degrades
  * to a type-only card instead of failing.
  */
 

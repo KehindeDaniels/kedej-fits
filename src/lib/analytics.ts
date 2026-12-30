@@ -15,6 +15,7 @@ export type AnalyticsEvent =
   | "pricing_tier_selected"
   | "pricing_all_tiers_toggled"
   | "pricing_product_clicked"
+  | "listing_narrowed"
   | "product_enquiry_started"
   | "bag_piece_added"
   | "order_started";

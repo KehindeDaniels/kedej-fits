@@ -3,6 +3,7 @@
 import { useEffect, useRef, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, Search } from "lucide-react";
+import { track } from "@/lib/analytics";
 import {
   FACET_KEYS,
   MAX_QUERY_LENGTH,
@@ -59,6 +60,9 @@ export function CatalogueFilters({
     const next = parseCatalogueQuery(raw, facets);
     // Same choices, different page: nothing to do.
     if (catalogueQueryString(next) === catalogueQueryString({ ...query, page: 1 })) return;
+    // Which controls are used, never what was typed or chosen.
+    const used = Object.keys(next).filter((k) => next[k as keyof CatalogueQuery] !== query[k as keyof CatalogueQuery]);
+    track("listing_narrowed", { source: path, view: used.filter((k) => k !== "page").join(" ") });
     startTransition(() => router.push(catalogueUrl(path, next), { scroll: false }));
   };
 
