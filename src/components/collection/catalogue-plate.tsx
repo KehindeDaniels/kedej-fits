@@ -28,7 +28,7 @@ export function CataloguePlate({
   /** Background behind cutouts when there is no backdrop image. */
   surface?: string;
   className?: string;
-  /** The page's LCP image: preload it instead of lazy-loading. */
+  /** The page's LCP image: fetch it first instead of lazy-loading. */
   priority?: boolean;
 }) {
   return (
@@ -50,7 +50,8 @@ export function CataloguePlate({
           src={image.url}
           alt={image.alt}
           fill
-          preload={priority}
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : undefined}
           sizes={sizes}
           style={{ objectPosition: image.position ?? (image.cutout ? "50% 100%" : "50% 50%") }}
           className={`transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] ${

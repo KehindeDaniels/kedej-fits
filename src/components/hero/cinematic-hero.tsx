@@ -1,5 +1,4 @@
 import { getImageProps } from "next/image";
-import { preload } from "react-dom";
 import { DesktopHero } from "@/components/hero/desktop-hero";
 import { MobileHero } from "@/components/hero/mobile-hero";
 import { Navigation } from "@/components/layout/navigation";
@@ -15,17 +14,22 @@ const LEAD_FIGURES = [
   { src: "/images/hero/model-agbada-sitting.png", sizes: "32vw", media: "(width >= 48rem)" },
 ];
 
-function preloadLeadFigures() {
-  for (const { src, sizes, media } of LEAD_FIGURES) {
+/** Elements rather than ReactDOM.preload(), which also fires on pages that only prefetch this one. */
+function LeadFigurePreloads() {
+  return LEAD_FIGURES.map(({ src, sizes, media }) => {
     const { props } = getImageProps({ src, sizes, alt: "", fill: true });
-    preload(props.src, {
-      as: "image",
-      imageSrcSet: props.srcSet,
-      imageSizes: props.sizes,
-      fetchPriority: "high",
-      media,
-    });
-  }
+    return (
+      <link
+        key={src}
+        rel="preload"
+        as="image"
+        imageSrcSet={props.srcSet}
+        imageSizes={props.sizes}
+        fetchPriority="high"
+        media={media}
+      />
+    );
+  });
 }
 
 /**
@@ -38,9 +42,9 @@ function preloadLeadFigures() {
  * mobile-hero.tsx has its own header scoped to the mobile hero.
  */
 export function CinematicHero() {
-  preloadLeadFigures();
   return (
     <>
+      <LeadFigurePreloads />
       {/* The page's one h1: both heroes show this line, and both are in the DOM. */}
       <h1 className="sr-only">KEDEJ FITS bespoke Nigerian menswear. African Heritage. Modern Expression.</h1>
       <div className="hidden md:block">
