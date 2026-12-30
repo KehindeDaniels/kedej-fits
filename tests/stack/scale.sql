@@ -21,4 +21,3 @@ insert into public.product_media (product_id, path, alt, type, sort_order)
 select p.id, 'products/' || p.slug || '-' || n || '.webp', p.name, case n when 0 then 'hero' else 'gallery' end, n
 from public.products p cross join generate_series(0, 1) n where p.slug like 'scale-%';
 commit;
-vacuum analyze;

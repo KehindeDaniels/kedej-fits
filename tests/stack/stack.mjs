@@ -7,6 +7,7 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import pg from "pg";
 
 const dir = new URL("./", import.meta.url);
 const root = new URL("../../", import.meta.url);
@@ -18,13 +19,16 @@ function docker(args, input) {
   return run.stdout;
 }
 
-/** Runs SQL as the database owner; any error throws. */
-export function sql(text, vars = {}) {
-  const set = Object.entries(vars).flatMap(([k, v]) => ["-v", `${k}=${v}`]);
-  return docker(
-    ["exec", "-T", "db", "psql", "-U", "postgres", "-qAtX", "-v", "ON_ERROR_STOP=1", ...set, "-f", "-"],
-    text,
-  ).trim();
+/** Runs SQL as the database owner; any error throws. Returns the last statement's rows. */
+export async function sql(text) {
+  const client = new pg.Client({ host: "127.0.0.1", port: 54392, user: "postgres", database: "postgres" });
+  await client.connect();
+  try {
+    const result = await client.query(text);
+    return (Array.isArray(result) ? result.at(-1) : result).rows;
+  } finally {
+    await client.end();
+  }
 }
 
 const read = (path, base = dir) => readFileSync(new URL(path, base), "utf8");
@@ -44,17 +48,15 @@ async function restReady(path) {
 }
 
 export async function reset({ pieces = 0, until } = {}) {
-  // One psql run: starting a process in a container is the slow part.
   const migrations = MIGRATIONS.filter((name) => !until || name < until).map(migration);
-  sql(
-    [read("bootstrap.sql"), ...migrations, read("fixtures.sql"), pieces > 0 ? read("scale.sql") : ""].join("\n"),
-    { pieces },
-  );
+  for (const step of [read("bootstrap.sql"), ...migrations, read("fixtures.sql")]) await sql(step);
+  if (pieces > 0) await sql(read("scale.sql").replaceAll(":pieces", String(Math.floor(pieces))));
+  await sql("vacuum analyze");
   await reloadSchema(!until);
 }
 
 export async function reloadSchema(migrated = true) {
-  sql("notify pgrst, 'reload schema'");
+  await sql("notify pgrst, 'reload schema'");
   await restReady(migrated ? "/rpc/catalogue_facets" : "/products?limit=1");
 }
 

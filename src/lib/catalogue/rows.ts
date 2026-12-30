@@ -24,6 +24,8 @@ const LIST_BASE = `id, slug, name, price, whatsapp_enabled, garments, tiers, add
 export const LIST_COLUMNS = `${LIST_BASE}, custom_price`;
 
 /** Card columns plus everything a listing filters and sorts by, for the in-memory fallback. */
+export const FULL_LIST_COLUMNS = `${LIST_COLUMNS}, description, fabrics, colours, sizes, featured, sort_order, created_at`;
+/** The same, for a database without the custom-price migration either. */
 export const LEGACY_LIST_COLUMNS = `${LIST_BASE}, description, fabrics, colours, sizes, featured, sort_order, created_at`;
 
 const PRODUCT_BASE = `id, collection_id, slug, name, description, price, featured, available, whatsapp_enabled, created_at, updated_at, fabrics, colours, sizes, garments, tiers, add_ons, seo_title, seo_description, collections!inner (${COLLECTION_COLUMNS}), ${MEDIA}`;

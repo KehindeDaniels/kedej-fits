@@ -57,4 +57,3 @@ values (1, '2340000000000', 'studio@example.com', 'kedejfits.test', 'Lagos, Nige
 on conflict (id) do update set whatsapp_number = excluded.whatsapp_number, email = excluded.email,
   instagram = excluded.instagram, location_line = excluded.location_line;
 commit;
-analyze;

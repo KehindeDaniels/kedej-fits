@@ -146,12 +146,12 @@ export async function listAdminProducts({
   if (collectionId) select = select.eq("collection_id", collectionId);
   // % _ and \ are wildcards in a LIKE pattern; match them literally.
   if (name) select = select.ilike("name", `%${name.replace(/[\\%_]/g, "\\$&")}%`);
-  const { data, error, count } = await select
+  const { data, error, count, status } = await select
     .order("sort_order")
     .order("created_at", { ascending: false })
     .order("id")
     .range(from, from + ADMIN_PAGE_SIZE - 1);
-  if (error?.code === "PGRST103") return { products: [], total: 0 };
+  if (status === 416) return { products: [], total: 0 };
   if (error) throw error;
   return { products: await withPriceLinks(data.map(toAdminProduct)), total: count ?? data.length };
 }

@@ -73,18 +73,28 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === "/rest/v1/rpc/is_admin") return json(200, signedIn);
 
   if (!url.pathname.startsWith("/rest/v1/")) return json(404, { message: "not part of the test gateway" });
-  if (outage) return json(503, { code: "TEST_OUTAGE", message: "playing an outage" });
+  if (outage) {
+    // The client library retries a 503; don't make every test wait for its backoff.
+    res.setHeader("retry-after", "0");
+    return json(503, { code: "TEST_OUTAGE", message: "playing an outage" });
+  }
   requests.push(`${req.method} ${decodeURIComponent(url.pathname.slice(8) + url.search)}`);
   const headers = { ...req.headers, host: `${REST.host}:${REST.port}` };
   delete headers.authorization;
   const upstream = http.request(
     { ...REST, method: req.method, path: req.url.slice("/rest/v1".length), headers },
     (reply) => {
+      if (reply.statusCode === 416) {
+        // PostgREST 13 declares a shorter body than it sends here, which breaks
+        // the connection. Answer with the status and drop the malformed body.
+        upstream.destroy();
+        return json(416, { code: "PGRST103", message: "Requested range not satisfiable" });
+      }
       res.writeHead(reply.statusCode, reply.headers);
       reply.pipe(res);
     },
   );
-  upstream.on("error", (error) => json(502, { message: error.message }));
+  upstream.on("error", (error) => (res.headersSent ? res.end() : json(502, { message: error.message })));
   req.pipe(upstream);
 });
 

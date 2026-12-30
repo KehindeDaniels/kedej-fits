@@ -20,6 +20,7 @@ import {
 } from "@/lib/catalogue/query";
 import {
   COLLECTION_COLUMNS,
+  FULL_LIST_COLUMNS,
   LEGACY_LIST_COLUMNS,
   LIST_COLUMNS,
   PRODUCT_COLUMNS,
@@ -159,15 +160,16 @@ const loadFacets = cache(async (collectionId?: string): Promise<CatalogueFacets 
 
 /** Before the migration: the first 1,000 pieces, once, then filtered in memory. */
 const loadLegacyPieces = cache(async (collectionId?: string) => {
-  let select = createPublicReadClient([...listTags(collectionId), TAG.pricing])
-    .from("products")
-    .select(LEGACY_LIST_COLUMNS)
-    .eq("available", true);
-  if (collectionId) select = select.eq("collection_id", collectionId);
-  const [{ data, error }, rateCard] = await Promise.all([
-    select.order("sort_order").order("id").limit(MAX_ROWS),
-    getRateCard(),
-  ]);
+  const run = (columns: string) => {
+    let select = createPublicReadClient([...listTags(collectionId), TAG.pricing])
+      .from("products")
+      .select(columns)
+      .eq("available", true);
+    if (collectionId) select = select.eq("collection_id", collectionId);
+    return select.order("sort_order").order("id").limit(MAX_ROWS);
+  };
+  const [first, rateCard] = await Promise.all([run(FULL_LIST_COLUMNS), getRateCard()]);
+  const { data, error } = isMissingColumn(first.error) ? await run(LEGACY_LIST_COLUMNS) : first;
   if (error) throw new DataUnavailableError("Pieces", error);
   if (data.length === MAX_ROWS) {
     console.warn("[catalogue] listing truncated at 1,000 — apply the catalogue-scale migration");
@@ -268,15 +270,16 @@ async function queryPieces({
     select = select.order(column, { ascending, nullsFirst: false });
   }
 
-  const [{ data, error, count }, rateCard] = await Promise.all([
+  const [{ data, error, count, status }, rateCard] = await Promise.all([
     select
       .order("sort_order", { referencedTable: "product_media" })
       .limit(1, { referencedTable: "product_media" })
       .range(from, from + PAGE_SIZE - 1),
     getRateCard(),
   ]);
-  // Past the last page: an empty answer, not a failure.
-  if (error?.code === "PGRST103") return { items: [], total: 0 };
+  // Past the last page: an empty answer, not a failure. By status, because some
+  // PostgREST versions cut the error body short and its code is lost.
+  if (status === 416) return { items: [], total: 0 };
   if (error) throw new DataUnavailableError("Pieces", error);
   return {
     items: data.map((row) => toListItem(row, rateCard)),

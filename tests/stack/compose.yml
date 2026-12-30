@@ -9,6 +9,7 @@ services:
       POSTGRES_HOST_AUTH_METHOD: trust
     command: postgres -c shared_buffers=256MB -c track_io_timing=on
     tmpfs: /var/lib/postgresql/data
+    ports: ["127.0.0.1:54392:5432"]
     healthcheck:
       test: pg_isready -U postgres -h 127.0.0.1
       interval: 1s

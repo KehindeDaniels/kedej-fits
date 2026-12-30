@@ -22,8 +22,9 @@ const { DataUnavailableError } = await import("../../src/lib/supabase/cached.ts"
 const SUITS = "c0000000-0000-4000-8000-000000000001";
 const AGBADA = "c0000000-0000-4000-8000-000000000002";
 type Row = Record<string, never> & { [key: string]: any }; // eslint-disable-line @typescript-eslint/no-explicit-any
-const rows = (query: string): Row[] =>
-  JSON.parse(sql(`select coalesce(json_agg(t), '[]') from (${query}) t`));
+/** As JSON, so timestamps keep their full precision. */
+const rows = async (query: string): Promise<Row[]> =>
+  (await sql(`select coalesce(json_agg(t), '[]') as r from (${query}) t`))[0].r;
 
 let stopGateway: () => void;
 before(async () => {
@@ -34,10 +35,11 @@ after(() => stopGateway());
 /** The published pieces as the reference implementation sees them. */
 async function reference(collectionId?: string) {
   const rateCard = await getCurrentRateCard();
-  return rows(
+  const pieces = await rows(
     `select p.*, c.name as collection_name from products p join collections c on c.id = p.collection_id
      where available ${collectionId ? `and collection_id = '${collectionId}'` : ""}`,
-  ).map((p) => {
+  );
+  return pieces.map((p) => {
     const pricing = resolveProductPricing(
       { garments: p.garments, tiers: p.tiers, addOns: p.add_ons, customPrice: p.custom_price },
       rateCard.items,
@@ -81,22 +83,23 @@ describe("before the migration", () => {
     });
     const legacy = (await Promise.all(asks.map(ask))).map(shape);
     const stamps = "select id, updated_at from products order by id";
-    const touched = rows(stamps);
+    const touched = await rows(stamps);
 
     // Twice: re-running it must be harmless.
-    sql(migration(SCALE_MIGRATION) + migration(SCALE_MIGRATION));
+    await sql(migration(SCALE_MIGRATION));
+    await sql(migration(SCALE_MIGRATION));
     await reloadSchema();
-    assert.deepEqual(rows(stamps), touched, "back-filling must not move updated_at (sitemap lastmod)");
+    assert.deepEqual(await rows(stamps), touched, "back-filling must not move updated_at (sitemap lastmod)");
     assert.deepEqual((await Promise.all(asks.map(ask))).map(shape), legacy);
   });
 
   test("the rollback removes everything it added, and the site carries on", async () => {
-    sql(rollback(SCALE_MIGRATION));
+    await sql(rollback(SCALE_MIGRATION));
     await reloadSchema(false);
-    const left = sql(`select count(*) from information_schema.columns where table_name = 'products'
+    const [left] = await sql(`select count(*)::int as n from information_schema.columns where table_name = 'products'
       and column_name in ('list_price', 'search_vector')`);
-    assert.equal(left, "0");
-    sql("update products set name = name where slug = 'test-suit-1'; update rate_card set sort_order = sort_order");
+    assert.equal(left.n, 0);
+    await sql("update products set name = name where slug = 'test-suit-1'; update rate_card set sort_order = sort_order");
   });
 });
 
@@ -117,21 +120,23 @@ describe("after the migration", () => {
       cases.push({ g, t, custom, price: cases.length % 3 ? 77000 : null });
     }
     const arr = (v: string[]) => `array[${v.map((x) => `'${x}'`).join(",")}]::text[]`;
-    const got = sql(cases
-      .map((c) => `select coalesce(product_list_price(${arr(c.g)}, ${arr(c.t)}, ${c.custom ?? "null"}, ${c.price ?? "null"})::text, '-');`)
-      .join("\n")).split("\n");
+    const got = await sql(
+      cases
+        .map((c, i) => `select ${i} as i, product_list_price(${arr(c.g)}, ${arr(c.t)}, ${c.custom ?? "null"}, ${c.price ?? "null"}) as price`)
+        .join(" union all ") + " order by i",
+    );
     cases.forEach((c, i) => {
       const pricing = resolveProductPricing({ garments: c.g, tiers: c.t, addOns: [], customPrice: c.custom }, items, tiers);
       const want = displayPrice({ price: pricing ? undefined : (c.price ?? undefined), pricing });
-      assert.equal(got[i], String(want ?? "-"), JSON.stringify(c));
+      assert.equal(got[i].price ?? undefined, want, JSON.stringify(c));
     });
     assert.equal(got.length, 504);
   });
 
   test("a rate-card change reprices the pieces that use it", async () => {
-    sql("update rate_card set full_silver = 185000, sewing_gold = null where slug in ('suit', 'kaftan-three-piece')");
+    await sql("update rate_card set full_silver = 185000, sewing_gold = null where slug in ('suit', 'kaftan-three-piece')");
     for (const p of await reference()) assert.equal(p.databasePrice, p.listPrice, p.slug);
-    sql("update rate_card set full_silver = 180000 where slug = 'suit'");
+    await sql("update rate_card set full_silver = 180000 where slug = 'suit'");
     for (const p of await reference()) assert.equal(p.databasePrice, p.listPrice, p.slug);
   });
 
@@ -155,7 +160,9 @@ describe("after the migration", () => {
             want.slice(from, from + q.PAGE_SIZE).map((p) => p.slug),
             label,
           );
-          assert.equal(listing.total, want.length, label);
+          // Past the end there is nothing to count: the page is a 404 (lib/catalogue/listing.ts).
+          if (want.length > 0 && from >= want.length) assert.ok(listing.query.page > listing.pages, label);
+          else assert.equal(listing.total, want.length, label);
           assert.deepEqual(listing.facets, q.usefulFacets(q.computeFacets(pieces)), label);
         }),
       );
@@ -163,10 +170,10 @@ describe("after the migration", () => {
   });
 
   test("renaming a collection re-indexes its pieces for search", async () => {
-    sql(`update collections set name = 'Robes' where id = '${AGBADA}'`);
+    await sql(`update collections set name = 'Robes' where id = '${AGBADA}'`);
     const listing = await data.getListing({ params: { q: "robes" } });
     assert.equal(listing.total, 3);
-    sql(`update collections set name = 'Agbada' where id = '${AGBADA}'`);
+    await sql(`update collections set name = 'Agbada' where id = '${AGBADA}'`);
   });
 
   test("one listing page asks for one page of rows, one photo each", async () => {
