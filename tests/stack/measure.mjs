@@ -12,7 +12,7 @@ process.env.NEXT_PUBLIC_SUPABASE_URL = `http://127.0.0.1:${PORT}`;
 process.env.SUPABASE_SECRET_KEY = "test-only";
 const data = await import("../../src/lib/data/catalogue.ts");
 
-const RUNS = 15;
+const RUNS = 9;
 const SUITS = "c0000000-0000-4000-8000-000000000001";
 const stop = await startGateway();
 
@@ -21,14 +21,16 @@ const last = (await data.getListing({ collectionId: SUITS })).pages;
 const listing = (params, collectionId = SUITS) => () => data.getListing({ collectionId, params });
 
 const CASES = {
-  "Collection, page 1": listing({}),
-  "Collection, page 100": listing({ page: "100" }),
-  [`Collection, last page (${last})`]: listing({ page: String(last) }),
-  "Collection, price ascending": listing({ sort: "price-asc" }),
-  "Collection, one colour": listing({ colour: "Navy" }),
-  "Collection, colour + price range": listing({ colour: "Navy", min: "150000", max: "200000" }),
-  "Collection, search 'midnight'": listing({ q: "midnight" }),
-  "All pieces, search 'midnight atelier'": listing({ q: "midnight atelier" }, null),
+  "Filter choices and counts (part of every row marked *)": async () =>
+    (await fetch(`http://127.0.0.1:${PORT}/rest/v1/rpc/catalogue_facets?p_collection=${SUITS}`)).json(),
+  "Collection, page 1 *": listing({}),
+  "Collection, page 100 *": listing({ page: "100" }),
+  [`Collection, last page (${last}) *`]: listing({ page: String(last) }),
+  "Collection, price ascending *": listing({ sort: "price-asc" }),
+  "Collection, one colour *": listing({ colour: "Navy" }),
+  "Collection, colour + price range *": listing({ colour: "Navy", min: "150000", max: "200000" }),
+  "Collection, search 'midnight' *": listing({ q: "midnight" }),
+  "All pieces, search 'midnight atelier' *": listing({ q: "midnight atelier" }, null),
   "One piece by address": () => data.getProductBySlug("scale-777"),
   "Related pieces": () => data.getRelatedProducts({ id: "x", collectionId: SUITS }),
   "Sitemap file, first (2,500 pieces)": () => data.getSitemapBatch(0, 2500),

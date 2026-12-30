@@ -222,13 +222,16 @@ returns jsonb
 language sql stable
 set search_path = ''
 as $$
-  with pieces as materialized (
-    select fabrics, colours, sizes, list_price
+  -- Pieces with the same choices are counted together first: a large catalogue
+  -- repeats a few hundred combinations, and unnesting is the expensive part.
+  with sets as materialized (
+    select fabrics, colours, sizes, count(*) as n, min(list_price) as low, max(list_price) as high
     from public.products
     where available and (p_collection is null or collection_id = p_collection)
+    group by fabrics, colours, sizes
   ), tally as (
-    select key, value, count(*) as n
-    from pieces
+    select key, value, sum(n) as n
+    from sets
     cross join lateral (
       select distinct 'fabric' as key, unnest(fabrics) as value
       union all select distinct 'colour', unnest(colours)
@@ -237,9 +240,9 @@ as $$
     group by key, value
   )
   select jsonb_build_object(
-    'total', (select count(*) from pieces),
-    'min', (select min(list_price) from pieces),
-    'max', (select max(list_price) from pieces),
+    'total', (select coalesce(sum(n), 0) from sets),
+    'min', (select min(low) from sets),
+    'max', (select max(high) from sets),
     'fabric', coalesce((select jsonb_agg(jsonb_build_object('value', value, 'count', n)) from tally where key = 'fabric'), '[]'),
     'colour', coalesce((select jsonb_agg(jsonb_build_object('value', value, 'count', n)) from tally where key = 'colour'), '[]'),
     'size', coalesce((select jsonb_agg(jsonb_build_object('value', value, 'count', n)) from tally where key = 'size'), '[]')
@@ -256,6 +259,8 @@ create index if not exists products_newest_idx on public.products
   (collection_id, created_at desc, id) where available;
 create index if not exists products_price_idx on public.products
   (collection_id, list_price, id) where available;
+create index if not exists products_price_desc_idx on public.products
+  (collection_id, list_price desc nulls last, id) where available;
 -- The same, across every collection (search, homepage, sitemap batches).
 create index if not exists products_all_listing_idx on public.products
   (featured desc, sort_order, created_at desc, id) where available;
@@ -263,6 +268,8 @@ create index if not exists products_all_newest_idx on public.products
   (created_at desc, id) where available;
 create index if not exists products_all_price_idx on public.products
   (list_price, id) where available;
+create index if not exists products_all_price_desc_idx on public.products
+  (list_price desc nulls last, id) where available;
 create index if not exists products_sitemap_idx on public.products
   (created_at, id) where available;
 create index if not exists products_search_idx on public.products using gin (search_vector);

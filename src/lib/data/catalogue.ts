@@ -71,6 +71,11 @@ export {
 /** PostgREST's per-response row cap in Supabase projects. */
 const MAX_ROWS = 1000;
 const RELATED_LIMIT = 4;
+/**
+ * Past this row, find the page's ids first and then read their cards. Postgres
+ * builds every skipped row's card (photo, collection) otherwise.
+ */
+const DEEP_OFFSET = 10 * PAGE_SIZE;
 /** Pieces the pricing page compares; beyond this it says so and links to the collections. */
 export const EXPLORER_LIMIT = 240;
 
@@ -108,8 +113,12 @@ export interface CatalogueListing {
   pages: number;
 }
 
-/** Order columns per sort — each matches an index and ends in a unique column. */
-const ORDER: Record<SortKey, { column: string; ascending: boolean }[]> = {
+/**
+ * Order columns per sort — each matches an index and ends in a unique column.
+ * `nullsFirst` only where the index says so: spelling it out elsewhere stops
+ * Postgres using the index.
+ */
+const ORDER: Record<SortKey, { column: string; ascending: boolean; nullsFirst?: boolean }[]> = {
   featured: [
     { column: "featured", ascending: false },
     { column: "sort_order", ascending: true },
@@ -125,7 +134,7 @@ const ORDER: Record<SortKey, { column: string; ascending: boolean }[]> = {
     { column: "id", ascending: true },
   ],
   "price-desc": [
-    { column: "list_price", ascending: false },
+    { column: "list_price", ascending: false, nullsFirst: false },
     { column: "id", ascending: true },
   ],
 };
@@ -249,9 +258,11 @@ async function queryPieces({
   const from = (query.page - 1) * PAGE_SIZE;
   if (!filtered && from >= knownTotal) return { items: [], total: knownTotal };
 
-  let select = createPublicReadClient(filtered ? undefined : listTags(collectionId))
+  const tags = filtered ? undefined : listTags(collectionId);
+  const deep = from >= DEEP_OFFSET;
+  let select = createPublicReadClient(tags)
     .from("products")
-    .select(LIST_COLUMNS, filtered ? { count: "exact" } : undefined)
+    .select(deep ? "id" : LIST_COLUMNS, filtered ? { count: "exact" } : undefined)
     .eq("available", true);
   if (collectionId) select = select.eq("collection_id", collectionId);
   if (query.fabric) select = select.contains("fabrics", [query.fabric]);
@@ -266,25 +277,42 @@ async function queryPieces({
       config: "simple",
     });
   }
-  for (const { column, ascending } of ORDER[query.sort]) {
-    select = select.order(column, { ascending, nullsFirst: false });
+  for (const { column, ascending, nullsFirst } of ORDER[query.sort]) {
+    select = select.order(column, { ascending, nullsFirst });
   }
+  if (!deep) select = firstPhotoOnly(select);
 
   const [{ data, error, count, status }, rateCard] = await Promise.all([
-    select
-      .order("sort_order", { referencedTable: "product_media" })
-      .limit(1, { referencedTable: "product_media" })
-      .range(from, from + PAGE_SIZE - 1),
+    select.range(from, from + PAGE_SIZE - 1),
     getRateCard(),
   ]);
   // Past the last page: an empty answer, not a failure. By status, because some
   // PostgREST versions cut the error body short and its code is lost.
   if (status === 416) return { items: [], total: 0 };
   if (error) throw new DataUnavailableError("Pieces", error);
-  return {
-    items: data.map((row) => toListItem(row, rateCard)),
-    total: filtered ? (count ?? data.length) : knownTotal,
-  };
+  const total = filtered ? (count ?? data.length) : knownTotal;
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped Supabase rows
+  let rows: any[] = data;
+  if (deep && rows.length > 0) {
+    const ids = rows.map((row) => row.id as string);
+    const cards = await firstPhotoOnly(
+      createPublicReadClient(tags).from("products").select(LIST_COLUMNS).in("id", ids),
+    );
+    if (cards.error) throw new DataUnavailableError("Pieces", cards.error);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped Supabase rows
+    const byId = new Map((cards.data as any[]).map((row) => [row.id, row]));
+    rows = ids.flatMap((id) => byId.get(id) ?? []);
+  }
+  return { items: rows.map((row) => toListItem(row, rateCard)), total };
+}
+
+/** Cards show one photo: the first. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the builder's row types are untyped here
+function firstPhotoOnly<T extends { order: any; limit: any }>(select: T): T {
+  return select
+    .order("sort_order", { referencedTable: "product_media" })
+    .limit(1, { referencedTable: "product_media" });
 }
 
 /** A short, fixed list of cards in the default order. Works with or without custom prices. */
@@ -300,10 +328,7 @@ async function listCards(
     if (narrow.featured) select = select.eq("featured", true);
     if (narrow.ids) select = select.in("id", narrow.ids);
     for (const { column, ascending } of ORDER.featured) select = select.order(column, { ascending });
-    return select
-      .order("sort_order", { referencedTable: "product_media" })
-      .limit(1, { referencedTable: "product_media" })
-      .limit(limit);
+    return firstPhotoOnly(select).limit(limit);
   };
   const [first, rateCard] = await Promise.all([run(LIST_COLUMNS), getRateCard()]);
   const { data, error } = isMissingColumn(first.error) ? await run(LEGACY_LIST_COLUMNS) : first;

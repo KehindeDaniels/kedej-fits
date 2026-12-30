@@ -9,6 +9,7 @@ drop trigger if exists rate_card_reprice_update on public.rate_card;
 drop trigger if exists rate_card_reprice_delete on public.rate_card;
 drop trigger if exists products_derive on public.products;
 drop index if exists public.products_listing_idx, public.products_newest_idx, public.products_price_idx,
+  public.products_price_desc_idx, public.products_all_price_desc_idx,
   public.products_all_listing_idx, public.products_all_newest_idx, public.products_all_price_idx,
   public.products_sitemap_idx, public.products_search_idx, public.products_garments_idx;
 drop function if exists public.catalogue_facets(uuid);
