@@ -213,14 +213,6 @@ message.
 This Next.js version differs from earlier ones. Read the matching guide in
 `node_modules/next/dist/docs/` before changing routing or caching.
 
-## Release status
-
-As of 30 December 2026:
-
-- This branch has not been deployed. The live site runs earlier code, so features such as the bag are not on it yet.
-- The [CI workflow](.github/workflows/ci.yml) is written, but has not run on GitHub.
-- [docs/IMPLEMENTATION_REPORT.md](docs/IMPLEMENTATION_REPORT.md) records the pending migrations and the release steps.
-
 ## Known limits
 
 - An order is a WhatsApp message. The site can count how often one is started, not whether it was sent or paid.
