@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
+import { loadListing } from "@/lib/catalogue/listing";
+import {
+  catalogueQueryString,
+  isFiltered,
+  type CatalogueQuery,
+  type RawParams,
+} from "@/lib/catalogue/query";
 import {
   collectionHref,
+  getCollectionBySlug,
   getCollections,
-  getProductsByCollection,
   productHref,
 } from "@/lib/data/catalogue";
 import { hasPriceChoice } from "@/lib/data/catalogue-utils";
@@ -15,7 +22,7 @@ import {
   resolveProductSeo,
 } from "@/lib/seo/copy";
 import { formatTitle } from "@/lib/seo/text";
-import type { Collection, ProductWithCollection } from "@/types/catalogue";
+import type { ProductWithCollection } from "@/types/catalogue";
 
 /*
  * The single place page metadata is assembled. Pages call one of the
@@ -33,17 +40,28 @@ interface MetadataInput {
   description: string;
   /** Site-relative path; the canonical URL is derived from it. */
   path: string;
+  /** The page's own canonical query string, for numbered pages of a listing. */
+  query?: string;
   /** False for pages that must stay out of search results. */
   index?: boolean;
+  /** Let crawlers follow the links of a page that isn't indexed itself. */
+  follow?: boolean;
 }
 
-export function buildMetadata({ title, description, path, index = true }: MetadataInput): Metadata {
-  const url = canonicalUrl(path);
+export function buildMetadata({
+  title,
+  description,
+  path,
+  query,
+  index = true,
+  follow = index,
+}: MetadataInput): Metadata {
+  const url = `${canonicalUrl(path)}${query ? `?${query}` : ""}`;
   return {
     title: { absolute: title },
     description,
     alternates: { canonical: url },
-    robots: robotsFor(index),
+    robots: robotsFor(index, follow),
     openGraph: {
       type: "website",
       siteName: SITE_NAME,
@@ -102,18 +120,51 @@ export async function productMetadata(product: ProductWithCollection): Promise<M
   });
 }
 
-export async function collectionMetadata(collection: Collection): Promise<Metadata> {
-  const [{ locationLine }, products] = await Promise.all([
+/**
+ * Which addresses of a listing search engines may index: the listing and its
+ * numbered pages, each canonical to itself (page 2 is not a copy of page 1).
+ * Searched, filtered and sorted views show the same pieces in another
+ * arrangement, so they are `noindex, follow`.
+ */
+export function listingIndexing(query: CatalogueQuery) {
+  const filtered = isFiltered(query);
+  return {
+    query: catalogueQueryString(query),
+    index: !filtered,
+    follow: true,
+    pageSuffix: query.page > 1 ? ` (page ${query.page})` : "",
+  };
+}
+
+export async function collectionPageMetadata(
+  slug: string,
+  params: RawParams,
+): Promise<Metadata> {
+  const collection = await getCollectionBySlug(slug);
+  if (!collection) return noIndexMetadata();
+  const [{ locationLine }, { query, facets }] = await Promise.all([
     getSiteSettings(),
-    getProductsByCollection(collection),
+    loadListing(params, collection.id),
   ]);
-  const seo = resolveCollectionSeo(collection, locationLine, products.length);
+  const { pageSuffix, ...indexing } = listingIndexing(query);
+  const seo = resolveCollectionSeo(collection, locationLine, facets.total);
   return buildMetadata({
-    title: seo.title,
-    description: seo.description,
+    title: pageSuffix ? formatTitle(`${collection.name} Collection${pageSuffix}`) : seo.title,
+    description: pageSuffix ? `Page ${query.page}. ${seo.description}` : seo.description,
     path: collectionHref(collection),
+    ...indexing,
     // A collection with nothing to show yet is thin content: keep it out of
     // results (and the sitemap) until its first piece is published.
-    index: products.length > 0,
+    index: indexing.index && facets.total > 0,
+  });
+}
+
+export function searchMetadata(path: string): Metadata {
+  return buildMetadata({
+    title: formatTitle("Search the Collections"),
+    description: `Search every ${SITE_NAME} piece by name, fabric, colour or price.`,
+    path,
+    index: false,
+    follow: true,
   });
 }

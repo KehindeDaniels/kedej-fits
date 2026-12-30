@@ -15,7 +15,7 @@ export function CollectionNav({
 }: {
   collections: { name: string; slug: string }[];
   /** Current collection slug, or "all" on /collections. */
-  active: string;
+  active?: string;
 }) {
   const listRef = useRef<HTMLUListElement>(null);
 

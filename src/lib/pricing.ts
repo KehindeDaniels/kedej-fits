@@ -167,15 +167,6 @@ export function startingPrice(pricing: ProductPricing): number | undefined {
   return prices.length > 0 ? Math.min(...prices) : undefined;
 }
 
-export function priceRange(pricing: ProductPricing): { low: number; high: number } | undefined {
-  const prices = pricing.tiers.flatMap((t) =>
-    (["full", "sewing"] as const)
-      .map((m) => piecePrice(pricing, t.id, m))
-      .filter((p): p is number => p != null),
-  );
-  return prices.length > 0 ? { low: Math.min(...prices), high: Math.max(...prices) } : undefined;
-}
-
 /** The tier a product page opens on: the recommended one when offered, else the first. */
 export function defaultTier(pricing: ProductPricing): TierId | undefined {
   return (pricing.tiers.find((t) => t.featured) ?? pricing.tiers[0])?.id;
@@ -191,7 +182,20 @@ export function itemName(item: RateCardItem, tier: TierId) {
   return label ? `${item.name} · ${label}` : item.name;
 }
 
+/** Most of one piece in one order; larger orders are a conversation. */
+export const MAX_QUANTITY = 20;
+
+export function clampQuantity(quantity: number) {
+  return Number.isFinite(quantity) ? Math.min(MAX_QUANTITY, Math.max(1, Math.floor(quantity))) : 1;
+}
+
+/**
+ * The priced breakdown of one configured piece. The first line is the piece the
+ * customer chose, by name; the rate-card garments that price it are the detail
+ * ("Slate Grand Agbada", made as a "Three-piece kaftan"), never the headline.
+ */
 export function buildQuote(
+  pieceName: string,
   pricing: ProductPricing,
   tier: TierId,
   mode: ServiceMode,
@@ -203,8 +207,12 @@ export function buildQuote(
   const tierName = pricing.tiers.find((t) => t.id === tier)?.name ?? tier;
   const lines: QuoteLine[] = [
     {
-      label: pricing.garments.map((g) => itemName(g, tier)).join(" + "),
-      detail: `${tierName} · ${SERVICE_LABEL[mode]}`,
+      label: pieceName,
+      detail: [
+        pricing.garments.map((g) => itemName(g, tier)).join(" + "),
+        tierName,
+        SERVICE_LABEL[mode],
+      ].join(" · "),
       amount: base,
     },
   ];
@@ -213,7 +221,7 @@ export function buildQuote(
     lines.push({ label: itemName(addOn, tier), amount: addOn.prices[mode][tier]! });
   }
   const unit = lines.reduce((s, l) => s + l.amount, 0);
-  const qty = Math.max(1, Math.floor(quantity));
+  const qty = clampQuantity(quantity);
   return { lines, unit, quantity: qty, total: unit * qty };
 }
 

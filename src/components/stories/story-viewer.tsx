@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { CataloguePlate } from "@/components/collection/catalogue-plate";
 import { StoryWhatsAppLink } from "@/components/stories/story-whatsapp-link";
 import { WhatsAppGlyph } from "@/components/whatsapp/whatsapp-glyph";
-import { formatPrice, productHref } from "@/lib/data/catalogue-utils";
+import { formatProductPrice, productHref } from "@/lib/data/catalogue-utils";
 import type { ClientStoryWithProduct } from "@/types/story";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -140,7 +140,7 @@ function StoryLayout({
               ) : (
                 <CataloguePlate
                   image={item}
-                  backdrop={product?.collection.backdrop}
+                  backdrop={story.backdrop}
                   fallbackName={story.name}
                   sizes="(min-width: 768px) 58vw, 100vw"
                   className="h-full"
@@ -153,7 +153,7 @@ function StoryLayout({
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/60 to-transparent px-6 pt-16 pb-6 md:px-10 md:pb-9">
           <p className="text-[11px] tracking-[0.3em] tabular-nums">
             <span className="text-ivory">{pad(slide + 1)}</span>
-            <span className="text-ivory/55"> / {pad(media.length)}</span>
+            <span className="text-ivory/60"> / {pad(media.length)}</span>
           </p>
           {media.length > 1 && (
             <div className="pointer-events-auto hidden gap-3 md:flex">
@@ -174,7 +174,7 @@ function StoryLayout({
 
       {/* ---- Their words, and the piece */}
       <div className="flex flex-1 flex-col px-6 pt-10 pb-12 sm:px-10 md:overflow-y-auto md:px-12 md:pt-24 md:pb-10 xl:px-16">
-        <p className="text-[11px] tracking-[0.34em] text-ivory/55 tabular-nums">
+        <p className="text-[11px] tracking-[0.34em] text-ivory/60 tabular-nums">
           TESTIMONIAL &middot; {pad(position + 1)} / {pad(count)}
         </p>
         <h2 className="mt-5 font-display text-[clamp(2.25rem,4vw,3.25rem)] leading-none">
@@ -198,7 +198,7 @@ function StoryLayout({
         <div className="mt-10 border-t border-ivory/15 pt-8">
           {product ? (
             <>
-              <p className="text-[11px] tracking-[0.34em] text-ivory/55">WEARING</p>
+              <p className="text-[11px] tracking-[0.34em] text-ivory/60">WEARING</p>
               <p className="mt-3 flex items-baseline justify-between gap-6">
                 <Link
                   href={productHref(product)}
@@ -207,16 +207,16 @@ function StoryLayout({
                   {product.name}
                 </Link>
                 <span className="text-sm text-ivory/75 tabular-nums">
-                  {formatPrice(product.price)}
+                  {formatProductPrice(product)}
                 </span>
               </p>
-              <p className="mt-1 text-[11px] tracking-[0.3em] text-ivory/50">
+              <p className="mt-1 text-[11px] tracking-[0.3em] text-ivory/60">
                 {product.collection.name.toUpperCase()}
               </p>
             </>
           ) : (
             <>
-              <p className="text-[11px] tracking-[0.34em] text-ivory/55">LOVE THIS LOOK?</p>
+              <p className="text-[11px] tracking-[0.34em] text-ivory/60">LOVE THIS LOOK?</p>
               <p className="mt-3 font-display text-[1.6rem] leading-tight">
                 We can make it for you.
               </p>

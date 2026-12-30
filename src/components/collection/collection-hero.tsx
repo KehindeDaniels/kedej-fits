@@ -80,11 +80,11 @@ export function CollectionHero({
       <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col justify-end px-6 pt-32 pb-12 sm:px-10 md:justify-center md:pt-28 md:pb-16 xl:px-16">
         <div className="max-w-xl md:w-1/2 md:max-w-none md:pr-10">
           {above}
-          <p className="text-[11px] tracking-[0.34em] text-ivory/70">
-            {eyebrow}
-          </p>
-          <h1 className="mt-5 max-w-[14ch] font-display text-[clamp(2.75rem,11vw,3.75rem)] leading-[0.98] tracking-[-0.01em] md:text-[clamp(3.25rem,5.2vw,5.25rem)]">
-            {title}
+          <h1>
+            <span className="block text-[11px] tracking-[0.34em] text-ivory/70">{eyebrow}</span>{" "}
+            <span className="mt-5 block max-w-[14ch] font-display text-[clamp(2.75rem,11vw,3.75rem)] leading-[0.98] tracking-[-0.01em] md:text-[clamp(3.25rem,5.2vw,5.25rem)]">
+              {title}
+            </span>
           </h1>
           <span aria-hidden className="mt-7 block h-px w-12 bg-gold/70" />
           <p className="mt-7 max-w-[38ch] font-display text-[1.1rem] leading-snug text-ivory/80 md:text-[1.25rem]">

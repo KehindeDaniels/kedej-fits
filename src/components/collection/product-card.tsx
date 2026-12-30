@@ -6,7 +6,7 @@ import { ProductWhatsAppLink } from "@/components/whatsapp/product-whatsapp-link
 import { WhatsAppGlyph } from "@/components/whatsapp/whatsapp-glyph";
 import { formatProductPrice, heroMedia, sewingOnlyLine, productHref } from "@/lib/data/catalogue-utils";
 import type { TierId } from "@/lib/pricing";
-import type { ProductWithCollection } from "@/types/catalogue";
+import type { ProductListItem } from "@/types/catalogue";
 
 const ACTION =
   "flex min-h-11 items-center justify-center gap-2.5 px-3 text-[11px] tracking-[0.22em] whitespace-nowrap transition-colors duration-300 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-ink";
@@ -41,7 +41,7 @@ export function ProductCard({
   selection,
   showCollection = false,
 }: {
-  product: ProductWithCollection;
+  product: ProductListItem;
   sizes: string;
   selection?: CardSelection;
   /** Name the collection above the piece — for mixed lists. */
@@ -76,7 +76,7 @@ export function ProductCard({
       </div>
 
       {showCollection && (
-        <p className="mt-5 text-[10px] tracking-[0.3em] text-ink/55">
+        <p className="mt-5 text-[10px] tracking-[0.3em] text-ink/65">
           {product.collection.name.toUpperCase()}
         </p>
       )}
@@ -101,7 +101,7 @@ export function ProductCard({
         </p>
       )}
       {selection?.note && (
-        <p className="mt-1.5 text-[12px] leading-snug text-ink/55">{selection.note}</p>
+        <p className="mt-1.5 text-[12px] leading-snug text-ink/65">{selection.note}</p>
       )}
 
       <div className="mt-auto grid gap-2 pt-5">

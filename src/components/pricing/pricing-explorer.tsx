@@ -100,7 +100,7 @@ function CategoryTabs({
                 aria-pressed={on}
                 onClick={() => onChange(c.id)}
                 className={`relative block min-h-13 pb-4 font-display text-[1.6rem] leading-none whitespace-nowrap transition-colors duration-300 sm:text-[2rem] ${FOCUS_DARK} ${
-                  on ? "text-ivory" : "text-ivory/40 hover:text-ivory/75"
+                  on ? "text-ivory" : "text-ivory/60 hover:text-ivory/75"
                 }`}
               >
                 {c.label}
@@ -192,7 +192,7 @@ function ServiceCards({
             </span>
             <span>
               <span className="block font-display text-[1.35rem] leading-tight">{SERVICE_TITLE[m]}</span>
-              <span className="mt-1.5 block text-[13px] leading-relaxed text-ivory/55">
+              <span className="mt-1.5 block text-[13px] leading-relaxed text-ivory/60">
                 {offered ? SERVICE_HINT[m] : "Not available for this garment"}
               </span>
             </span>
@@ -239,7 +239,7 @@ function TierCard({
   const facts = [
     service === "full" ? "Fabric sourced by us, tailored for you" : "Tailoring for the fabric you bring",
     "Made to order",
-    claim.designs > 0
+    claim.designs
       ? `${claim.designs} catalogue ${claim.designs === 1 ? "design" : "designs"} in ${tier.name}`
       : null,
     "Order directly on WhatsApp",
@@ -283,15 +283,15 @@ function TierCard({
             {NUMERAL[tier.id]}
           </span>
           <span className="mt-5 font-display text-[2rem] leading-none">{tier.name}</span>
-          {tier.tagline && <span className="mt-2 text-[13px] text-ivory/55">{tier.tagline}</span>}
+          {tier.tagline && <span className="mt-2 text-[13px] text-ivory/60">{tier.tagline}</span>}
 
-          <span className="mt-8 text-[10px] tracking-[0.3em] text-ivory/50">
+          <span className="mt-8 text-[10px] tracking-[0.3em] text-ivory/60">
             {claim.label === "From" ? "STARTING FROM" : "BASE RATE"}
           </span>
           <span className="mt-2.5 font-display text-[clamp(2.4rem,3.6vw,3.25rem)] leading-none tabular-nums">
             {formatNaira(claim.rate)}
           </span>
-          <span className="mt-2 text-[12px] text-ivory/45">
+          <span className="mt-2 text-[12px] text-ivory/60">
             {type.label} · {SERVICE_TITLE[service].toLowerCase()}
           </span>
         </span>
@@ -299,7 +299,7 @@ function TierCard({
         <span aria-hidden className="relative mt-8 h-px w-full bg-gradient-to-r from-transparent via-ivory/20 to-transparent" />
 
         <span className="relative mt-7 block">
-          <span className="block text-[10px] tracking-[0.3em] text-ivory/50">WHAT YOU GET</span>
+          <span className="block text-[10px] tracking-[0.3em] text-ivory/60">WHAT YOU GET</span>
           {description && (
             <span className="mt-4 block text-[14px] leading-relaxed text-ivory/75">{description}</span>
           )}
@@ -312,7 +312,7 @@ function TierCard({
             ))}
             {facts.map((item) => (
               <span key={item} className="flex gap-3 text-[14px] leading-snug text-ivory/70">
-                <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-ivory/40" strokeWidth={1.5} />
+                <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-ivory/60" strokeWidth={1.5} />
                 {item}
               </span>
             ))}
@@ -476,7 +476,7 @@ export function PricingExplorer({ data }: { data: ExplorerData }) {
   const allResults = sel.view === "selected" ? matchingResults(data, { ...sel, view: "all" }) : results;
   const tiered = !!type && !type.named;
   const hasCopy = tiers.some((t) => t.copy[sel.service].description || t.copy[sel.service].inclusions.length);
-  const baseRates = type && !type.named
+  const baseRates = type && !type.named && !data.truncated
     ? tiers.filter((t) => rateClaim(data, type, sel.service, t.id)?.label === "Base rate")
     : [];
 
@@ -544,7 +544,7 @@ export function PricingExplorer({ data }: { data: ExplorerData }) {
                   <p className="font-display text-[1.35rem] leading-tight text-ivory/85">{type?.label}</p>
                 )}
                 {type?.description && (
-                  <p className="max-w-[46ch] text-[14px] leading-relaxed text-ivory/55 md:justify-self-end md:text-right">
+                  <p className="max-w-[46ch] text-[14px] leading-relaxed text-ivory/60 md:justify-self-end md:text-right">
                     {type.description}
                   </p>
                 )}
@@ -628,7 +628,7 @@ export function PricingExplorer({ data }: { data: ExplorerData }) {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-5 max-w-[52ch] text-[13px] leading-relaxed text-ivory/55">
+                <p className="mt-5 max-w-[52ch] text-[13px] leading-relaxed text-ivory/60">
                   Rate-card prices, by option. These are priced by name rather than as Bronze, Silver
                   and Gold.
                 </p>
@@ -662,7 +662,7 @@ export function PricingExplorer({ data }: { data: ExplorerData }) {
                       {type.label}, {SERVICE_TITLE[sel.service].toLowerCase()}.
                     </p>
                   </div>
-                  <p className="text-[12px] text-ivory/45 md:hidden">Swipe to compare</p>
+                  <p className="text-[12px] text-ivory/60 md:hidden">Swipe to compare</p>
                 </div>
 
                 <ul
@@ -685,7 +685,7 @@ export function PricingExplorer({ data }: { data: ExplorerData }) {
 
                 {hasCopy && <TierComparison tiers={tiers} service={sel.service} />}
 
-                <div className="mt-8 flex flex-col gap-3 text-[13px] leading-relaxed text-ivory/50 md:max-w-[72ch]">
+                <div className="mt-8 flex flex-col gap-3 text-[13px] leading-relaxed text-ivory/60 md:max-w-[72ch]">
                   <p>
                     Rates from the KEDEJ FITS rate card for this garment and service. Each design
                     carries its own price, which is higher where it includes more pieces.

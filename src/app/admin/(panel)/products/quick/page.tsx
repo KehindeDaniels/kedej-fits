@@ -1,13 +1,13 @@
 import { requireAdmin } from "@/lib/admin/dal";
 import { listAdminCollections } from "@/lib/admin/catalogue";
 import { outfitsFor } from "@/lib/admin/catalogue-defaults";
-import { getRateCard } from "@/lib/data/pricing";
+import { getCurrentRateCard } from "@/lib/data/pricing";
 import { BackLink, PageTitle } from "../../ui";
 import { QuickAddForm } from "./quick-add-form";
 
 export default async function QuickAddPage() {
   await requireAdmin();
-  const [collections, rateCard] = await Promise.all([listAdminCollections(), getRateCard()]);
+  const [collections, rateCard] = await Promise.all([listAdminCollections(), getCurrentRateCard()]);
 
   return (
     <>

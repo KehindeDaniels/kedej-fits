@@ -2,16 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Minus, Plus } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
+import { useBag } from "@/components/bag/bag-store";
+import { QuantityStepper } from "@/components/bag/quantity-stepper";
 import { useServiceMode } from "@/components/product/use-service-mode";
 import { useSiteSettings } from "@/components/site-settings-provider";
 import { useOrigin } from "@/components/whatsapp/product-whatsapp-link";
 import { WhatsAppGlyph } from "@/components/whatsapp/whatsapp-glyph";
+import { track } from "@/lib/analytics";
 import { productHref, slugify } from "@/lib/data/catalogue-utils";
 import {
   SERVICE_LABEL,
   availableAddOns,
   buildQuote,
+  clampQuantity,
   formatNaira,
   itemName,
   type ProductPricing,
@@ -112,7 +116,7 @@ function TierLabel({
         </span>
         <span className="min-w-0">
           <span className="block font-display text-[1.3rem] leading-none">{t.name}</span>
-          {t.tagline && <span className="mt-1 block text-[12px] text-ink/55">{t.tagline}</span>}
+          {t.tagline && <span className="mt-1 block text-[12px] text-ink/65">{t.tagline}</span>}
         </span>
       </div>
       {(copy.description || copy.inclusions.length > 0) && (
@@ -169,7 +173,7 @@ function SewingToggle({
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-[13px]">Sewing only</span>
-          <span className="block text-[11px] leading-snug text-ink/55">
+          <span className="block text-[11px] leading-snug text-ink/65">
             {on ? "You bring the fabric — same design, cut and finishing" : "Off: we source the fabric to match this design"}
           </span>
         </span>
@@ -203,11 +207,13 @@ export function ProductConfigurator({ product }: { product: ProductWithCollectio
   const [size, setSize] = useState(sizes[0] ?? "");
   const [quantity, setQuantity] = useState(1);
   const [notes, setNotes] = useState("");
+  const addToBag = useBag((s) => s.add);
+  const [added, setAdded] = useState<"yes" | "full">();
   const origin = useOrigin();
   const { whatsappNumber } = useSiteSettings();
 
   const extras = pricing && tier ? availableAddOns(pricing, tier, mode) : [];
-  const quote = pricing && tier ? buildQuote(pricing, tier, mode, addOns, quantity) : undefined;
+  const quote = pricing && tier ? buildQuote(product.name, pricing, tier, mode, addOns, quantity) : undefined;
   const tierName = pricing?.tiers.find((t) => t.id === tier)?.name;
   // A customer bringing their own cloth isn't choosing ours.
   const showFabric = fabrics.length > 0 && mode === "full";
@@ -242,6 +248,14 @@ export function ProductConfigurator({ product }: { product: ProductWithCollectio
     return () => io.disconnect();
   }, []);
 
+  const enquiryStarted = () =>
+    track("product_enquiry_started", {
+      source: "product",
+      product_id: product.id,
+      collection: product.collection.slug,
+      tier,
+      service: pricing ? mode : undefined,
+    });
   const ctaLabel = product.price ? "ORDER ON WHATSAPP" : "ENQUIRE ON WHATSAPP";
 
   return (
@@ -307,28 +321,7 @@ export function ProductConfigurator({ product }: { product: ProductWithCollectio
 
       <div>
         <p className={LEGEND}>QUANTITY</p>
-        <div className="inline-flex items-center border border-ink/20">
-          <button
-            type="button"
-            aria-label="Decrease quantity"
-            onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-            disabled={quantity <= 1}
-            className="flex size-11 items-center justify-center transition-colors hover:bg-ink/5 disabled:opacity-30"
-          >
-            <Minus className="size-3.5" strokeWidth={1.5} />
-          </button>
-          <span className="w-10 text-center text-sm tabular-nums" aria-live="polite">
-            {quantity}
-          </span>
-          <button
-            type="button"
-            aria-label="Increase quantity"
-            onClick={() => setQuantity((q) => q + 1)}
-            className="flex size-11 items-center justify-center transition-colors hover:bg-ink/5"
-          >
-            <Plus className="size-3.5" strokeWidth={1.5} />
-          </button>
-        </div>
+        <QuantityStepper quantity={quantity} onChange={(q) => setQuantity(clampQuantity(q))} />
       </div>
 
       <label className="flex flex-col">
@@ -338,7 +331,7 @@ export function ProductConfigurator({ product }: { product: ProductWithCollectio
           onChange={(e) => setNotes(e.target.value)}
           rows={3}
           placeholder="Measurements, occasion, date you need it by…"
-          className="field-sizing-content min-h-24 resize-none border-b border-ink/20 bg-transparent py-2 font-display text-[1.05rem] outline-none placeholder:text-ink/35 focus:border-ink"
+          className="field-sizing-content min-h-24 resize-none border-b border-ink/20 bg-transparent py-2 font-display text-[1.05rem] outline-none placeholder:text-ink/65 focus:border-ink"
         />
       </label>
 
@@ -350,7 +343,7 @@ export function ProductConfigurator({ product }: { product: ProductWithCollectio
               <li key={line.label} className="flex items-start justify-between gap-6 text-[13px]">
                 <span>
                   {line.label}
-                  {line.detail && <span className="block text-[11px] text-ink/55">{line.detail}</span>}
+                  {line.detail && <span className="block text-[11px] text-ink/65">{line.detail}</span>}
                 </span>
                 <span className="tabular-nums">{formatNaira(line.amount)}</span>
               </li>
@@ -373,10 +366,57 @@ export function ProductConfigurator({ product }: { product: ProductWithCollectio
 
       <div className="grid gap-3">
         {product.whatsappEnabled && (
-          <a ref={ctaRef} href={href} target="_blank" rel="noopener noreferrer" className={CTA}>
-            <WhatsAppGlyph className="size-4 text-[#25D366]" />
-            {ctaLabel}
-          </a>
+          <>
+            <a
+              ref={ctaRef}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={enquiryStarted}
+              className={CTA}
+            >
+              <WhatsAppGlyph className="size-4 text-[#25D366]" />
+              {ctaLabel}
+            </a>
+            <button
+              type="button"
+              onClick={() => {
+                const before = useBag.getState().lines;
+                addToBag({
+                  productId: product.id,
+                  mode: pricing ? mode : undefined,
+                  // Only what the summary above charges for.
+                  addOns: extras.filter((e) => addOns.includes(e.slug)).map((e) => e.slug),
+                  fabric: (showFabric && fabric) || undefined,
+                  colour: colour || undefined,
+                  size: size || undefined,
+                  quantity,
+                });
+                if (useBag.getState().lines === before) return setAdded("full");
+                setAdded("yes");
+                track("bag_piece_added", {
+                  product_id: product.id,
+                  collection: product.collection.slug,
+                  tier,
+                  service: pricing ? mode : undefined,
+                });
+              }}
+              className="flex min-h-13 items-center justify-center border border-ink/25 px-7 text-[11px] tracking-[0.26em] transition-colors duration-300 hover:border-ink"
+            >
+              ADD TO BAG
+            </button>
+            <p role="status" className="text-center text-[13px] leading-relaxed text-ink/75 empty:hidden">
+              {added && (
+                <>
+                  {added === "yes" ? "In your bag. " : "Your bag is full, so this wasn’t added. "}
+                  <Link href="/bag" className="underline underline-offset-4 hover:text-ink">
+                    View your bag
+                  </Link>
+                  {added === "yes" && notes.trim() && " Notes aren’t kept there; add them in the chat."}
+                </>
+              )}
+            </p>
+          </>
         )}
         <Link
           href="/bespoke"
@@ -390,9 +430,11 @@ export function ProductConfigurator({ product }: { product: ProductWithCollectio
         </Link>
       </div>
       <p className="-mt-3 text-center text-xs leading-relaxed text-ink/60">
-        {quote
-          ? "Opens WhatsApp with your choices and this total filled in. Every piece is made to order."
-          : "Opens WhatsApp with your choices filled in. Every piece is made to order."}
+        {!product.whatsappEnabled
+          ? "We’re not taking orders for this piece right now. Book a fitting and we’ll make something like it for you."
+          : quote
+            ? "Opens WhatsApp with your choices and this total filled in. Every piece is made to order."
+            : "Opens WhatsApp with your choices filled in. Every piece is made to order."}
       </p>
 
       {quote && product.whatsappEnabled && (
@@ -415,6 +457,7 @@ export function ProductConfigurator({ product }: { product: ProductWithCollectio
             target="_blank"
             rel="noopener noreferrer"
             tabIndex={ctaVisible ? -1 : 0}
+            onClick={enquiryStarted}
             className="flex min-h-11 shrink-0 items-center gap-2.5 bg-ivory px-5 text-[10px] tracking-[0.24em] text-ink"
           >
             <WhatsAppGlyph className="size-4 text-[#25D366]" />

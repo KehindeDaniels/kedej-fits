@@ -2,7 +2,13 @@ import "server-only";
 
 import { cache } from "react";
 import { createServiceClient } from "@/lib/supabase/admin";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { TAG } from "@/lib/catalogue/cache-tags";
+import {
+  DataUnavailableError,
+  createPublicReadClient,
+  hasDatabase,
+  isMissingTable,
+} from "@/lib/supabase/cached";
 import {
   TIER_IDS,
   isTierId,
@@ -58,63 +64,42 @@ export function toPriceTier(row: any): PriceTier {
   };
 }
 
-function missingTable(error: { code?: string }) {
-  return error.code === "42P01" || error.code === "PGRST205";
-}
-
-export const getRateCard = cache(async (): Promise<RateCard> => {
-  if (!isSupabaseConfigured || !process.env.SUPABASE_SECRET_KEY) return EMPTY;
-  const supabase = createServiceClient();
+async function loadRateCard(supabase: ReturnType<typeof createServiceClient>): Promise<RateCard> {
   const [tiers, items] = await Promise.all([
     supabase.from("price_tiers").select("*").order("sort_order"),
     supabase.from("rate_card").select("*").order("sort_order").order("name"),
   ]);
   const error = tiers.error ?? items.error;
-  if (error) {
-    if (missingTable(error)) {
-      console.warn("[pricing] rate card unavailable — apply the pricing migration");
-    } else {
-      console.error("[pricing] failed to load the rate card", error);
-    }
+  if (isMissingTable(error)) {
+    console.warn("[pricing] rate card unavailable — apply the pricing migration");
     return EMPTY;
   }
+  // Never fall back to "no prices" on an outage: every piece would read
+  // "Price on request" until the next refresh.
+  if (error) throw new DataUnavailableError("Rate card", error);
   return {
     tiers: (tiers.data ?? []).map(toPriceTier).filter((t) => isTierId(t.id)),
     items: (items.data ?? []).map(toRateCardItem),
   };
-});
+}
 
-/** Each product's rate-card links, by product id. Empty when the migration is missing. */
-export const getProductPriceLinks = cache(async () => {
-  const links = new Map<
-    string,
-    { garments: string[]; tiers: string[]; addOns: string[]; customPrice: number | null }
-  >();
-  if (!isSupabaseConfigured || !process.env.SUPABASE_SECRET_KEY) return links;
-  const { data, error } = await selectPriceLinks();
-  if (error) {
-    if (error.code !== "42703") console.error("[pricing] failed to load product links", error);
-    return links;
-  }
-  for (const row of data) {
-    links.set(row.id, {
-      garments: row.garments ?? [],
-      tiers: row.tiers ?? [],
-      addOns: row.add_ons ?? [],
-      customPrice: row.custom_price ?? null,
-    });
-  }
-  return links;
-});
+/** For public pages: cached until an admin saves pricing. */
+export const getRateCard = cache(async (): Promise<RateCard> =>
+  hasDatabase() ? loadRateCard(createPublicReadClient([TAG.pricing])) : EMPTY,
+);
+
+/** For the admin: always the current rows, so edits and checks never use a stale rate. */
+export const getCurrentRateCard = cache(async (): Promise<RateCard> =>
+  hasDatabase() ? loadRateCard(createServiceClient()) : EMPTY,
+);
 
 /**
- * Every product's rate-card links. Falls back to the columns without
+ * Rate-card links for the given products (admin). Falls back to the columns without
  * `custom_price` until its migration is applied, so rate-card prices keep working.
  */
-export async function selectPriceLinks(ids?: string[]) {
+export async function selectPriceLinks(ids: string[]) {
   const run = (columns: string) => {
-    const q = createServiceClient().from("products").select(columns);
-    return ids ? q.in("id", ids) : q;
+    return createServiceClient().from("products").select(columns).in("id", ids);
   };
   const first = await run("id, garments, tiers, add_ons, custom_price");
   if (first.error?.code !== "42703") return first as PriceLinkResult;

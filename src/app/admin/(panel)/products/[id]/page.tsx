@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin/dal";
 import { getSiteSettings } from "@/lib/data/site-settings";
-import { getRateCard } from "@/lib/data/pricing";
+import { getCurrentRateCard } from "@/lib/data/pricing";
 import { getSiteUrl } from "@/lib/seo/config";
 import { getAdminProduct, listAdminCollections } from "@/lib/admin/catalogue";
 import { BackLink, PageTitle } from "../../ui";
@@ -21,7 +21,7 @@ export default async function EditProductPage({
     getAdminProduct(id),
     listAdminCollections(),
     getSiteSettings(),
-    getRateCard(),
+    getCurrentRateCard(),
   ]);
   if (!product) notFound();
   const collection = collections.find((c) => c.id === product.collectionId);

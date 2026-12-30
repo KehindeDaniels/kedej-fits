@@ -1,18 +1,20 @@
 import "server-only";
 
-import { revalidatePath } from "next/cache";
+import { updateTag } from "next/cache";
+import { TAG } from "@/lib/catalogue/cache-tags";
 
 /**
- * Called after an admin saves anything public (catalogue, settings). Marks
- * the cached pages stale — they re-render on their next visit, not all at once
- * — which refreshes, in one step, each page's metadata, JSON-LD and share
- * image, plus the sitemap (new/removed/renamed products and collections).
+ * Called after an admin saves something public. Expires the tags that show it
+ * (see lib/catalogue/cache-tags.ts), and with them every static page, share
+ * image and sitemap file built from that data. Nothing re-renders until its
+ * next visit, and pages that don't show the change are left alone.
  *
- * Everything is covered because everything shares the catalogue: every page
- * carries the collection menu and footer settings, and collection pages list
- * their products.
+ * Server Actions only: the admin sees their own change on the next request.
  */
-export function revalidateSite() {
-  revalidatePath("/", "layout");
-  revalidatePath("/sitemap.xml");
+export function refreshTags(tags: Iterable<string>) {
+  for (const tag of tags) updateTag(tag);
 }
+
+export const refreshSettings = () => refreshTags([TAG.settings]);
+/** Prices also decide listing order, price filters and each piece's offer. */
+export const refreshPricing = () => refreshTags([TAG.pricing]);

@@ -5,7 +5,7 @@
  * collection. Decorative images get an empty alt at the call site, not here.
  */
 import { clean, mentions } from "@/lib/seo/text";
-import type { ProductMedia, ProductMediaType, ProductWithCollection } from "@/types/catalogue";
+import type { ProductMedia, ProductMediaType } from "@/types/catalogue";
 
 const SHOT: Record<ProductMediaType, (name: string) => string> = {
   hero: (name) => name,
@@ -18,7 +18,7 @@ const SHOT: Record<ProductMediaType, (name: string) => string> = {
 /** Alt text for one product photo. */
 export function productImageAlt(
   media: Pick<ProductMedia, "alt" | "type" | "cutout">,
-  product: Pick<ProductWithCollection, "name" | "collection">,
+  product: { name: string; collection: { name: string; singular?: string } },
   index = 0,
 ): string {
   const custom = clean(media.alt);

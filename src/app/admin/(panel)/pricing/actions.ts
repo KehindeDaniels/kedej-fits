@@ -3,7 +3,7 @@
 import { requireAdmin } from "@/lib/admin/dal";
 import { slugify } from "@/lib/data/catalogue-utils";
 import { TIER_IDS } from "@/lib/pricing";
-import { revalidateSite } from "@/lib/seo/revalidate";
+import { refreshPricing } from "@/lib/seo/revalidate";
 import { createServiceClient } from "@/lib/supabase/admin";
 import type { FormState } from "../catalogue-actions";
 
@@ -60,7 +60,7 @@ export async function saveTiers(_prev: FormState, formData: FormData): Promise<F
     }
     if (error) return { error: "Couldn't save the tiers — has the pricing migration been applied?" };
   }
-  revalidateSite();
+  refreshPricing();
   if (sewingMissing) {
     return {
       error:
@@ -105,10 +105,15 @@ export async function saveRateCard(_prev: FormState, formData: FormData): Promis
   const remove = new Set(formData.getAll("remove").map(String));
 
   if (remove.size > 0) {
-    const { data: products } = await supabase.from("products").select("name, garments, add_ons");
-    const used = (products ?? []).find((p) =>
-      [...(p.garments ?? []), ...(p.add_ons ?? [])].some((s: string) => remove.has(s)),
-    );
+    const slugs = [...remove].filter((slug) => /^[a-z0-9-]{1,80}$/.test(slug));
+    const list = `{${slugs.join(",")}}`;
+    const { data: linked, error } = await supabase
+      .from("products")
+      .select("name")
+      .or(`garments.ov.${list},add_ons.ov.${list}`)
+      .limit(1);
+    if (error) return { error: "Couldn't check which pieces use that garment — try again." };
+    const used = linked[0];
     if (used) {
       return { error: `“${used.name}” is priced with a garment you're removing — unlink it first.` };
     }
@@ -138,6 +143,6 @@ export async function saveRateCard(_prev: FormState, formData: FormData): Promis
     if (error) return { error: "Couldn't add the garment — try again." };
   }
 
-  revalidateSite();
+  refreshPricing();
   return { message: "Rate card saved — every price on the site is updated." };
 }

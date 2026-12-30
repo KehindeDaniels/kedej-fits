@@ -1,24 +1,28 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/dal";
-import { listAdminCollections, listAdminProducts } from "@/lib/admin/catalogue";
+import { ADMIN_PAGE_SIZE, listAdminCollections, listAdminProducts } from "@/lib/admin/catalogue";
+import { isUuid } from "@/lib/data/catalogue";
 import { formatPrice } from "@/lib/data/catalogue-utils";
-import { getRateCard } from "@/lib/data/pricing";
+import { getCurrentRateCard } from "@/lib/data/pricing";
 import { resolveProductPricing, startingPrice } from "@/lib/pricing";
-import { PRIMARY, PageTitle, SECONDARY } from "../ui";
+import { FIELD, PRIMARY, PageTitle, SECONDARY } from "../ui";
 
 export default async function AdminProductsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ collection?: string }>;
+  searchParams: Promise<{ collection?: string; name?: string; page?: string }>;
 }) {
   await requireAdmin();
-  const { collection: filter } = await searchParams;
-  const [products, collections, rateCard] = await Promise.all([
-    listAdminProducts(),
+  const params = await searchParams;
+  const filter = params.collection && isUuid(params.collection) ? params.collection : undefined;
+  const name = String(params.name ?? "").trim().slice(0, 80);
+  const page = /^[1-9]\d{0,4}$/.test(params.page ?? "") ? Number(params.page) : 1;
+  const [{ products: shown, total }, collections, rateCard] = await Promise.all([
+    listAdminProducts({ collectionId: filter, name, page }),
     listAdminCollections(),
-    getRateCard(),
+    getCurrentRateCard(),
   ]);
-  const priceLabel = (p: (typeof products)[number]) => {
+  const priceLabel = (p: (typeof shown)[number]) => {
     const pricing = resolveProductPricing(p, rateCard.items, rateCard.tiers);
     const from = pricing && startingPrice(pricing);
     if (!from) return formatPrice(p.price ?? undefined);
@@ -27,7 +31,14 @@ export default async function AdminProductsPage({
     const stale = p.customPrice != null ? " · custom price out of range" : "";
     return `Rate card · from ${formatPrice(from)}${stale}`;
   };
-  const shown = filter ? products.filter((p) => p.collectionId === filter) : products;
+  const pages = Math.max(1, Math.ceil(total / ADMIN_PAGE_SIZE));
+  const pageHref = (n: number) => {
+    const q = new URLSearchParams();
+    if (filter) q.set("collection", filter);
+    if (name) q.set("name", name);
+    if (n > 1) q.set("page", String(n));
+    return q.size > 0 ? `/admin/products?${q}` : "/admin/products";
+  };
 
   return (
     <>
@@ -50,7 +61,7 @@ export default async function AdminProductsPage({
         aria-label="Filter by collection"
         className="mt-10 flex gap-7 overflow-x-auto border-b border-ink/10 [scrollbar-width:none]"
       >
-        {[{ id: "", name: "All", productCount: products.length }, ...collections].map((c) => {
+        {[{ id: "", name: "All", productCount: collections.reduce((n, c) => n + c.productCount, 0) }, ...collections].map((c) => {
           const current = (filter ?? "") === c.id;
           return (
             <Link
@@ -67,6 +78,17 @@ export default async function AdminProductsPage({
           );
         })}
       </nav>
+
+      <form action="/admin/products" className="mt-6 flex max-w-md items-end gap-4">
+        {filter && <input type="hidden" name="collection" value={filter} />}
+        <label className="flex-1">
+          <span className="sr-only">Find a piece by name</span>
+          <input type="search" name="name" defaultValue={name} placeholder="Find a piece by name" className={FIELD} />
+        </label>
+        <button type="submit" className={SECONDARY}>
+          FIND
+        </button>
+      </form>
 
       {shown.length === 0 ? (
         <p className="py-24 text-center font-display text-[1.2rem] text-ink/55">
@@ -113,6 +135,16 @@ export default async function AdminProductsPage({
             </li>
           ))}
         </ul>
+      )}
+
+      {pages > 1 && (
+        <nav aria-label="Pages" className="mt-8 flex items-center justify-between text-[13px]">
+          {page > 1 ? <Link href={pageHref(page - 1)}>← Previous</Link> : <span />}
+          <span className="text-ink/60 tabular-nums">
+            Page {page} of {pages}
+          </span>
+          {page < pages ? <Link href={pageHref(page + 1)}>Next →</Link> : <span />}
+        </nav>
       )}
     </>
   );

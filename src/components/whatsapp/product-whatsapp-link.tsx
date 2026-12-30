@@ -8,7 +8,7 @@ import {
   buildProductEnquiryMessage,
   buildWhatsAppUrl,
 } from "@/lib/whatsapp";
-import type { ProductWithCollection } from "@/types/catalogue";
+import type { ProductListItem } from "@/types/catalogue";
 
 const noop = () => () => {};
 
@@ -29,7 +29,7 @@ export function ProductWhatsAppLink({
   className,
   children,
 }: {
-  product: ProductWithCollection;
+  product: Pick<ProductListItem, "name" | "slug" | "price" | "pricing" | "collection">;
   /** Set from a client story — the message asks for the look they wore. */
   wornBy?: string;
   /** Set from the pricing page — the message names the chosen tier and service. */

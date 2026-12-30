@@ -11,7 +11,7 @@ import {
   getCollections,
   getFeaturedCollections,
   getFeaturedProducts,
-  getProducts,
+  getPieceNames,
 } from "@/lib/data/catalogue";
 import { getApprovedStories } from "@/lib/data/stories";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -20,28 +20,30 @@ import { OrganizationJsonLd } from "@/lib/seo/organization";
 export const generateMetadata = (): Promise<Metadata> => pageMetadata("home");
 
 export default async function Home() {
-  const [featuredCollections, allCollections, featuredProducts, products, stories] =
+  const [featuredCollections, allCollections, featuredProducts, pieceNames, stories] =
     await Promise.all([
       getFeaturedCollections(),
       getCollections(),
       getFeaturedProducts(),
-      getProducts(),
+      getPieceNames(),
       getApprovedStories({ limit: 6 }),
     ]);
 
   return (
     <div className="flex flex-1 flex-col">
-      <OrganizationJsonLd />
-      <CinematicHero />
-      <CollectionCraftSection />
-      <FeaturedCollections
-        collections={featuredCollections}
-        totalCount={allCollections.length}
-      />
-      <FeaturedPieces products={featuredProducts} />
-      <Testimonials stories={stories} pieces={products.map((p) => p.name)} />
-      <BespokeCTA />
-      <WhatsAppCTA />
+      <main className="flex flex-1 flex-col">
+        <OrganizationJsonLd />
+        <CinematicHero />
+        <CollectionCraftSection />
+        <FeaturedCollections
+          collections={featuredCollections}
+          totalCount={allCollections.length}
+        />
+        <FeaturedPieces products={featuredProducts} />
+        <Testimonials stories={stories} pieces={pieceNames} />
+        <BespokeCTA />
+        <WhatsAppCTA />
+      </main>
       <Footer />
     </div>
   );

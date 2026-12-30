@@ -1,19 +1,15 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/dal";
-import { listAdminProducts } from "@/lib/admin/catalogue";
-import { getRateCard } from "@/lib/data/pricing";
+import { getGarmentUsage } from "@/lib/admin/catalogue";
+import { getCurrentRateCard } from "@/lib/data/pricing";
 import { LABEL, PageTitle } from "../ui";
 import { RateCardForm, TiersForm } from "./pricing-forms";
 
 export default async function AdminPricingPage() {
   await requireAdmin();
-  const [{ tiers, items }, products] = await Promise.all([getRateCard(), listAdminProducts()]);
-
+  const { tiers, items } = await getCurrentRateCard();
   // How many pieces use each garment, so the editor knows what a change touches.
-  const usage: Record<string, number> = {};
-  for (const p of products) {
-    for (const slug of new Set([...p.garments, ...p.addOns])) usage[slug] = (usage[slug] ?? 0) + 1;
-  }
+  const usage = await getGarmentUsage(items.map((item) => item.slug));
 
   return (
     <>

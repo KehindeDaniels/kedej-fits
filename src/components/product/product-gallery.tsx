@@ -30,6 +30,9 @@ export function ProductGallery({ media, name }: { media: ProductMedia[]; name: s
       {/* Phones */}
       <div className="relative lg:hidden">
         <div
+          role="group"
+          aria-label={`Photos of ${name}`}
+          tabIndex={media.length > 1 ? 0 : undefined}
           onScroll={(e) => {
             const reel = e.currentTarget;
             setSlide(Math.round(reel.scrollLeft / reel.clientWidth));
@@ -50,7 +53,7 @@ export function ProductGallery({ media, name }: { media: ProductMedia[]; name: s
           ))}
         </div>
         {media.length > 1 && (
-          <p className="absolute bottom-4 left-6 text-[11px] tracking-[0.3em] text-ivory tabular-nums [text-shadow:0_1px_8px_rgb(0_0_0/0.4)]">
+          <p className="absolute bottom-4 left-6 bg-ink/70 px-2.5 py-1 text-[11px] tracking-[0.3em] text-ivory tabular-nums">
             {pad(slide + 1)} / {pad(media.length)}
           </p>
         )}

@@ -1,8 +1,9 @@
 import "server-only";
 
-import { getProductById } from "@/lib/data/catalogue";
-import { createServiceClient } from "@/lib/supabase/admin";
-import { isSupabaseConfigured, publicStoryMediaUrl } from "@/lib/supabase/env";
+import { TAG } from "@/lib/catalogue/cache-tags";
+import { getCollections, getProductCardsByIds } from "@/lib/data/catalogue";
+import { DataUnavailableError, createPublicReadClient, hasDatabase } from "@/lib/supabase/cached";
+import { publicStoryMediaUrl } from "@/lib/supabase/env";
 import type { ClientStory, ClientStoryWithProduct, StoryMedia } from "@/types/story";
 
 /*
@@ -123,23 +124,33 @@ const SAMPLE_STORIES: ClientStory[] = [
 export async function getApprovedStories({
   limit = 60,
 }: { limit?: number } = {}): Promise<ClientStoryWithProduct[]> {
-  if (isSupabaseConfigured && process.env.SUPABASE_SECRET_KEY) {
+  if (hasDatabase()) {
     return getApprovedStoriesFromSupabase(limit);
   }
   if (process.env.NODE_ENV === "production") return [];
   return withProducts(SAMPLE_STORIES.filter((s) => s.status === "approved").slice(0, limit));
 }
 
+/** The pieces worn, read together rather than one query per story. */
 async function withProducts(stories: ClientStory[]): Promise<ClientStoryWithProduct[]> {
-  return Promise.all(
-    [...stories]
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-      .map(async (story) => ({
+  const [products, collections] = await Promise.all([
+    getProductCardsByIds(stories.flatMap((s) => s.productId ?? [])),
+    getCollections(),
+  ]);
+  const byId = new Map(products.map((p) => [p.id, p]));
+  const backdrops = new Map(collections.map((c) => [c.slug, c.backdrop]));
+  return [...stories]
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .map((story) => {
+      // A hidden or deleted piece has no page to link to.
+      const product = story.productId ? byId.get(story.productId) : undefined;
+      return {
         ...story,
         media: [...story.media].sort((a, b) => a.sortOrder - b.sortOrder),
-        product: story.productId ? await getProductById(story.productId) : undefined,
-      })),
-  );
+        product,
+        backdrop: product && backdrops.get(product.collection.slug),
+      };
+    });
 }
 
 /** First sentence of their own words, when no excerpt has been chosen. */
@@ -149,8 +160,7 @@ function defaultQuote(story: string) {
 }
 
 async function getApprovedStoriesFromSupabase(limit: number): Promise<ClientStoryWithProduct[]> {
-  const supabase = createServiceClient();
-  const { data, error } = await supabase
+  const { data, error } = await createPublicReadClient([TAG.stories])
     .from("client_stories")
     .select(
       "id, name, location, instagram, story, quote, product_id, occasion, submitted_at, client_story_media (path, type, width, height, sort_order, is_cover, hidden, bucket)",
@@ -159,10 +169,7 @@ async function getApprovedStoriesFromSupabase(limit: number): Promise<ClientStor
     .order("submitted_at", { ascending: false })
     .limit(limit);
 
-  if (error) {
-    console.error("[stories] failed to load approved stories", error);
-    return [];
-  }
+  if (error) throw new DataUnavailableError("Testimonials", error);
 
   const stories: ClientStory[] = data.flatMap((row) => {
     const media: StoryMedia[] = row.client_story_media

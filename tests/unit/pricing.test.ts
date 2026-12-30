@@ -9,7 +9,7 @@ import {
   type PriceTier,
   type RateCardItem,
   type TierId,
-} from "../src/lib/pricing.ts";
+} from "../../src/lib/pricing.ts";
 
 // Fixtures from the owner's live rate card (supabase/migrations/20261112090000_pricing.sql).
 function item(
@@ -85,7 +85,7 @@ test("an in-range custom price prices the complete outfit only", () => {
   assert.equal(p.customFull, 250000);
   assert.equal(piecePrice(p, "silver", "full"), 250000);
   assert.equal(piecePrice(p, "silver", "sewing"), 115000);
-  assert.equal(buildQuote(p, "silver", "full", [], 2)!.total, 500000);
+  assert.equal(buildQuote("Slate Grand Agbada", p, "silver", "full", [], 2)!.total, 500000);
 });
 
 test("an out-of-range custom price is ignored, never clamped", () => {

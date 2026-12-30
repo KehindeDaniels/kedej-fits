@@ -32,7 +32,7 @@ import {
   type TierId,
   type TierPrices,
 } from "@/lib/pricing";
-import type { CatalogueImage, Collection, ProductWithCollection } from "@/types/catalogue";
+import type { CatalogueImage, Collection, ProductListItem } from "@/types/catalogue";
 
 export const SERVICES: ServiceMode[] = ["full", "sewing"];
 export type TierView = "selected" | "all";
@@ -73,7 +73,7 @@ export type Category =
       id: string;
       label: string;
       href: string;
-      collectionId: string;
+      collectionSlug: string;
       /** Rate-card garments its pieces are priced on, if any — linked, never restated. */
       pricedOn: { category: string; type: string; label: string }[];
     };
@@ -91,7 +91,7 @@ export interface ExplorerProduct {
   id: string;
   name: string;
   href: string;
-  collectionId: string;
+  collectionSlug: string;
   collectionName: string;
   image?: CatalogueImage;
   /** The piece's own price line, as its card shows it elsewhere on the site. */
@@ -100,7 +100,7 @@ export interface ExplorerProduct {
   /** Primary rate-card garment, when the piece is priced from the rate card. */
   garmentTypeId?: string;
   /** The catalogue piece itself, for the shared product card. */
-  source: ProductWithCollection;
+  source: ProductListItem;
 }
 
 export interface ExplorerData {
@@ -109,6 +109,11 @@ export interface ExplorerData {
   initialTier?: TierId;
   categories: Category[];
   products: ExplorerProduct[];
+  /**
+   * The catalogue holds more pieces than the page compares. Counts and "no
+   * design at this price" can't be claimed then, so neither is shown.
+   */
+  truncated: boolean;
 }
 
 export interface Selection {
@@ -144,7 +149,7 @@ function toGarmentType(item: RateCardItem): GarmentType {
 }
 
 /** Every tier × service a piece is offered in, at the price its own page shows. */
-function offeringsFor(product: ProductWithCollection): Offering[] {
+function offeringsFor(product: ProductListItem): Offering[] {
   const pricing = product.pricing;
   if (!pricing) return [];
   const [primary, ...rest] = pricing.garments;
@@ -166,13 +171,15 @@ export function buildExplorerData({
   collections,
   priceLabel,
   href,
+  truncated = false,
 }: {
   tiers: PriceTier[];
   items: RateCardItem[];
-  products: ProductWithCollection[];
+  products: ProductListItem[];
   collections: Collection[];
-  priceLabel: (p: ProductWithCollection) => string;
-  href: (p: ProductWithCollection) => string;
+  priceLabel: (p: ProductListItem) => string;
+  href: (p: ProductListItem) => string;
+  truncated?: boolean;
 }): ExplorerData {
   // Rate-card sections become the category tabs, in rate-card order.
   const rated: Extract<Category, { kind: "rated" }>[] = [];
@@ -189,13 +196,15 @@ export function buildExplorerData({
   // Collections the rate card has no section for (e.g. Senator) still get a
   // tab — as their pieces at their own prices, never with invented rates.
   const productCount = new Map<string, number>();
-  for (const p of products) productCount.set(p.collectionId, (productCount.get(p.collectionId) ?? 0) + 1);
+  for (const { collection } of products) {
+    productCount.set(collection.slug, (productCount.get(collection.slug) ?? 0) + 1);
+  }
   const ratedIds = new Set(rated.map((c) => c.id));
   const extra: Category[] = collections
-    .filter((c) => (productCount.get(c.id) ?? 0) > 0 && !ratedIds.has(slugify(c.name)))
+    .filter((c) => (productCount.get(c.slug) ?? 0) > 0 && !ratedIds.has(slugify(c.name)))
     .map((c) => {
       const used = new Set(
-        products.filter((p) => p.collectionId === c.id).flatMap((p) => p.pricing?.garments[0]?.slug ?? []),
+        products.filter((p) => p.collection.slug === c.slug).flatMap((p) => p.pricing?.garments[0]?.slug ?? []),
       );
       const pricedOn = rated.flatMap((cat) =>
         cat.types.filter((t) => used.has(t.id)).map((t) => ({ category: cat.id, type: t.id, label: t.label })),
@@ -205,7 +214,7 @@ export function buildExplorerData({
         id: slugify(c.name),
         label: c.name,
         href: `/collections/${c.slug}`,
-        collectionId: c.id,
+        collectionSlug: c.slug,
         pricedOn,
       };
     });
@@ -225,6 +234,7 @@ export function buildExplorerData({
   return {
     tiers: explorerTiers,
     initialTier: (tiers.find((t) => t.featured) ?? explorerTiers[1] ?? explorerTiers[0])?.id,
+    truncated,
     categories: [...rated, ...extra],
     products: products.map((p) => {
       const offerings = offeringsFor(p);
@@ -232,7 +242,7 @@ export function buildExplorerData({
         id: p.id,
         name: p.name,
         href: href(p),
-        collectionId: p.collectionId,
+        collectionSlug: p.collection.slug,
         collectionName: p.collection.name,
         image: [...p.media].sort((a, b) => a.sortOrder - b.sortOrder)[0],
         priceLabel: priceLabel(p),
@@ -337,7 +347,7 @@ export function matchingResults(data: ExplorerData, sel: Selection): ResultCard[
   if (!category) return [];
   if (category.kind === "collection") {
     return data.products
-      .filter((p) => p.collectionId === category.collectionId)
+      .filter((p) => p.collectionSlug === category.collectionSlug)
       .map((product) => ({ product, from: false, tiers: [], drivers: [] }));
   }
   const type = category.types.find((t) => t.id === sel.type);
@@ -378,7 +388,7 @@ export function rateClaim(
   type: GarmentType,
   service: ServiceMode,
   tier: TierId,
-): { rate: number; label: "From" | "Base rate"; designs: number } | undefined {
+): { rate: number; label: "From" | "Base rate"; designs?: number } | undefined {
   const rate = type.rates[service][tier];
   if (rate == null) return undefined;
   const offers = data.products.flatMap((p) =>
@@ -387,6 +397,6 @@ export function rateClaim(
   return {
     rate,
     label: offers.some((o) => o.price === rate) ? "From" : "Base rate",
-    designs: offers.length,
+    designs: data.truncated ? undefined : offers.length,
   };
 }

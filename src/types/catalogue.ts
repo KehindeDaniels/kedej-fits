@@ -83,3 +83,9 @@ export interface ProductOptions {
 export interface ProductWithCollection extends Product {
   collection: Collection;
 }
+
+/** What a catalogue card needs — listings never carry descriptions, options or every photo. */
+export interface ProductListItem
+  extends Pick<Product, "id" | "slug" | "name" | "price" | "pricing" | "whatsappEnabled" | "media"> {
+  collection: Pick<Collection, "name" | "slug">;
+}

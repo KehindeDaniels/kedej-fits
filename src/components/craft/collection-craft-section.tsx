@@ -115,7 +115,7 @@ export function CollectionCraftSection({
 
       <div className="flex items-end justify-between px-6 pb-5 sm:px-10 md:hidden">
         <div key={current.id} className="craft-swap">
-          <p className="text-[11px] tracking-[0.3em] text-ivory/55 tabular-nums">
+          <p className="text-[11px] tracking-[0.3em] text-ivory/60 tabular-nums">
             <span className="text-ivory">{pad(active + 1)}</span> / {pad(count)}
           </p>
           <h3 className="mt-2 font-display text-[2.1rem] leading-none tracking-[0.06em] uppercase">
@@ -172,7 +172,7 @@ export function CollectionCraftSection({
           </p>
           <span className="mt-10 block h-px w-20 bg-ivory/40" />
           <div className="mt-8 flex items-center gap-12">
-            <p className="text-[11px] tracking-[0.3em] text-ivory/55 tabular-nums">
+            <p className="text-[11px] tracking-[0.3em] text-ivory/60 tabular-nums">
               <span className="text-ivory">{pad(active + 1)}</span> / {pad(count)}
             </p>
             <div className="pointer-events-auto">{controls("size-14")}</div>
@@ -301,7 +301,7 @@ function StageList({
                 className={`transition-colors duration-500 ${
                   isActive
                     ? "text-ivory"
-                    : "text-ivory/50 group-hover:text-ivory/85"
+                    : "text-ivory/60 group-hover:text-ivory/85"
                 }`}
               >
                 {stage}

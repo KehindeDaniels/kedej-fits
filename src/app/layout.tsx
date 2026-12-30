@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Instrument_Serif, Inter } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
 import { ScrollReveal } from "@/components/motion/scroll-reveal";
 import { SiteSettingsProvider } from "@/components/site-settings-provider";
+import { WebAnalytics } from "@/components/web-analytics";
 import { getSiteSettings } from "@/lib/data/site-settings";
-import { LOCALE, SITE_NAME, SITE_TAGLINE, getSiteUrl, robotsFor } from "@/lib/seo/config";
+import { LOCALE, SITE_NAME, SITE_TAGLINE, getSiteUrl, isIndexingAllowed, robotsFor } from "@/lib/seo/config";
 import "./globals.css";
 
 const instrumentSerif = Instrument_Serif({
@@ -31,7 +31,9 @@ export const metadata: Metadata = {
   description:
     "African heritage, modern expression. Premium bespoke Nigerian menswear, tailored and ordered through WhatsApp.",
   applicationName: SITE_NAME,
-  robots: robotsFor(true),
+  // Said only when it is "no": a page without the tag is indexable, and an
+  // "index" here would contradict the "noindex" Next adds to a 404.
+  robots: isIndexingAllowed() ? undefined : robotsFor(false),
   openGraph: { type: "website", siteName: SITE_NAME, locale: LOCALE },
   twitter: { card: "summary_large_image" },
 };
@@ -45,10 +47,16 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${instrumentSerif.variable} ${inter.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-ivory text-ink font-sans">
+        <a
+          href="#content"
+          className="fixed top-3 left-3 z-60 -translate-y-24 bg-ivory px-5 py-3 text-[13px] text-ink focus:translate-y-0"
+        >
+          Skip to content
+        </a>
         <SiteSettingsProvider settings={settings}>
           <ScrollReveal>{children}</ScrollReveal>
         </SiteSettingsProvider>
-        <Analytics />
+        <WebAnalytics />
       </body>
     </html>
   );
